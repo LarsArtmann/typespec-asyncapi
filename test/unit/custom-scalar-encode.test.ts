@@ -18,6 +18,9 @@ describe("custom scalar encoding", () => {
         id: TextId;
         count: Count;
         blob: Blob;
+        @encode(string) plain: int32;
+        @encode(string) text: Count;
+        untouched: TextId;
       }
 
       @channel("items")
@@ -28,5 +31,15 @@ describe("custom scalar encoding", () => {
     expect(schemas?.TextId).toStrictEqual({ type: "string" });
     expect(schemas?.Count).toStrictEqual({ type: "integer", format: "int32" });
     expect(schemas?.Blob).toStrictEqual({ type: "string" });
+    expect(schemas?.Item).toMatchObject({
+      properties: {
+        blob: { $ref: "#/components/schemas/Blob" },
+        count: { $ref: "#/components/schemas/Count" },
+        id: { $ref: "#/components/schemas/TextId" },
+        plain: { type: "string" },
+        text: { type: "string" },
+        untouched: { $ref: "#/components/schemas/TextId" },
+      },
+    });
   });
 });

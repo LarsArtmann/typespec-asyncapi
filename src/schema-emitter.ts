@@ -35,7 +35,11 @@ import type {
 import { applyConstraints, applyMetadata } from "./constraint-mapper.js";
 import type { AsyncAPIEmitterOptions } from "./infrastructure/configuration/asyncAPIEmitterOptions.js";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
-import { intrinsicToSchema, scalarToSchema } from "./intrinsic-mapping.js";
+import {
+  encodedPropertySchema,
+  intrinsicToSchema,
+  scalarToSchema,
+} from "./intrinsic-mapping.js";
 import { extractValue } from "./extract-value.js";
 import { refForNamedType } from "./schema-ref.js";
 import { isStdlibType } from "./stdlib-helpers.js";
@@ -53,12 +57,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   modelDeclaration(model: Model, name: string): EmitterOutput<JsonSchema> {
     return this.declareModelSchema(model, name);
   }
-  /**
-   * Template instantiations (`Page<User>`): speakable ones declare under
-   * their argument-derived name (`PageUser`); unspeakable ones
-   * (`Box<{ ... }>`, `Box<string | int32>`) inline; indexed ones
-   * (`Record<string, T>`) inline as `additionalProperties`.
-   */
+  /** Speakable template instantiations declare (`Page<User>` → `PageUser`); others inline. */
   modelInstantiation(
     model: Model,
     name: string | undefined,
@@ -257,10 +256,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     return ref ?? fallback(elementType);
   }
 
-  /**
-   * `$ref` for a named type; template instantiations (never namespace-walked)
-   * are emitted first so the declaration exists before being referenced.
-   */
+  /** `$ref` for a named type, emitting template instantiations first so the declaration exists. */
   private refEnsuringDeclaration(t: Type): JsonSchema | null {
     const ref = refForNamedType(t);
     if (ref && isTemplateInstance(t)) {
@@ -325,7 +321,9 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   }
 
   private propertyToSchema(prop: ModelProperty): JsonSchema {
-    const schema = this.refOrFallback(prop.type, (t) => this.typeToSchema(t));
+    const schema =
+      encodedPropertySchema(prop, this.program) ??
+      this.refOrFallback(prop.type, (t) => this.typeToSchema(t));
     // Interned values shared across usages of a type must be cloned so constraints cannot leak.
     return applyConstraints(this.emitter.getProgram(), prop, { ...schema });
   }

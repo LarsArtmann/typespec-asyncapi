@@ -342,10 +342,11 @@ export class Graph {
       value.contentType === undefined
         ? this.defaultContentType
         : text(value.contentType, child(at, "contentType"));
+    const summary = optionalText(value.summary, child(at, "summary"));
     const config: RecordValue = {};
     for (const [key, item] of Object.entries({
       title: title ?? name,
-      description: value.summary,
+      description: summary,
       contentType,
       examples: value.examples,
     })) {

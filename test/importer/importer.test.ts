@@ -86,6 +86,21 @@ describe("import graph and schema adapter", () => {
     await expect(importAsyncAPI(input)).rejects.toThrow(error);
   });
 
+  it("validates the message summary like title and name", async () => {
+    const input = document({ type: "object" });
+    const channels = {
+      "test/~event": {
+        address: "test/~event",
+        messages: { message: { payload: { type: "object" }, summary: 5 } },
+      },
+    };
+    await expect(
+      importAsyncAPI(JSON.stringify({ ...input, channels })),
+    ).rejects.toMatchObject({
+      pointer: "/channels/test~1~0event/messages/message/summary",
+    });
+  });
+
   it("distinguishes no messages from implicit channel membership", async () => {
     const empty = JSON.stringify(document({ type: "object" }, []));
     await expect(importAsyncAPI(empty)).rejects.toMatchObject({

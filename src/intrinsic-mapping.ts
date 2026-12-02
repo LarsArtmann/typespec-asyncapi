@@ -2,7 +2,7 @@
  * Scalar type name to JSON Schema type mapping.
  */
 
-import { type Program, type Scalar, getEncode } from "@typespec/compiler";
+import { getEncode, type Program, type Scalar } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 import { isStdlibType } from "./stdlib-helpers.js";
 
@@ -18,6 +18,24 @@ export function scalarToSchema(scalar: Scalar, program: Program): JsonSchema {
     base = base.baseScalar;
   }
   return intrinsicToSchema(base.name);
+}
+
+/**
+ * Inline schema for a scalar property whose own `@encode` changes the wire
+ * type (`@encode(string) count: int32`), which the referenced declaration
+ * cannot express.
+ */
+export function encodedPropertySchema(
+  prop: Parameters<typeof getEncode>[1],
+  program: Program,
+): JsonSchema | undefined {
+  if (prop.kind !== "ModelProperty" || prop.type.kind !== "Scalar") {
+    return undefined;
+  }
+  const encoded = getEncode(program, prop)?.type;
+  return encoded && encoded !== prop.type
+    ? scalarToSchema(encoded, program)
+    : undefined;
 }
 
 export function intrinsicToSchema(typeName: string): JsonSchema {

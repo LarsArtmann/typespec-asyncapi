@@ -44,7 +44,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
   instead of `integer`/`int64`, and standard-library scalars keep their
   name-based mapping. Derived custom scalars resolve through their base
-  scalar instead of falling back to `string`.
+  scalar instead of falling back to `string`. A property-level `@encode`
+  that changes the wire type (`@encode(string) count: int32`) emits the
+  encoded type inline instead of a `$ref` to the unencoded schema.
 
 ### Changed
 

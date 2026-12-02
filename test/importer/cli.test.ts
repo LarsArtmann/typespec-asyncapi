@@ -131,6 +131,52 @@ describe("published importer command", () => {
     }
   }, 35_000);
 
+  it("copies the output when the filesystem has no hard links", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "asyncapi-import-"));
+    try {
+      const preload = join(dir, "no-links.mjs");
+      await writeFile(
+        preload,
+        `import fs from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
+fs.link = async () => {
+  throw Object.assign(new Error("cross-device"), { code: "EXDEV" });
+};
+syncBuiltinESMExports();
+`,
+      );
+      const runWithoutLinks = (...args: string[]) =>
+        spawnSync(process.execPath, ["--import", preload, bin, ...args], {
+          encoding: "utf8",
+        });
+      const input = join(dir, "input.yaml");
+      await writeFile(
+        input,
+        "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }",
+      );
+      const output = join(dir, "output");
+      const args = [input, "--output-dir", output];
+      expect(runWithoutLinks(...args)).toMatchObject({
+        status: 0,
+        stderr: "",
+      });
+      await expect(
+        readFile(join(output, "main.tsp"), "utf8"),
+      ).resolves.toContain("namespace Events;");
+      const sentinel = "// Existing file must remain unchanged.\n";
+      await writeFile(join(output, "main.tsp"), sentinel, "utf8");
+      expect(runWithoutLinks(...args)).toMatchObject({
+        status: 1,
+        stderr: expect.stringContaining("Refusing to overwrite"),
+      });
+      await expect(readFile(join(output, "main.tsp"), "utf8")).resolves.toBe(
+        sentinel,
+      );
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
+  }, 35_000);
+
   it("cleans up a partial write and lets the import be retried", async () => {
     const dir = await mkdtemp(join(tmpdir(), "asyncapi-import-"));
     try {

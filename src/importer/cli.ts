@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { constants } from "node:fs";
 import {
+  copyFile,
   link,
   mkdir,
   mkdtemp,
@@ -19,6 +21,20 @@ Options:
   --output-dir   Directory for the generated file (required).
   --namespace    Override the namespace derived from the API title.
   --help         Show this help.`;
+
+/** Filesystems without hard links (`EXDEV`, `EPERM`, ...) fall back to an exclusive copy. */
+const COPY_ON_LINK_ERROR = new Set(["EPERM", "ENOTSUP", "ENOSYS", "EXDEV"]);
+
+async function publish(staged: string, target: string): Promise<void> {
+  try {
+    await link(staged, target);
+  } catch (error) {
+    if (!COPY_ON_LINK_ERROR.has(errorCodeOf(error) ?? "")) {
+      throw error;
+    }
+    await copyFile(staged, target, constants.COPYFILE_EXCL);
+  }
+}
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -54,7 +70,7 @@ async function main(): Promise<void> {
     const staged = path.join(tempDir, "main.tsp");
     await writeFile(staged, result.source, { encoding: "utf8", flag: "wx" });
     // A hard link publishes the complete file without replacing an existing target.
-    await link(staged, target).catch((error: unknown) => {
+    await publish(staged, target).catch((error: unknown) => {
       if (errorCodeOf(error) === "EEXIST") {
         throw new Error(`Refusing to overwrite ${target}.`, { cause: error });
       }
