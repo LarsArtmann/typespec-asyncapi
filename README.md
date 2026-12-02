@@ -146,7 +146,7 @@ components:
 
 ```sh
 pnpm add -D @typespec/openapi3@^1.17.0
-pnpm exec tsp-asyncapi asyncapi.yaml --output-dir imported
+pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 ```
 
 The importer uses `@typespec/openapi3` to convert schemas. You do not need it to emit AsyncAPI from TypeSpec.

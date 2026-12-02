@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { importAsyncAPI } from "./convert.js";
 import { errorCodeOf, ImportInputError } from "./diagnostics.js";
 
-const usage = `Usage: tsp-asyncapi <path> --output-dir <directory> [--namespace <name>]
+const usage = `Usage: typespec-asyncapi-import <path> --output-dir <directory> [--namespace <name>]
 
 Import a local AsyncAPI 3.1 YAML or JSON description into main.tsp.
 Options:
@@ -65,7 +65,9 @@ async function main(): Promise<void> {
   }
   await mkdir(outputDir, { recursive: true });
   const target = path.join(outputDir, "main.tsp");
-  const tempDir = await mkdtemp(path.join(outputDir, ".tsp-asyncapi-"));
+  const tempDir = await mkdtemp(
+    path.join(outputDir, ".typespec-asyncapi-import-"),
+  );
   try {
     const staged = path.join(tempDir, "main.tsp");
     await writeFile(staged, result.source, { encoding: "utf8", flag: "wx" });
@@ -86,7 +88,7 @@ await main().catch((error: unknown) => {
   const location =
     error instanceof ImportInputError ? ` #${error.pointer}` : "";
   console.error(
-    `tsp-asyncapi${location}: ${error instanceof Error ? error.message : String(error)}`,
+    `typespec-asyncapi-import${location}: ${error instanceof Error ? error.message : String(error)}`,
   );
   process.exitCode = 1;
 });

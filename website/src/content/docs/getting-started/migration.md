@@ -24,11 +24,11 @@ head:
       content: "https://typespec-asyncapi.lars.software/og/getting-started/migration.png"
 ---
 
-Use `tsp-asyncapi` to generate a TypeSpec starting point from a local AsyncAPI 3.1 YAML or JSON file:
+Use `typespec-asyncapi-import` to generate a TypeSpec starting point from a local AsyncAPI 3.1 YAML or JSON file:
 
 ```shell
 pnpm add -D @typespec/openapi3@^1.17.0
-pnpm exec tsp-asyncapi asyncapi.yaml --output-dir imported
+pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 ```
 
 The importer uses `@typespec/openapi3` to convert schemas. You do not need it to emit AsyncAPI from TypeSpec.

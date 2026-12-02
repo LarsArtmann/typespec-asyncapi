@@ -29,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Generated reference pages (`/reference/decorators`, `/reference/diagnostics`,
   `/reference/emitter-options`) derived from `lib/main.tsp`, `src/lib.ts`,
   and the emitter options interface with a drift test.
-- `tsp-asyncapi` import CLI (#295): generates a TypeSpec starting point from
+- `typespec-asyncapi-import` CLI (#295): generates a TypeSpec starting point from
   a local AsyncAPI 3.1 YAML or JSON file (`imported/main.tsp`, never
   overwriting). It imports service and server metadata, send/receive
   operations, and JSON object message payloads, including YAML anchors and

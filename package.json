@@ -51,7 +51,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "tsp-asyncapi": "dist/src/importer/cli.js"
+    "typespec-asyncapi-import": "dist/src/importer/cli.js"
   },
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",

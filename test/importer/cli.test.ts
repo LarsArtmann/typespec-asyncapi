@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import pkg from "../../package.json" with { type: "json" };
 
 const bin = fileURLToPath(
-  new URL(`../../${pkg.bin["tsp-asyncapi"]}`, import.meta.url),
+  new URL(`../../${pkg.bin["typespec-asyncapi-import"]}`, import.meta.url),
 );
 
 function run(...args: string[]) {
