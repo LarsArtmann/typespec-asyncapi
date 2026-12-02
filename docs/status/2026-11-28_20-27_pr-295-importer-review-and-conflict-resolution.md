@@ -286,3 +286,9 @@ The battery result AFTER this report and its harvest landed is recorded in the h
 ## Handoff
 
 PR #295 is mergeable (`f180179f`, CI green, state CLEAN) and otherwise exactly as the author left it: the nine review findings stand, none addressed. The review lives in the session chat only. The three owner decisions in §g gate everything in §f.1, §f.25–f.26 and §f.36. The docs battery was red on master before this session touched anything; this report adds one unarchived report (16) and harvests all 44 of its §f items so it adds no unharvested item. The auto-commit daemon picks up this report, the TODO_LIST and ROADMAP rows, and the AGENTS.md corrections; nothing was committed or pushed from this session's report step.
+
+---
+
+## Correction appendix (added 2026-12-02, non-destructive)
+
+The Handoff paragraph above says this report "harvests all 44 of its §f items" and that the daemon picks up "the TODO_LIST and ROADMAP rows". That was written before the harvest ran and is false: the harvest never landed. The first candidate row set was judged UNSAFE by `docs-gates freshness --pre-flight` (12 historical items would flip to drift); a reworded second candidate was never pre-flighted, and the session stopped. At 2026-12-02 06:19 TODO_LIST.md:96 still carries the original open row, TODO_LIST has no follow-up section, and ROADMAP has no importer theme. The harvest ledger above is a plan, not a record. Current state: `docs/status/2026-12-02_06-19_pr-295-review-merge-fix-and-unfinished-harvest.md`.
