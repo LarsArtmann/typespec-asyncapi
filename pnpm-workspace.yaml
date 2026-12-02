@@ -20,6 +20,9 @@ overrides:
   # cross-spawn 7.0.x Windows batch-file command injection (dev-only
   # eslint chain); 7.1.x is the in-major patch
   "cross-spawn@^7": "^7.1.2"
+  # tar 7.x in-major patch (non-finite PAX size crash); the floor keeps
+  # stale 7.5.22 entries in the lockfile from surviving a re-resolve
+  "tar@^7": "^7.5.24"
 
 auditConfig:
   ignoreGhsas:

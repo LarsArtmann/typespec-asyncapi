@@ -148,3 +148,9 @@ NOT verified here:
   Website check not re-run (no website files touched since the last green run).
 - Replied on the four review threads (`@encode` scalar + property, link fallback, summary).
 - `src/schema-emitter.ts` sits at 398 lines against the 400 limit; the next addition there needs an extraction.
+- BuildFlow re-run on the worktree: 38/48, exit 69 from the expected leftovers only (docs-gates ×4, `node-tar`,
+  lychee 503s on github.com, stale `go-finding` input in `website/flake.lock`).
+- `pnpm audit` on master is clean again: the new critical `cross-spawn` <7.1.0 advisory is fixed by an in-major
+  floor override, `tar` is floored to 7.5.24, and the 17 remaining `node-tar` 7.x advisories are a documented
+  dismissal. A `tar@^7: ^8.0.0` override was tried and REJECTED: tar 8 breaks `@typespec/compiler` 1.17.0
+  (`ERR_PACKAGE_PATH_NOT_EXPORTED` for `tar/extract`, all examples fail). Master `verify` 0, `check-examples` 0.
