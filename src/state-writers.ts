@@ -152,7 +152,11 @@ function putServerEntry(
 ): void {
   const entry = buildServerConfigEntry(target, config);
   if (append) {
-    appendToStateArray(getStateMap<ServerConfigData[]>(program, symbol), target, entry);
+    appendToStateArray(
+      getStateMap<ServerConfigData[]>(program, symbol),
+      target,
+      entry,
+    );
   } else {
     getStateMap<ServerConfigData>(program, symbol).set(target, entry);
   }
@@ -179,8 +183,6 @@ export const storeExternalDocs = (
   const map = getStateMap<ExternalDocsData>(program, stateSymbols.externalDocs);
   map.set(target, description ? { url, description } : { url });
 };
-
-
 
 export const storeSecurityConfig = (
   program: Program,
