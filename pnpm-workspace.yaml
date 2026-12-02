@@ -17,6 +17,9 @@ overrides:
   # is safe. spectral-core's pinned 3.1.5 sits below the advisory range
   # (>= 7.0.0) and stays untouched — it cannot cross majors.
   "minimatch@^10": "^11.0.9"
+  # cross-spawn 7.0.x Windows batch-file command injection (dev-only
+  # eslint chain); 7.1.x is the in-major patch
+  "cross-spawn@^7": "^7.1.2"
 
 auditConfig:
   ignoreGhsas:
@@ -27,6 +30,29 @@ auditConfig:
     # belt-and-braces if the range ever widens again. Patterns come from our
     # own tool config, never attacker input.
     - GHSA-g3hv-75wg-m249
+    # node-tar 7.5.22 extraction advisories (symlink escape, PAX parsing,
+    # zstd crash, DoS), all reached only through @typespec/compiler 1.17.0's
+    # `tsp install` library download, never from the emit path. An override
+    # to the patched 8.x is NOT possible: tar 8 dropped the `tar/extract`
+    # subpath the compiler imports (verified 2026-12-02, every example fails
+    # with ERR_PACKAGE_PATH_NOT_EXPORTED). Revisit when the compiler bumps.
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-6wwr-g865-f46r
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-wpwg-r92p-fjjh
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-p96f-8xj2-g85p
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-72fp-85cc-g945
 
 allowBuilds:
   "@scarf/scarf": false
