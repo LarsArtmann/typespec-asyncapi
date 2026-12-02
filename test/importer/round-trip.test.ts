@@ -17,6 +17,92 @@ async function expectSnapshot(source: string, name: string) {
 }
 
 describe("asyncAPI import round trip", () => {
+  it("preserves a nullable named schema", async () => {
+    const result = await importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  events:
+    address: events
+    messages:
+      Event:
+        payload:
+          type: object
+          properties:
+            note: { $ref: '#/components/schemas/Note' }
+operations:
+  sendEvent:
+    action: send
+    channel: { $ref: '#/channels/events' }
+components:
+  schemas:
+    Note: { type: [string, 'null'] }`);
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(emitted.components?.schemas?.Note).toStrictEqual({
+      anyOf: [{ type: "string" }, { type: "null" }],
+    });
+    expect(emitted.components?.schemas?.Event?.properties?.note).toStrictEqual({
+      anyOf: [{ type: "string" }, { type: "null" }],
+    });
+  });
+
+  it("expands YAML anchors and aliases", async () => {
+    const result = await importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  first: &channel
+    address: first
+    messages:
+      Event: &message
+        payload: &payload
+          type: object
+          properties:
+            id: &id { type: string }
+  second:
+    address: second
+    messages:
+      Event2: *message
+operations:
+  sendFirst:
+    action: send
+    channel: { $ref: '#/channels/first' }
+  sendSecond:
+    action: send
+    channel: { $ref: '#/channels/second' }
+`);
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(Object.keys(emitted.channels ?? {})).toStrictEqual([
+      "first",
+      "second",
+    ]);
+    for (const name of ["Event", "Event2"]) {
+      expect(emitted.components?.schemas?.[name]?.properties).toStrictEqual({
+        id: { type: "string" },
+      });
+    }
+  });
+
+  it("names the unsupported case for a message without a payload", async () => {
+    const source = `
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  events:
+    address: events
+    messages:
+      Ping: { PAYLOAD }
+operations:
+  sendPing:
+    action: send
+    channel: { $ref: '#/channels/events' }`;
+    for (const payload of ["", "payload: null"]) {
+      await expect(
+        importAsyncAPI(source.replace("PAYLOAD", payload)),
+      ).rejects.toThrow(/Messages without a payload are not supported/u);
+    }
+  });
+
   it("preserves integer component scalars referenced by a payload", async () => {
     const result = await importAsyncAPI(`
 asyncapi: 3.1.0
@@ -322,7 +408,6 @@ operations:
         },
       },
     });
-
   });
 
   it("shares inline messages from referenced channel definitions", async () => {

@@ -166,7 +166,10 @@ export class Graph {
       serverKeys,
       messages,
       messageKeysByPointer: new Map(
-        [...messages.keys()].map((name) => [child(messagesPointer, name), name]),
+        [...messages.keys()].map((name) => [
+          child(messagesPointer, name),
+          name,
+        ]),
       ),
       used: new Set(),
     };
@@ -350,7 +353,16 @@ export class Graph {
         config[key] = item;
       }
     }
-    const decorators = [`@message(${tspValue(config, at)})`];
+    const keys = Object.keys(config);
+    const decorators =
+      keys.length === 0
+        ? []
+        : [
+            `@message(${tspValue(
+              Object.fromEntries(keys.map((key) => [key, config[key]])),
+              at,
+            )})`,
+          ];
     if (value.correlationId !== undefined) {
       const path = child(at, "correlationId");
       const { value: correlation, pointer } = this.doc.resolve(

@@ -32,7 +32,8 @@ export function extractSchemaDeclarations(
     }
     if (
       node.kind !== SyntaxKind.ModelStatement &&
-      node.kind !== SyntaxKind.ScalarStatement
+      node.kind !== SyntaxKind.ScalarStatement &&
+      node.kind !== SyntaxKind.UnionStatement
     ) {
       fail(
         "/components/schemas",

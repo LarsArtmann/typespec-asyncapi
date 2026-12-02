@@ -17,3 +17,10 @@ export class ImportInputError extends Error {
 export function fail(pointer: string, message: string): never {
   throw new ImportInputError(pointer, message);
 }
+
+export function errorCodeOf(error: unknown): string | undefined {
+  if (!(error instanceof Error) || !("code" in error)) {
+    return undefined;
+  }
+  return typeof error.code === "string" ? error.code : undefined;
+}

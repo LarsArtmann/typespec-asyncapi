@@ -6,7 +6,6 @@ using TypeSpec.AsyncAPI;
 namespace Custom_Namespace;
 
 @messageId("new")
-@message(#{})
 model event__payload {
   @jsonSchemaExtension("default", "")
   @doc("Literal */ \${value}")

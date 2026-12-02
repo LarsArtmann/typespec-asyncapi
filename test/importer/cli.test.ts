@@ -59,7 +59,9 @@ describe("published importer command", () => {
         );
       }
       await writeFile(join(dir, "package.json"), '{"type":"module"}');
-      await cp(join(repo, "dist", "src"), join(dir, "src"), { recursive: true });
+      await cp(join(repo, "dist", "src"), join(dir, "src"), {
+        recursive: true,
+      });
       const command = join(dir, "src", "importer", "cli.js");
       expect(runBin(command, "--help")).toMatchObject({
         status: 0,
@@ -164,9 +166,9 @@ describe("published importer command", () => {
       await expect(readdir(output)).resolves.toStrictEqual([]);
 
       expect(run(...args)).toMatchObject({ status: 0, stderr: "" });
-      await expect(readFile(join(output, "main.tsp"), "utf8")).resolves.toContain(
-        "namespace Events;",
-      );
+      await expect(
+        readFile(join(output, "main.tsp"), "utf8"),
+      ).resolves.toContain("namespace Events;");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }

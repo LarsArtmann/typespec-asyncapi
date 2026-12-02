@@ -1,9 +1,16 @@
 #!/usr/bin/env node
-import { link, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  link,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { importAsyncAPI } from "./convert.js";
-import { ImportInputError } from "./diagnostics.js";
+import { errorCodeOf, ImportInputError } from "./diagnostics.js";
 
 const usage = `Usage: tsp-asyncapi <path> --output-dir <directory> [--namespace <name>]
 
@@ -48,7 +55,7 @@ async function main(): Promise<void> {
     await writeFile(staged, result.source, { encoding: "utf8", flag: "wx" });
     // A hard link publishes the complete file without replacing an existing target.
     await link(staged, target).catch((error: unknown) => {
-      if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+      if (errorCodeOf(error) === "EEXIST") {
         throw new Error(`Refusing to overwrite ${target}.`, { cause: error });
       }
       throw error;

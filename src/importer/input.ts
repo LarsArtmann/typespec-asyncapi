@@ -69,9 +69,12 @@ export class ImportDocument {
     }
     let data: unknown;
     try {
-      data = yaml.toJS({ maxAliasCount: 0 });
+      data = yaml.toJS();
     } catch (error) {
-      fail("", error instanceof Error ? error.message : String(error));
+      fail(
+        "",
+        `YAML aliases could not be expanded: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
     this.root = object(data, "");
     if (

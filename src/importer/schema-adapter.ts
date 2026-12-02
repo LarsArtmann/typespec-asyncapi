@@ -2,7 +2,7 @@ import type {
   convertOpenAPI3Document as schemaConverter,
   OpenAPISchema3_1,
 } from "@typespec/openapi3";
-import { fail } from "./diagnostics.js";
+import { errorCodeOf, fail } from "./diagnostics.js";
 import {
   extractSchemaDeclarations,
   type SchemaAnnotations,
@@ -68,15 +68,34 @@ const types = [
 ] as const;
 type ProjectedSchema = OpenAPISchema3_1 | { $ref: string };
 
+function declaredType(type: unknown): string | undefined {
+  const parts = (Array.isArray(type) ? type : [type]).filter(
+    (part) => part !== "null",
+  );
+  return parts.length === 1 && typeof parts[0] === "string"
+    ? parts[0]
+    : undefined;
+}
+
+function isNullable(type: unknown): boolean {
+  return Array.isArray(type) && type.includes("null");
+}
+
+function isSupportedType(type: unknown): boolean {
+  const declared = declaredType(type);
+  return (
+    declared !== undefined &&
+    declared !== "null" &&
+    types.some((candidate) => candidate === declared) &&
+    !(isNullable(type) && (declared === "array" || declared === "object"))
+  );
+}
+
 async function loadSchemaConverter(): Promise<typeof schemaConverter> {
   try {
     import.meta.resolve("@typespec/openapi3");
   } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      error.code === "ERR_MODULE_NOT_FOUND"
-    ) {
+    if (errorCodeOf(error) === "ERR_MODULE_NOT_FOUND") {
       throw new Error(
         "Schema import requires @typespec/openapi3. Install it with `pnpm add -D @typespec/openapi3@^1.17.0` and retry.",
         { cause: error },
@@ -117,10 +136,18 @@ export class SchemaAdapter {
     preferred: string,
     messageDecorators?: string[],
   ): string {
-    const { value, pointer } = this.doc.resolve(input, at);
-    if (messageDecorators && value.type !== "object") {
-      fail(at, "Messages must have a named or inline JSON object payload.");
+    if (
+      messageDecorators &&
+      !(isRecord(input) && ("$ref" in input || input.type === "object"))
+    ) {
+      fail(
+        at,
+        input === undefined || input === null
+          ? "Messages without a payload are not supported."
+          : "Messages must have a named or inline JSON object payload.",
+      );
     }
+    const { value, pointer } = this.doc.resolve(input, at);
 
     let entry = this.schemas.get(pointer);
     if (!entry) {
@@ -138,7 +165,7 @@ export class SchemaAdapter {
         annotations: new Map(),
       };
       this.schemas.set(pointer, entry);
-      if (typeof value.type !== "string" || value.type === "null") {
+      if (!isSupportedType(value.type)) {
         fail(
           pointer,
           "A named schema requires a supported, explicit non-null type.",
@@ -184,29 +211,16 @@ export class SchemaAdapter {
     ) {
       fail(at, "Multi Format Schema Objects are not supported.");
     }
-    const type = types.find((candidate) => candidate === value.type);
-    if (
-      Array.isArray(value.type) &&
-      value.type.length === 2 &&
-      value.type.includes("null")
-    ) {
-      const primitive = types.find(
-        (candidate) =>
-          candidate !== "null" &&
-          candidate !== "array" &&
-          candidate !== "object" &&
-          Array.isArray(value.type) &&
-          value.type.includes(candidate),
-      );
-      if (primitive) {
-        this.annotate(value, at, site);
-        return { type: [primitive, "null"] };
-      }
-    }
-    if (value.type !== undefined && type === undefined) {
+    const type = types.find(
+      (candidate) => candidate === declaredType(value.type),
+    );
+    if (value.type !== undefined && !isSupportedType(value.type)) {
       fail(child(at, "type"), "Expected a supported JSON Schema type.");
     }
     this.annotate(value, at, site);
+    if (isNullable(value.type)) {
+      return { type: [type ?? fail(at, "Expected a JSON type."), "null"] };
+    }
     if (type === "object") {
       return this.projectObject(at, value, site);
     }

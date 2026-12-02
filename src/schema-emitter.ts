@@ -49,6 +49,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   JsonSchema,
   AsyncAPIEmitterOptions
 > {
+  private readonly program = this.emitter.getProgram();
   modelDeclaration(model: Model, name: string): EmitterOutput<JsonSchema> {
     return this.declareModelSchema(model, name);
   }
@@ -131,17 +132,21 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   }
 
   intrinsic(intrinsic: Type, _name: string): EmitterOutput<JsonSchema> {
-    return this.intrinsicSchema((intrinsic as { name?: string }).name);
+    return intrinsicToSchema((intrinsic as { name?: string }).name ?? "string");
   }
 
   scalarDeclaration(scalar: Scalar, name: string): EmitterOutput<JsonSchema> {
-    return this.declareSchema(name, scalar, scalarToSchema(scalar));
+    return this.declareSchema(
+      name,
+      scalar,
+      scalarToSchema(scalar, this.program),
+    );
   }
   scalarInstantiation = (
     s: Scalar,
     name: string | undefined,
   ): EmitterOutput<JsonSchema> =>
-    name ? this.scalarDeclaration(s, name) : scalarToSchema(s);
+    name ? this.scalarDeclaration(s, name) : scalarToSchema(s, this.program);
   stringLiteral = (literal: StringLiteral): EmitterOutput<JsonSchema> =>
     constSchema(literal.value);
   numericLiteral = (literal: NumericLiteral): EmitterOutput<JsonSchema> =>
@@ -191,10 +196,6 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
 
   sourceFile(sourceFile: SourceFile<JsonSchema>): EmittedSourceFile {
     return { contents: "", path: sourceFile.path };
-  }
-
-  private intrinsicSchema(name: string | undefined): JsonSchema {
-    return intrinsicToSchema(name ?? "string");
   }
 
   /** Apply metadata decorators to a schema and register it as a named declaration. */
@@ -371,8 +372,8 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     }
     if (t.kind === "Scalar" || t.kind === "Intrinsic") {
       return t.kind === "Scalar"
-        ? scalarToSchema(t)
-        : this.intrinsicSchema(t.name);
+        ? scalarToSchema(t, this.program)
+        : intrinsicToSchema(t.name);
     }
     if (kind === "String") {
       return constSchema((t as { value: string }).value);

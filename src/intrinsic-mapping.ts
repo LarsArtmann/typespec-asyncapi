@@ -2,12 +2,18 @@
  * Scalar type name to JSON Schema type mapping.
  */
 
-import type { Scalar } from "@typespec/compiler";
+import { type Program, type Scalar, getEncode } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 import { isStdlibType } from "./stdlib-helpers.js";
 
-export function scalarToSchema(scalar: Scalar): JsonSchema {
-  let base = scalar;
+/**
+ * JSON Schema for a scalar. Standard-library scalars map by name; a custom
+ * scalar takes its wire type from `@encode` when one applies, so
+ * `@encode(string) scalar Id extends int64` is a string.
+ */
+export function scalarToSchema(scalar: Scalar, program: Program): JsonSchema {
+  const encoded = isStdlibType(scalar) ? undefined : getEncode(program, scalar);
+  let base = encoded?.type ?? scalar;
   while (base.baseScalar && !isStdlibType(base)) {
     base = base.baseScalar;
   }

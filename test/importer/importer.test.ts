@@ -1,6 +1,21 @@
 import { importAsyncAPI } from "../../src/importer/convert.js";
 import { ImportDocument } from "../../src/importer/input.js";
+import { errorCodeOf } from "../../src/importer/diagnostics.js";
 import { extractSchemaDeclarations } from "../../src/importer/schema-source.js";
+
+describe("errorCodeOf", () => {
+  it("returns the code of a node error", () => {
+    const nodeError = Object.assign(new Error("x"), { code: "EEXIST" });
+    expect(errorCodeOf(nodeError)).toBe("EEXIST");
+  });
+
+  it("returns undefined for errors without a string code", () => {
+    const nonString = Object.assign(new Error("x"), { code: 42 });
+    expect(errorCodeOf(nonString)).toBeUndefined();
+    expect(errorCodeOf(new Error("x"))).toBeUndefined();
+    expect(errorCodeOf("EEXIST")).toBeUndefined();
+  });
+});
 
 const root = {
   asyncapi: "3.1.0",

@@ -29,6 +29,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Generated reference pages (`/reference/decorators`, `/reference/diagnostics`,
   `/reference/emitter-options`) derived from `lib/main.tsp`, `src/lib.ts`,
   and the emitter options interface with a drift test.
+- `tsp-asyncapi` import CLI (#295): generates a TypeSpec starting point from
+  a local AsyncAPI 3.1 YAML or JSON file (`imported/main.tsp`, never
+  overwriting). It imports service and server metadata, send/receive
+  operations, and JSON object message payloads, including YAML anchors and
+  aliases and nullable named schemas (`type: [T, "null"]`); schema conversion
+  needs the optional peer dependency `@typespec/openapi3`. Every skipped or
+  normalized field is reported as a warning with its JSON pointer, and
+  unsupported input stops the import without writing a file.
+
+### Fixed
+
+- A custom scalar now takes its JSON type from `@encode` when one applies:
+  `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
+  instead of `integer`/`int64`, and standard-library scalars keep their
+  name-based mapping. Derived custom scalars resolve through their base
+  scalar instead of falling back to `string`.
 
 ### Changed
 
