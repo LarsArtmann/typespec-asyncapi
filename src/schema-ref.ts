@@ -18,8 +18,8 @@ import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 
 /**
  * Canonical schema name for a named type, or `null` when the type must be
- * inlined (stdlib, anonymous, indexed models, unspeakable template
- * instantiations such as `Box<{ ... }>` or `Box<string | int32>`).
+ * inlined (stdlib types such as `Record<T>`, anonymous models, unspeakable
+ * template instantiations such as `Box<{ ... }>` or `Box<string | int32>`).
  *
  * Mirrors the asset-emitter's `declarationName`: template instantiation
  * names are the base name plus each argument's (recursively resolved)
@@ -55,19 +55,16 @@ const NAMEABLE_KINDS: ReadonlySet<string> = new Set([
  *
  * Unlike `schemaNameForType`, stdlib scalars ARE nameable here (an arg of
  * `int32` yields `Int32`) because the framework names them the same way.
- * Returns `null` for unspeakable types (anonymous, indexed, literal, or
- * union-expression arguments).
+ * Returns `null` for unspeakable types (anonymous, literal, or
+ * union-expression arguments). Models with an indexer are nameable: the
+ * framework declares them under their name like any other model.
  */
 function declarationNameOf(t: Type): string | null {
   const { kind } = t as { kind: string };
   if (!NAMEABLE_KINDS.has(kind)) {
     return null;
   }
-  const named = t as { name?: string; indexer?: unknown };
-  if (kind === "Model" && named.indexer !== undefined) {
-    return null;
-  }
-  const { name: baseName } = named;
+  const { name: baseName } = t as { name?: string };
   if (!baseName) {
     return null;
   }
@@ -99,8 +96,7 @@ function declarationNameOf(t: Type): string | null {
 
 /**
  * Return a `$ref` pointing to `#/components/schemas/{name}` for a named,
- * user-defined type. Returns `null` for stdlib types, anonymous types,
- * and models with indexers (e.g. `Record<>`).
+ * user-defined type. Returns `null` for stdlib types and anonymous types.
  */
 export function refForNamedType(t: Type): JsonSchema | null {
   const name = schemaNameForType(t);

@@ -47,6 +47,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scalar instead of falling back to `string`. A property-level `@encode`
   that changes the wire type (`@encode(string) count: int32`) emits the
   encoded type inline instead of a `$ref` to the unencoded schema.
+- A model with an indexer keeps it in the emitted schema: `model Node {
+...Record<Node> }` emits `additionalProperties: { $ref: ... Node }`
+  instead of silently dropping the indexer, and an indexed base model is
+  referenced through `allOf` instead of being flattened. Instantiations of
+  your own indexed generics (`StringMap<int32>`) declare under their
+  argument-derived names like other instantiations, so a message returned
+  from such a type has a resolvable payload; stdlib `Record<T>` stays
+  inline.
 
 ### Changed
 
