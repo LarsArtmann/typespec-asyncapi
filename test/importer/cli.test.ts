@@ -287,4 +287,35 @@ syncBuiltinESMExports();
       await rm(dir, { force: true, recursive: true });
     }
   }, 35_000);
+
+  it("prints whole-file errors without a pointer", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "asyncapi-import-"));
+    try {
+      const file = join(dir, "input.yaml");
+      const output = join(dir, "output");
+      for (const [source, stderr] of [
+        [
+          "asyncapi: 3.1.0\ninfo: *missing\n",
+          expect.stringMatching(
+            /^typespec-asyncapi-import: YAML aliases could not be expanded/u,
+          ),
+        ],
+        [
+          "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }\nservers:\n  s:\n    host: h.example.test\n    protocol: carrier-pigeon\n",
+          "typespec-asyncapi-import #/servers/s/protocol: Server protocol is not supported by the emitter.\n",
+        ],
+      ] as const) {
+        await writeFile(file, source);
+        expect(run(file, "--output-dir", output)).toMatchObject({
+          status: 1,
+          stderr,
+        });
+      }
+      await expect(readFile(join(output, "main.tsp"))).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
+  }, 35_000);
 });

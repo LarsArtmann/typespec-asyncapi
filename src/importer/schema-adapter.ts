@@ -249,7 +249,7 @@ export class SchemaAdapter {
     const properties = Object.fromEntries(
       entries(value.properties, propsAt).map(([key, schema]) => {
         const path = child(propsAt, key);
-        if (key === "__proto__") {
+        if (key === "__proto__" || key === "") {
           fail(path, "This property name cannot be emitted safely.");
         }
         return [
@@ -311,7 +311,12 @@ export class SchemaAdapter {
         key === "required" ||
         key === "additionalProperties"
       ) {
-        if (value.type !== "object") {
+        if (value.type === undefined) {
+          this.doc.warn(
+            pointer,
+            "Schema declares no type, so its object keywords are not imported. Add `type: object` to keep them.",
+          );
+        } else if (value.type !== "object") {
           this.doc.warn(
             pointer,
             "Object keyword on a non-object schema is not imported.",

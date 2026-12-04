@@ -162,6 +162,101 @@ describe("import graph and schema adapter", () => {
     ]);
   });
 
+  it("rejects a property with an empty name at its pointer", async () => {
+    const input = document({
+      type: "object",
+      properties: { "": { type: "string" } },
+    });
+    await expect(importAsyncAPI(JSON.stringify(input))).rejects.toMatchObject({
+      pointer: "/channels/test~1~0event/messages/message/payload/properties/",
+      message: "This property name cannot be emitted safely.",
+    });
+  });
+
+  it("names the fix when a nested schema declares no type", async () => {
+    const input = document({
+      type: "object",
+      properties: {
+        nested: { properties: { id: { type: "string" } }, required: ["id"] },
+      },
+    });
+    const result = await importAsyncAPI(JSON.stringify(input));
+    const pointer =
+      "/channels/test~1~0event/messages/message/payload/properties/nested";
+    expect(result.warnings).toStrictEqual(
+      ["properties", "required"].map((keyword) => ({
+        code: "unsupported-field",
+        pointer: `${pointer}/${keyword}`,
+        message:
+          "Schema declares no type, so its object keywords are not imported. Add `type: object` to keep them.",
+      })),
+    );
+    expect(result.source).toContain("nested?: unknown;");
+  });
+
+  it("warns only for reusable definitions that nothing references", async () => {
+    const input = {
+      ...root,
+      servers: { production: { $ref: "#/components/servers/production" } },
+      channels: { events: { $ref: "#/components/channels/events" } },
+      operations: {
+        sendEvent: { $ref: "#/components/operations/sendEvent" },
+      },
+      components: {
+        servers: {
+          production: { host: "broker.example.test", protocol: "mqtt" },
+          staging: { host: "staging.example.test", protocol: "mqtt" },
+        },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              Event: {
+                correlationId: { $ref: "#/components/correlationIds/eventId" },
+                payload: { type: "object" },
+              },
+            },
+          },
+        },
+        operations: {
+          sendEvent: {
+            action: "send",
+            channel: { $ref: "#/channels/events" },
+          },
+        },
+        correlationIds: {
+          eventId: { location: "$message.header#/eventId" },
+          unused: { location: "$message.header#/unused" },
+        },
+      },
+    };
+    const result = await importAsyncAPI(JSON.stringify(input));
+    expect(result.warnings).toStrictEqual(
+      [
+        ["/servers/production", "Reusable server is inlined."],
+        ["/operations/sendEvent", "Reusable operation is inlined."],
+        ["/channels/events", "Reusable channel is inlined."],
+        [
+          "/components/channels/events/messages/Event/correlationId",
+          "Reusable correlation ID is inlined.",
+        ],
+        [
+          "/components/servers/staging",
+          "Reusable definition is not used and is not imported.",
+        ],
+        [
+          "/components/correlationIds/unused",
+          "Reusable definition is not used and is not imported.",
+        ],
+      ].map(([pointer, message]) => ({
+        code: "unsupported-field",
+        pointer,
+        message,
+      })),
+    );
+    expect(result.source).toContain('@server("production"');
+  });
+
   it.each(["$message.payload", "$message.header#/id"])(
     "preserves the correlation location %s",
     async (location) => {

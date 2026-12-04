@@ -86,7 +86,9 @@ async function main(): Promise<void> {
 // oxlint-disable-next-line node/no-top-level-await -- The executable is not a library entry point.
 await main().catch((error: unknown) => {
   const location =
-    error instanceof ImportInputError ? ` #${error.pointer}` : "";
+    error instanceof ImportInputError && error.pointer
+      ? ` #${error.pointer}`
+      : "";
   console.error(
     `typespec-asyncapi-import${location}: ${error instanceof Error ? error.message : String(error)}`,
   );

@@ -60,6 +60,7 @@ function decodeRef(ref: string, pointer: string): string[] {
 export class ImportDocument {
   readonly root: RecordValue;
   readonly warnings: ImportWarning[] = [];
+  readonly referencedPointers = new Set<string>();
 
   constructor(source: string) {
     const yaml = parseDocument(source, { version: "1.2", stringKeys: true });
@@ -121,6 +122,7 @@ export class ImportDocument {
         fail(at, "Circular object reference.");
       }
       seen.add(target.pointer);
+      this.referencedPointers.add(target.pointer);
       ({ pointer } = target);
       value = object(target.value, pointer);
     }

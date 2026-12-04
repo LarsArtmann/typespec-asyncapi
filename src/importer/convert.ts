@@ -1,10 +1,40 @@
 import { formatTypeSpec } from "@typespec/compiler";
 import { fail, type ImportWarning } from "./diagnostics.js";
 import { Graph } from "./graph.js";
-import { entries, ImportDocument, object, text } from "./input.js";
+import {
+  child,
+  entries,
+  ImportDocument,
+  object,
+  text,
+  type RecordValue,
+} from "./input.js";
 import { SchemaAdapter } from "./schema-adapter.js";
 import { renderServers } from "./servers.js";
 import { literal, Names } from "./source.js";
+
+const inlinedSections = [
+  "servers",
+  "channels",
+  "operations",
+  "correlationIds",
+  "serverVariables",
+] as const;
+
+function warnUnusedDefinitions(
+  doc: ImportDocument,
+  components: RecordValue,
+): void {
+  for (const section of inlinedSections) {
+    const at = child("/components", section);
+    for (const [key] of entries(components[section], at)) {
+      const path = child(at, key);
+      if (!doc.referencedPointers.has(path)) {
+        doc.warn(path, "Reusable definition is not used and is not imported.");
+      }
+    }
+  }
+}
 
 export async function importAsyncAPI(
   source: string,
@@ -45,7 +75,15 @@ export async function importAsyncAPI(
   const graph = new Graph(doc, adapter, names, servers.paths, contentType);
   const components =
     root.components === undefined ? {} : object(root.components, "/components");
-  doc.fields(components, "/components", ["schemas", "messages"]);
+  doc.fields(components, "/components", [
+    "schemas",
+    "messages",
+    "servers",
+    "channels",
+    "operations",
+    "correlationIds",
+    "serverVariables",
+  ]);
   for (const [key, value] of entries(
     components.schemas,
     "/components/schemas",
@@ -54,6 +92,7 @@ export async function importAsyncAPI(
   }
   const operations = graph.operations();
   graph.warnUnusedMessages(components.messages);
+  warnUnusedDefinitions(doc, components);
   const declarations = await adapter.render();
   const service = [
     `@service(#{ title: ${literal(title)} })`,
