@@ -1,0 +1,244 @@
+---
+title: Import CLI
+description: typespec-asyncapi-import turns a local AsyncAPI 3.1 YAML or JSON document into a TypeSpec starting point. Options, output, warnings, and rejected input.
+head:
+  - tag: meta
+    attrs:
+      property: og:image
+      content: "https://typespec-asyncapi.lars.software/og/reference/import-cli.png"
+  - tag: meta
+    attrs:
+      property: og:image:width
+      content: "1200"
+  - tag: meta
+    attrs:
+      property: og:image:height
+      content: "630"
+  - tag: meta
+    attrs:
+      property: og:image:alt
+      content: "Import CLI — typespec-asyncapi"
+  - tag: meta
+    attrs:
+      name: twitter:image
+      content: "https://typespec-asyncapi.lars.software/og/reference/import-cli.png"
+---
+
+`typespec-asyncapi-import` generates a TypeSpec starting point from an existing AsyncAPI 3.1 document, so you can adopt TypeSpec without retyping the contract. It is a starting point, not a lossless conversion: anything it skips is reported as a warning with the exact location in the source document.
+
+## Usage
+
+```shell
+typespec-asyncapi-import <path> --output-dir <directory> [--namespace <name>]
+```
+
+The command ships with the `@lars-artmann/typespec-asyncapi` package. Inside a project that installed it, run it through your package manager:
+
+```shell
+pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
+```
+
+## Options
+
+| Option         | Required | Effect                                                                                    |
+| -------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `<path>`       | yes      | One local AsyncAPI 3.1 YAML or JSON file.                                                 |
+| `--output-dir` | yes      | Directory for the generated file. It is created when missing.                             |
+| `--namespace`  | no       | Name of the generated namespace. Defaults to an identifier derived from the `info.title`. |
+| `--help`       | no       | Print the usage text and exit successfully.                                               |
+
+## Requirements
+
+- **AsyncAPI 3.1 only.** A document with any other `asyncapi` version is rejected.
+- **Local references only.** `$ref` must point inside the same document (`#/components/...`). External references are rejected rather than fetched.
+- **An optional schema converter.** Payload schemas are converted through `@typespec/openapi3`. It is needed only when the document has `components.schemas`; install it next to the emitter:
+
+  ```shell
+  pnpm add -D @typespec/openapi3@^1.17.0
+  ```
+
+## Output
+
+The command writes `<output-dir>/main.tsp` and nothing else:
+
+- An existing `main.tsp` is never overwritten.
+- The file is published only after the whole import succeeded. A rejected document leaves no file behind.
+- The source is formatted with the TypeSpec formatter and starts with `import "@lars-artmann/typespec-asyncapi";`, ready for `tsp compile`.
+
+## Example
+
+Input:
+
+```yaml
+asyncapi: 3.1.0
+info:
+  title: Account Notifications
+  version: 1.0.0
+defaultContentType: application/vnd.account+json
+servers:
+  events:
+    host: broker.example.test
+    protocol: kafka
+channels:
+  registrations:
+    address: accounts/registered
+    servers:
+      - $ref: "#/servers/events"
+    messages:
+      Registered:
+        $ref: "#/components/messages/Registered"
+operations:
+  sendRegistration:
+    action: send
+    channel:
+      $ref: "#/channels/registrations"
+  receiveRegistration:
+    action: receive
+    channel:
+      $ref: "#/channels/registrations"
+    messages:
+      - $ref: "#/channels/registrations/messages/Registered"
+components:
+  messages:
+    Registered:
+      title: Registration completed
+      payload:
+        $ref: "#/components/schemas/AccountRegistration"
+  schemas:
+    AccountRegistration:
+      type: object
+      required: [userId]
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          minLength: 3
+        verified:
+          type: boolean
+          default: false
+        previous:
+          $ref: "#/components/schemas/AccountRegistration"
+```
+
+Output of `typespec-asyncapi-import asyncapi.yaml --output-dir imported`. The channel key `registrations` differs from its address, so the command prints one warning and uses the address as the channel identity:
+
+```text
+warning normalized-value #/channels/registrations: Channel key becomes its address.
+```
+
+```typespec
+import "@lars-artmann/typespec-asyncapi";
+using TypeSpec.AsyncAPI;
+
+@service(#{ title: "Account Notifications" })
+@apiVersion("1.0.0")
+@defaultContentType("application/vnd.account+json")
+@server("events", #{ url: "broker.example.test", protocol: "kafka" })
+namespace Account_Notifications;
+
+@messageId("Registered")
+@message(#{
+  title: "Registration completed",
+  contentType: "application/vnd.account+json",
+})
+@jsonSchemaExtension("additionalProperties", false)
+model AccountRegistration {
+  @jsonSchemaExtension("minLength", 3)
+  userId: string;
+
+  @jsonSchemaExtension("default", false)
+  verified?: boolean;
+
+  previous?: AccountRegistration;
+}
+
+@publish
+@channel("accounts/registered")
+@useChannelServer("events")
+op sendRegistration(): AccountRegistration;
+
+@subscribe
+@channel("accounts/registered")
+@useChannelServer("events")
+op receiveRegistration(): AccountRegistration;
+```
+
+## What is imported
+
+| AsyncAPI                                                                                                                | TypeSpec                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `info.title`, `info.version`                                                                                            | `@service`, `@apiVersion`, and the namespace name                                          |
+| `defaultContentType`                                                                                                    | `@defaultContentType` on the namespace                                                     |
+| `servers`: host, protocol, `protocolVersion`, `pathname`, `description`, and the variables used by the host             | `@server` on the namespace                                                                 |
+| `channels`: `address` and `servers`                                                                                     | `@channel` and `@useChannelServer` on each operation that uses the channel                 |
+| `operations`: `action`, channel, messages, `description`, `summary`                                                     | `op` with `@publish` or `@subscribe`                                                       |
+| Channel messages and reusable messages: payload, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId` | One model per message, carrying `@message` and `@correlationId`                            |
+| `components.schemas`                                                                                                    | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension` |
+
+Reusable channels, operations, servers, server variables, and correlation IDs are supported: they are inlined where they are used, with a warning.
+
+## Warnings
+
+Warnings report what was skipped or rewritten. They go to standard error, one per line, and do not change the exit status:
+
+```text
+warning <code> #<pointer>: <message>
+```
+
+The pointer is a JSON Pointer into the source document, for example `#/channels/registrations`.
+
+| Code                | Meaning                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `unsupported-field` | The field or construct exists but is not imported, or the input cannot be represented.   |
+| `normalized-value`  | The value was accepted and rewritten because the emitter represents it in another shape. |
+
+Typical warnings:
+
+- Root, `info`, server, channel, message, or schema fields that have no TypeSpec equivalent, such as `tags` or bindings.
+- A channel with no operations, or a message that no imported operation uses.
+- A channel whose key differs from its address: the address becomes the channel identity.
+- A server protocol alias such as `websocket`, written as `ws`.
+- A host variable that the host template uses but `variables` does not declare.
+
+## Rejected input
+
+Rejected input produces an error on standard error and exit status 1. No file is written.
+
+```text
+typespec-asyncapi-import #<pointer>: <message>
+```
+
+| Input                                                                                      | Message                                                            |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| A document that is not AsyncAPI 3.1                                                        | `Only AsyncAPI 3.1 documents are supported.`                       |
+| A reference to another file or URL                                                         | `External references are not supported.`                           |
+| A reference that does not resolve                                                          | `Unresolved reference to <pointer>.`                               |
+| An operation whose channel is not under root `channels`                                    | `Operations must reference a root channel.`                        |
+| Two channels with the same address                                                         | `Distinct channels with the same address are not supported.`       |
+| An operation with no messages                                                              | `Operations without messages are not supported.`                   |
+| An operation message that is not declared on that channel                                  | `Operation message must reference a message entry on its channel.` |
+| A message payload that is neither a named schema nor an inline JSON object                 | `Messages must have a named or inline JSON object payload.`        |
+| Two messages that share one payload model                                                  | `Multiple messages sharing one payload model are not supported.`   |
+| A payload using the AsyncAPI 3.1 Multi Format Schema Object                                | `Multi Format Schema Objects are not supported.`                   |
+| A tuple schema (`items` is an array)                                                       | `Tuple schemas are not supported.`                                 |
+| The schema `false`                                                                         | `Boolean false schemas are not supported.`                         |
+| A server protocol the emitter does not support                                             | `Server protocol is not supported by the emitter.`                 |
+| A correlation ID location that is not a `$message.header` or `$message.payload` expression | `Expected a message runtime expression.`                           |
+
+YAML that does not parse, a missing `@typespec/openapi3` when schemas need it, and an existing `main.tsp` are reported the same way. Errors that concern the whole file carry no pointer.
+
+## Exit status
+
+| Status | Cause                                               |
+| ------ | --------------------------------------------------- |
+| 0      | The file was written, or `--help` was given         |
+| 1      | Invalid arguments, rejected input, or a write error |
+
+## Limits of the result
+
+The generated file compiles with this emitter, but the emitter does not express everything AsyncAPI 3.1 allows:
+
+- Bindings, tags, and protocol-specific fields are not imported.
+- An operation key that is not a valid TypeSpec identifier gets a safe declaration name and `@operationId` with the original key; the emitter then cannot carry that operation's `summary`, so it is dropped with a warning.
+- A channel key other than the address is not preserved: `@channel` uses the address.
+- Compare the emitted document with the original before replacing it. The [Migration guide](/getting-started/migration/) walks through the steps.

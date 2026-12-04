@@ -70,7 +70,7 @@ The TypeSpec compiler itself runs on Node.js. The emitter is plain ESM and has n
 
 ## Can I keep my existing AsyncAPI YAML?
 
-Yes. The `tsp-asyncapi` importer generates TypeSpec from supported parts of local AsyncAPI 3.1 YAML and JSON files. Review any import warnings and compare the emitted document with the original. [Migration guide](/getting-started/migration/).
+Yes. The `typespec-asyncapi-import` CLI generates TypeSpec from the supported parts of a local AsyncAPI 3.1 YAML or JSON file. Every skipped field is reported as a warning with its location. Review the warnings and compare the emitted document with the original. [Migration guide](/getting-started/migration/), [CLI reference](/reference/import-cli/).
 
 ## How do I version the emitted document?
 

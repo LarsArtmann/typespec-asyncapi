@@ -43,6 +43,7 @@ For teams building event-driven APIs who want a **typed, validated, protocol-awa
 | Generic models         | Stable argument-derived schema names (`Page<User>` → `PageUser`)                        | —                              |
 | `x-` spec extensions   | `@extension("x-…", value)` on root/operations/messages                                  | Planned                        |
 | Output validation      | 300+ compliance tests against the official AsyncAPI 3.1.0 JSON Schema                   | 15 property tests              |
+| Import existing specs  | `typespec-asyncapi-import` generates a TypeSpec starting point from AsyncAPI 3.1 YAML   | Not offered                    |
 
 ## Who is this for?
 

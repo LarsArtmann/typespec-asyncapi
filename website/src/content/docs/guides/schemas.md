@@ -35,6 +35,7 @@ Notable cases:
 - `unknown`, `void`, `never` emit `{}` — the unconstrained schema, not `type: "string"`
 - `null` emits `{ type: "null" }`, so `string | null` composes `anyOf: [{type: "string"}, {type: "null"}]`
 - `decimal` emits `type: string` + `format: decimal` (JSON floats lose precision; the string form is the JSON Schema convention)
+- A custom scalar takes the JSON type of the scalar it extends; `@encode` on it overrides that type, so `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
 
 ## Constraint decorators
 
@@ -77,7 +78,9 @@ Generic instantiations get stable, argument-derived schema names:
 - `Page<User>` emits `components.schemas.PageUser`
 - `Box<int32>` emits `BoxInt32`, `Page<Page<User>>` emits `PagePageUser`
 - Anonymous or literal arguments (`Box<{ x: string }>`) inline instead of referencing
-- `Record<string, T>` maps to `{ type: "object", additionalProperties }`
+- `Record<T>` maps to `{ type: "object", additionalProperties }`
+- A model with an indexer is named like any other model: `model Node { ...Record<Node> }` is declared as `Node` and referenced by `$ref`, also from its own indexer and from an indexed base model
+- Instantiations of your own indexed generics are named the same way (`StringMap<int32>` emits `StringMapInt32`); only the standard `Record<T>` stays inline
 - A model named `PageUser` colliding with `Page<User>` triggers a `duplicate-schema-name` warning
 
 ## Arrays and records

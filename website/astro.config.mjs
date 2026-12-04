@@ -141,6 +141,7 @@ export default defineConfig({
             { label: "Architecture", slug: "reference/architecture" },
             { label: "Decorators", slug: "reference/decorators" },
             { label: "Emitter Options", slug: "reference/emitter-options" },
+            { label: "Import CLI", slug: "reference/import-cli" },
             { label: "Diagnostics", slug: "reference/diagnostics" },
             {
               label: "npm Package",

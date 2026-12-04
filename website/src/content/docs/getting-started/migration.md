@@ -37,6 +37,8 @@ The command writes `imported/main.tsp`, refuses to overwrite an existing file, a
 
 YAML anchors and aliases are expanded, and a named schema written as `type: [T, "null"]` imports as a nullable union. Distinct messages that share one payload schema are rejected because the emitter uses the TypeSpec model as the message identity. For otherwise supported schemas, the importer warns about composition keywords such as `oneOf` and `anyOf` and skips them. A named schema with only composition and no explicit supported, non-null `type` stops the import; no `main.tsp` is written.
 
+See the [Import CLI reference](/reference/import-cli/) for every option, warning, and kind of rejected input.
+
 Review the warnings, fill in unsupported details, and compile with `tsp compile imported/main.tsp --emit @lars-artmann/typespec-asyncapi`. Compare the emitted contract to the original before replacing it.
 
 ## From hand-written YAML

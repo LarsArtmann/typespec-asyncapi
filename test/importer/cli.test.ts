@@ -13,21 +13,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import pkg from "../../package.json" with { type: "json" };
-
-const bin = fileURLToPath(
-  new URL(`../../${pkg.bin["typespec-asyncapi-import"]}`, import.meta.url),
-);
+import { importerBin as bin, runBin } from "./cli-test-utils.js";
 
 function run(...args: string[]) {
   return runBin(bin, ...args);
-}
-
-function runBin(command: string, ...args: string[]) {
-  return spawnSync(process.execPath, [command, ...args], {
-    encoding: "utf8",
-    timeout: 15_000,
-  });
 }
 
 describe("published importer command", () => {
