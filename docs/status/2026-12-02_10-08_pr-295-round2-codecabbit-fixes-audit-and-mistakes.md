@@ -124,3 +124,16 @@
   `/tmp/master-verify2.log`, `/tmp/master-verify3.log` (master verify=0 after cross-spawn + tar floors),
   `/tmp/master-examples.log`, `/tmp/master-examples2.log` (0). `/tmp` is wiped on reboot; code and docs are durable.
 - PR: `gh pr checks 295` all pass on `199041ea`; CodeRabbit "Review rate limited".
+
+## Addendum 2026-12-04: bin renamed, indexed models fixed, website documented
+
+Owner answers: the bin is renamed (not kept), and pushing to the contributor's branch is acceptable.
+
+- `af364ce3` renames the bin to `typespec-asyncapi-import` (`tsp-aa` rejected as cryptic).
+- `948c7fdf` fixes the fourth CodeRabbit finding of review `6147210123` at the root: the naming mirror treated every indexed model as unnamed, so `model Node { ...Record<Node> }` aborted schema generation on the PR head (master silently dropped the indexer) and `Tree<T> { ...Record<Tree<T>> }` and `Page<Node>` already crashed on master. Indexed models are nameable; the property walk moved to `src/model-properties.ts`. Probes, not the bot's text, found the two extra crashing shapes.
+- `dd42688d` documents the CLI on the website: `reference/import-cli.md` (sidebar, linked from the migration guide), FAQ answer corrected, schema guide states the indexer and `@encode` rules, comparison tables gain an import row, and `test/importer/cli-reference.test.ts` locks the page to the command.
+- `b6a6588d` fixes the five findings of CodeRabbit review `6190257206` (nullable `@encode`, unnamed indexed instantiation, CRLF and `path.join` in the drift test, wrong converter prerequisite in the page). Two of the five were regressions from my own commits.
+- Gates on `b6a6588d`: verify 0 (1407 tests, 0 clones, 95.5% coverage), check-examples 0, website check 0. Published-tarball smoke test: help, the missing-converter hint, a byte-identical import, overwrite refusal, and a clean `tsp compile` of the imported file.
+- Master: the website Changelog page gained its missing 1.3.0 section and a corrected status table.
+
+Mistakes this round: a reboot wiped an uncommitted fix in `/tmp/pr-295` and it was rebuilt from the transcript; the rename missed the FAQ answer (case-sensitive `sed`, then a filtered re-check); a first attempt at replying on the review threads used node IDs against the REST API, so five threads were resolved without replies (replies posted afterwards).
