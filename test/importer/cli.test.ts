@@ -69,6 +69,40 @@ describe("published importer command", () => {
         stderr: "",
       });
 
+      const needsConverter = async (name: string, document: string) => {
+        const input = join(dir, name);
+        await writeFile(input, document);
+        expect(
+          runBin(command, input, "--output-dir", join(dir, name)),
+        ).toMatchObject({
+          status: 1,
+          stderr: expect.stringContaining("pnpm add -D @typespec/openapi3"),
+        });
+      };
+      await needsConverter(
+        "unused-schema.yaml",
+        "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }\ncomponents:\n  schemas:\n    Unused: { type: object }\n",
+      );
+      await needsConverter(
+        "inline-payload.yaml",
+        [
+          "asyncapi: 3.1.0",
+          "info: { title: Events, version: '1' }",
+          "channels:",
+          "  c:",
+          "    address: c",
+          "    messages:",
+          "      m:",
+          "        payload: { type: object }",
+          "operations:",
+          "  send:",
+          "    action: send",
+          "    channel:",
+          "      $ref: '#/channels/c'",
+          "",
+        ].join("\n"),
+      );
+
       const fixture = fileURLToPath(
         new URL("fixtures/account-events.yaml", import.meta.url),
       );
