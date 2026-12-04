@@ -103,6 +103,25 @@ describe("published importer command", () => {
         ].join("\n"),
       );
 
+      const skipsConverter = async (name: string, document: string) => {
+        const input = join(dir, name);
+        await writeFile(input, document);
+        const output = join(dir, "unused-message-out");
+        expect(runBin(command, input, "--output-dir", output)).toMatchObject({
+          status: 0,
+          stderr: expect.stringContaining(
+            "warning unsupported-field #/components/messages/Unused",
+          ),
+        });
+        await expect(readFile(join(output, "main.tsp"))).resolves.not.toContain(
+          "payload",
+        );
+      };
+      await skipsConverter(
+        "unused-message.yaml",
+        "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }\ncomponents:\n  messages:\n    Unused:\n      payload: { type: object }\n",
+      );
+
       const fixture = fileURLToPath(
         new URL("fixtures/account-events.yaml", import.meta.url),
       );
