@@ -56,6 +56,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   argument-derived names like other instantiations, so a message returned
   from such a type has a resolvable payload; stdlib `Record<T>` stays
   inline.
+- A model property named like an `Object.prototype` member (`constructor`,
+  `toString`, ...) is emitted in `properties` and `required` instead of being
+  silently dropped.
 
 ### Changed
 

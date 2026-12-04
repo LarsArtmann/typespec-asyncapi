@@ -36,7 +36,7 @@ export function collectModelProperties(
     }
     for (const [, prop] of current.properties) {
       const wireName = wireNameOf(program, prop);
-      if (properties[wireName] === undefined) {
+      if (!Object.hasOwn(properties, wireName)) {
         properties[wireName] = propertySchema(prop);
         if (!prop.optional) {
           required.push(wireName);
