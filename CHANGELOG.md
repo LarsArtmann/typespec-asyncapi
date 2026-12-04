@@ -46,7 +46,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   name-based mapping. Derived custom scalars resolve through their base
   scalar instead of falling back to `string`. A property-level `@encode`
   that changes the wire type (`@encode(string) count: int32`) emits the
-  encoded type inline instead of a `$ref` to the unencoded schema.
+  encoded type inline instead of a `$ref` to the unencoded schema, on a
+  scalar property and on a `Scalar | null` property alike.
 - A model with an indexer keeps it in the emitted schema: `model Node {
 ...Record<Node> }` emits `additionalProperties: { $ref: ... Node }`
   instead of silently dropping the indexer, and an indexed base model is

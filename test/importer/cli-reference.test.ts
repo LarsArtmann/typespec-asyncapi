@@ -7,11 +7,13 @@
  */
 
 import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { importAsyncAPI } from "../../src/importer/convert.js";
 import { importerBin, runBin } from "./cli-test-utils.js";
 
+// Line endings are normalized so the page reads the same on any checkout.
 const page = readFileSync(
   fileURLToPath(
     new URL(
@@ -20,7 +22,7 @@ const page = readFileSync(
     ),
   ),
   "utf8",
-);
+).replaceAll("\r\n", "\n");
 const importerDir = fileURLToPath(
   new URL("../../src/importer/", import.meta.url),
 );
@@ -42,7 +44,9 @@ function block(language: string): string {
 
 describe("import CLI reference page", () => {
   it("names the published command", () => {
-    expect(importerBin.endsWith("/dist/src/importer/cli.js")).toBe(true);
+    expect(
+      importerBin.endsWith(join("dist", "src", "importer", "cli.js")),
+    ).toBe(true);
     expect(page).toContain("## Usage");
     expect(page).toContain("## Options");
     expect(page).toContain("## Warnings");

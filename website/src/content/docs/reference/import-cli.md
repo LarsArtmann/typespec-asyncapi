@@ -51,7 +51,7 @@ pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 
 - **AsyncAPI 3.1 only.** A document with any other `asyncapi` version is rejected.
 - **Local references only.** `$ref` must point inside the same document (`#/components/...`). External references are rejected rather than fetched.
-- **An optional schema converter.** Payload schemas are converted through `@typespec/openapi3`. It is needed only when the document has `components.schemas`; install it next to the emitter:
+- **A schema converter.** Message payload schemas, inline or under `components.schemas`, are converted through `@typespec/openapi3`. A document without message payloads does not need it; otherwise install it next to the emitter:
 
   ```shell
   pnpm add -D @typespec/openapi3@^1.17.0

@@ -42,4 +42,34 @@ describe("custom scalar encoding", () => {
       },
     });
   });
+
+  it("keeps null and applies the encoding to a nullable scalar property", async () => {
+    const doc = await compileAsyncAPIWithoutErrors(`
+      @service(#{ title: "Nullable" })
+      namespace Nullable;
+
+      scalar Count extends int32;
+
+      model Holder {
+        @encode(string) count: Count | null;
+        @encode(string) plain: int32 | null;
+        untouched: Count | null;
+        both: int32 | string;
+      }
+
+      @channel("holder")
+      @publish
+      op send(): Holder;
+    `);
+    const properties = doc.asyncApiDoc.components?.schemas?.Holder.properties;
+    expect(properties?.count).toStrictEqual({
+      anyOf: [{ type: "string" }, { type: "null" }],
+    });
+    expect(properties?.plain).toStrictEqual({
+      anyOf: [{ type: "string" }, { type: "null" }],
+    });
+    expect(properties?.untouched).toStrictEqual({
+      anyOf: [{ $ref: "#/components/schemas/Count" }, { type: "null" }],
+    });
+  });
 });

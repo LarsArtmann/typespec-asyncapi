@@ -2,9 +2,16 @@
  * Scalar type name to JSON Schema type mapping.
  */
 
-import { getEncode, type Program, type Scalar } from "@typespec/compiler";
-import type { JsonSchema } from "./domain/models/asyncapi-document.js";
+import {
+  getEncode,
+  isNullType,
+  type ModelProperty,
+  type Program,
+  type Scalar,
+  type Type,
+} from "@typespec/compiler";
 import { isStdlibType } from "./stdlib-helpers.js";
+import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 
 /**
  * JSON Schema for a scalar. Standard-library scalars map by name; a custom
@@ -22,19 +29,38 @@ export function scalarToSchema(scalar: Scalar, program: Program): JsonSchema {
 
 /**
  * Inline schema for a scalar property whose own `@encode` changes the wire
- * type (`@encode(string) count: int32`), which the referenced declaration
- * cannot express.
+ * type (`@encode(string) count: int32`, also `count: Count | null`), which
+ * the referenced declaration cannot express.
  */
 export function encodedPropertySchema(
-  prop: Parameters<typeof getEncode>[1],
+  prop: ModelProperty,
   program: Program,
 ): JsonSchema | undefined {
-  if (prop.kind !== "ModelProperty" || prop.type.kind !== "Scalar") {
+  const encoded = getEncode(program, prop)?.type;
+  const scalar = encoded && scalarOf(prop.type);
+  if (!encoded || !scalar || encoded === scalar) {
     return undefined;
   }
-  const encoded = getEncode(program, prop)?.type;
-  return encoded && encoded !== prop.type
-    ? scalarToSchema(encoded, program)
+  const schema = scalarToSchema(encoded, program);
+  return prop.type.kind === "Union"
+    ? { anyOf: [schema, intrinsicToSchema("null")] }
+    : schema;
+}
+
+/** The one non-null scalar of a scalar or `Scalar | null` type; `undefined` for any other shape. */
+function scalarOf(type: Type): Scalar | undefined {
+  const variants =
+    type.kind === "Union"
+      ? [...type.variants.values()].map((variant) => variant.type)
+      : [type];
+  const scalars = variants.filter(
+    (variant): variant is Scalar => variant.kind === "Scalar",
+  );
+  return scalars.length === 1 &&
+    variants.every(
+      (variant) => variant.kind === "Scalar" || isNullType(variant),
+    )
+    ? scalars[0]
     : undefined;
 }
 

@@ -163,4 +163,27 @@ describe("spec Compliance: Models with an Indexer", () => {
       type: "object",
     });
   });
+
+  it("keeps the indexer of an instantiation with no declarable name", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      model Lookup<T> { name: string; ...Record<T[]>; }
+      model Holder { lookup: Lookup<{ a: string }>; }
+      op send(): Holder;
+    `);
+
+    expect(schemaOf(doc).Holder.properties?.lookup).toStrictEqual({
+      additionalProperties: {
+        items: {
+          properties: { a: { type: "string" } },
+          required: ["a"],
+          type: "object",
+        },
+        type: "array",
+      },
+      properties: { name: { type: "string" } },
+      required: ["name"],
+      type: "object",
+    });
+  });
 });

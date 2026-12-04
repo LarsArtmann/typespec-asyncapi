@@ -63,7 +63,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
       return this.indexedModelSchema(model);
     }
     if (name === undefined) {
-      return this.collectPropertiesSchema(model, false);
+      return this.withIndexer(
+        model,
+        this.collectPropertiesSchema(model, false),
+      );
     }
     return this.declareModelSchema(model, name);
   }
@@ -73,12 +76,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   ): EmitterOutput<JsonSchema> {
     const program = this.emitter.getProgram();
     const base = model.baseModel ? this.baseSchemaOf(model.baseModel) : null;
-    const schema = this.collectPropertiesSchema(model, base === null);
-    if (model.indexer) {
-      schema.additionalProperties = this.elementTypeToSchema(
-        model.indexer.value,
-      );
-    }
+    const schema = this.withIndexer(
+      model,
+      this.collectPropertiesSchema(model, base === null),
+    );
     if (base) {
       schema.allOf = [base];
     }
@@ -95,6 +96,16 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     }
     return this.declareSchema(name, model, schema);
   }
+  /** Add a model's indexer value as `additionalProperties`. */
+  private withIndexer(model: Model, schema: JsonSchema): JsonSchema {
+    if (model.indexer) {
+      schema.additionalProperties = this.elementTypeToSchema(
+        model.indexer.value,
+      );
+    }
+    return schema;
+  }
+
   modelLiteral(model: Model): EmitterOutput<JsonSchema> {
     return this.collectPropertiesSchema(model, false);
   }
