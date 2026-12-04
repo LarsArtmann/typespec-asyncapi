@@ -30,6 +30,13 @@ The full changelog lives in the repository:
 
 ## Recent releases
 
+### 1.3.0 — 2026-11-21
+
+- Releases publish to npm through trusted publishing (GitHub OIDC, #298): the tarball that passed the gate is the tarball that publishes, with provenance. 1.2.0 reached npm in the same pass.
+- A CI failure opens or comments on one tracking issue and closes it once `master` is green again.
+- Property tests pin the channel identity (`id ?? address`) and the one-message-per-variant expansion of a discriminated base return.
+- End-to-end coverage for `@channel(address, id)` combined with `split-schemas`.
+
 ### 1.2.0 — 2026-11-19
 
 - `@channel(address, id?)` separates channel identity from address (#291): distinct IDs describe separate connections at the same address, reusing an ID pairs send/receive operations at one address. Guarded by new `invalid-channel-id` and `conflicting-channel-address` errors.
@@ -50,16 +57,16 @@ The full changelog lives in the repository:
 
 ## Current status
 
-| Metric      | Value                                                 |
-| ----------- | ----------------------------------------------------- |
-| Version     | 1.2.0 (npm, `latest`)                                 |
-| Tests       | 1333 passing (vitest)                                 |
-| Coverage    | 96.9% average line coverage (gated at 75% per file)   |
-| Decorators  | 30                                                    |
-| Diagnostics | 38 codes (22 error + 16 warning)                      |
-| Protocols   | 22 (bindings auto-generated from `@asyncapi/specs`)   |
-| Examples    | 15 runnable projects, all CI-validated                |
-| Output      | Validates against official AsyncAPI 3.1.0 JSON Schema |
+| Metric      | Value                                                                |
+| ----------- | -------------------------------------------------------------------- |
+| Version     | 1.3.0 (npm, `latest`)                                                |
+| Test suite  | vitest, property-based tests, and an AsyncAPI 3.1.0 compliance suite |
+| Coverage    | Gated at 75% per file                                                |
+| Decorators  | 32                                                                   |
+| Diagnostics | 40 codes                                                             |
+| Protocols   | 22 (bindings auto-generated from `@asyncapi/specs`)                  |
+| Examples    | 15 runnable projects, all CI-validated                               |
+| Output      | Validates against official AsyncAPI 3.1.0 JSON Schema                |
 
 ## Where to go next
 
