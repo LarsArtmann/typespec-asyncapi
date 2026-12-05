@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("landing page loads with hero and header nav", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/AsyncAPI/i);
-  await expect(page.locator("header")).toBeVisible();
+  await expect(page.locator("header nav")).toBeVisible();
   await expect(page.locator("main")).toBeVisible();
 });
 
