@@ -93,10 +93,11 @@ finalize-release.yml -f version=1.3.0` (v1.2.0's GitHub release
 
 ## Post-Merge Follow-ups (harvested 2026-11-19 from the PR-sweep reports)
 
-- [ ] **PR #295 (import CLI) review track** — draft, deferred until baywet
-      marks it ready; then deep-review the ~2100 lines, including the
-      `@typespec/openapi3` as-runtime-dependency decision (question posted on
-      the PR 2026-11-19). (`docs/status/2026-11-18_23-23_pr-review-sweep-master-red-ci-fix.md` §f.21)
+- [x] **PR #295 (import CLI) review track** — DONE 2026-12-05: merged as
+      ac8dad41 after a probe-driven review and three CodeRabbit passes (every
+      finding fixed in a cited commit). `@typespec/openapi3` stays an optional
+      peer dependency, needed only when schemas are imported. Reference page:
+      `website/src/content/docs/reference/import-cli.md`.
 - [x] **CI alerting on daemon-push failures** — DONE 2026-11-19:
       `.github/workflows/ci-alert.yml` (workflow_run on CI/Release) opens or
       comments on a single `ci-alert`-labeled tracking issue for every failed
