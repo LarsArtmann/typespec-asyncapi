@@ -30,6 +30,15 @@ The full changelog lives in the repository:
 
 ## Recent releases
 
+### 1.4.0 — 2026-12-05
+
+- `typespec-asyncapi-import` generates TypeSpec from a local AsyncAPI 3.1 YAML or JSON document (#295): service and server metadata, send/receive operations and JSON object payloads, with a warning and its JSON Pointer for every field it skips or rewrites. See the [Import CLI reference](/reference/import-cli/).
+- `@reusableServer` defines named servers in `components.servers`; every definition on a namespace is kept.
+- `@correlationId` also applies to an operation, and `@externalDocs` attaches External Documentation Objects to operations, messages and `info.externalDocs`.
+- `@message` accepts a raw `payload` with `schemaFormat` and emits the AsyncAPI 3.1 Multi Format Schema Object.
+- Generated reference pages for [decorators](/reference/decorators/), [diagnostics](/reference/diagnostics/) and [emitter options](/reference/emitter-options/), kept in step with the source by a drift test.
+- Fixes: a model with an indexer keeps it in the schema; `@encode` on a nullable property emits the encoded type; properties, channels, messages, operations, servers and schemas keep names like `constructor` or `toString`.
+
 ### 1.3.0 — 2026-11-21
 
 - Releases publish to npm through trusted publishing (GitHub OIDC, #298): the tarball that passed the gate is the tarball that publishes, with provenance. 1.2.0 reached npm in the same pass.
@@ -59,7 +68,7 @@ The full changelog lives in the repository:
 
 | Metric      | Value                                                                |
 | ----------- | -------------------------------------------------------------------- |
-| Version     | 1.3.0 (npm, `latest`)                                                |
+| Version     | 1.4.0 (npm, `latest`)                                                |
 | Test suite  | vitest, property-based tests, and an AsyncAPI 3.1.0 compliance suite |
 | Coverage    | Gated at 75% per file                                                |
 | Decorators  | 32                                                                   |
