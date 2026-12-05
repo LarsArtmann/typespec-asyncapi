@@ -2,7 +2,74 @@
  * Scalar type name to JSON Schema type mapping.
  */
 
+import {
+  getEncode,
+  isNullType,
+  type ModelProperty,
+  type Program,
+  type Scalar,
+  type Type,
+} from "@typespec/compiler";
+import { isStdlibType } from "./stdlib-helpers.js";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
+
+/**
+ * JSON Schema for a scalar. Standard-library scalars map by name; a custom
+ * scalar takes its wire type from `@encode` when one applies, so
+ * `@encode(string) scalar Id extends int64` is a string.
+ */
+export function scalarToSchema(scalar: Scalar, program: Program): JsonSchema {
+  const encoded = isStdlibType(scalar) ? undefined : getEncode(program, scalar);
+  let base = encoded?.type ?? scalar;
+  while (base.baseScalar && !isStdlibType(base)) {
+    base = base.baseScalar;
+  }
+  return intrinsicToSchema(base.name);
+}
+
+/**
+ * Inline schema for a scalar property whose own `@encode` changes the wire
+ * type (`@encode(string) count: int32`, also `count: Count | null`), which
+ * the referenced declaration cannot express.
+ */
+export function encodedPropertySchema(
+  prop: ModelProperty,
+  program: Program,
+): JsonSchema | undefined {
+  const encoded = getEncode(program, prop)?.type;
+  const scalar = encoded && scalarOf(prop.type);
+  if (!encoded || !scalar || encoded === scalar) {
+    return undefined;
+  }
+  const schema = scalarToSchema(encoded, program);
+  return hasNullVariant(prop.type)
+    ? { anyOf: [schema, intrinsicToSchema("null")] }
+    : schema;
+}
+
+/** The one non-null scalar of a scalar or `Scalar | null` type; `undefined` for any other shape. */
+function scalarOf(type: Type): Scalar | undefined {
+  const variants =
+    type.kind === "Union"
+      ? [...type.variants.values()].map((variant) => variant.type)
+      : [type];
+  const scalars = variants.filter(
+    (variant): variant is Scalar => variant.kind === "Scalar",
+  );
+  return scalars.length === 1 &&
+    variants.every(
+      (variant) => variant.kind === "Scalar" || isNullType(variant),
+    )
+    ? scalars[0]
+    : undefined;
+}
+
+function hasNullVariant(type: Type): boolean {
+  return (
+    type.kind === "Union" &&
+    [...type.variants.values()].some((variant) => isNullType(variant.type))
+  );
+}
 
 export function intrinsicToSchema(typeName: string): JsonSchema {
   switch (typeName) {

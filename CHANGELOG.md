@@ -29,6 +29,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Generated reference pages (`/reference/decorators`, `/reference/diagnostics`,
   `/reference/emitter-options`) derived from `lib/main.tsp`, `src/lib.ts`,
   and the emitter options interface with a drift test.
+- `typespec-asyncapi-import` CLI (#295): generates a TypeSpec starting point from
+  a local AsyncAPI 3.1 YAML or JSON file (`imported/main.tsp`, never
+  overwriting). It imports service and server metadata, send/receive
+  operations, and JSON object message payloads, including YAML anchors and
+  aliases and nullable named schemas (`type: [T, "null"]`); schema conversion
+  needs the optional peer dependency `@typespec/openapi3`. Every skipped or
+  normalized field is reported as a warning with its JSON pointer, and
+  unsupported input stops the import without writing a file.
+
+### Fixed
+
+- A custom scalar now takes its JSON type from `@encode` when one applies:
+  `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
+  instead of `integer`/`int64`, and standard-library scalars keep their
+  name-based mapping. Derived custom scalars resolve through their base
+  scalar instead of falling back to `string`. A property-level `@encode`
+  that changes the wire type (`@encode(string) count: int32`) emits the
+  encoded type inline instead of a `$ref` to the unencoded schema, on a
+  scalar property and on a `Scalar | null` property alike.
+- A model with an indexer keeps it in the emitted schema: `model Node {
+...Record<Node> }` emits `additionalProperties: { $ref: ... Node }`
+  instead of silently dropping the indexer, and an indexed base model is
+  referenced through `allOf` instead of being flattened. Instantiations of
+  your own indexed generics (`StringMap<int32>`) declare under their
+  argument-derived names like other instantiations, so a message returned
+  from such a type has a resolvable payload; stdlib `Record<T>` stays
+  inline.
+- A model property named like an `Object.prototype` member (`constructor`,
+  `toString`, ...) is emitted in `properties` and `required` instead of being
+  silently dropped.
 
 ### Changed
 

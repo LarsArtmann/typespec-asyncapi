@@ -62,6 +62,12 @@ export const comparisonRows: ComparisonRow[] = [
     handwritten: "lint only",
   },
   {
+    feature: "Import existing AsyncAPI",
+    emitter: "typespec-asyncapi-import CLI",
+    tspAsyncapi: "Not offered",
+    handwritten: "Not applicable",
+  },
+  {
     feature: "Typed source of truth",
     emitter: "TypeSpec",
     tspAsyncapi: "TypeSpec",

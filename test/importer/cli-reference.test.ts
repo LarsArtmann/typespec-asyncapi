@@ -1,0 +1,109 @@
+/**
+ * The Import CLI reference page must not drift from the command it documents.
+ *
+ * Locks the page's option rows to the real `--help` output, its warning codes
+ * to the importer's diagnostics, its quoted rejection messages to the source,
+ * and its worked example to the importer's actual output.
+ */
+
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { importAsyncAPI } from "../../src/importer/convert.js";
+import { importerBin, runBin } from "./cli-test-utils.js";
+
+// Line endings are normalized so the page reads the same on any checkout.
+const page = readFileSync(
+  fileURLToPath(
+    new URL(
+      "../../website/src/content/docs/reference/import-cli.md",
+      import.meta.url,
+    ),
+  ),
+  "utf8",
+).replaceAll("\r\n", "\n");
+const importerDir = fileURLToPath(
+  new URL("../../src/importer/", import.meta.url),
+);
+const importerSource = readdirSync(importerDir)
+  .filter((name) => name.endsWith(".ts"))
+  .map((name) => readFileSync(importerDir + name, "utf8"))
+  .join("\n");
+
+function block(language: string): string {
+  const fence = "`".repeat(3);
+  const match = page.match(
+    new RegExp(`^${fence}${language}\\n(?<code>[\\s\\S]*?)^${fence}`, "mu"),
+  );
+  if (!match?.groups) {
+    throw new Error(`The page has no ${language} block.`);
+  }
+  return match.groups.code ?? "";
+}
+
+describe("import CLI reference page", () => {
+  it("names the published command", () => {
+    expect(
+      importerBin.endsWith(join("dist", "src", "importer", "cli.js")),
+    ).toBe(true);
+    expect(page).toContain("## Usage");
+    expect(page).toContain("## Options");
+    expect(page).toContain("## Warnings");
+    expect(page).toContain("## Rejected input");
+  });
+
+  it("documents exactly the options of the help text", () => {
+    const help = runBin(importerBin, "--help");
+    expect(help.status).toBe(0);
+    const documented = [...page.matchAll(/^\| `(?<option>--[a-z-]+)/gmu)].map(
+      (match) => match.groups?.option,
+    );
+    expect(documented.toSorted()).toStrictEqual(
+      [...new Set(help.stdout.match(/--[a-z-]+/gu))].toSorted(),
+    );
+  });
+
+  it("documents every warning code of the importer", () => {
+    const union = importerSource.match(/code: (?<codes>"[^;]+);/u)?.groups
+      ?.codes;
+    const codes = [...new Set(union?.match(/[a-z-]+/gu))].toSorted();
+    expect(codes.length).toBeGreaterThan(0);
+    const documented = [
+      ...page.matchAll(/^\| `(?<code>[a-z][a-z-]+)` +\|/gmu),
+    ].map((match) => match.groups?.code);
+    expect(documented.toSorted()).toStrictEqual(codes);
+  });
+
+  it("quotes only rejection messages that the importer emits", () => {
+    const rejected = page.slice(
+      page.indexOf("## Rejected input"),
+      page.indexOf("## Exit status"),
+    );
+    const messages = [
+      ...rejected.matchAll(/^\| .* \| `(?<message>.+)` +\|$/gmu),
+    ].map((match) => match.groups?.message ?? "");
+    expect(messages.length).toBeGreaterThan(10);
+    for (const message of messages) {
+      const pattern = message
+        .replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
+        .replaceAll("<pointer>", String.raw`\$\{pointer\}`);
+      expect(importerSource).toMatch(new RegExp(pattern, "u"));
+    }
+  });
+
+  it("shows the exact output for its example input", async () => {
+    const result = await importAsyncAPI(block("yaml"));
+    expect(result.warnings).toStrictEqual([
+      {
+        code: "normalized-value",
+        message: "Channel key becomes its address.",
+        pointer: "/channels/registrations",
+      },
+    ]);
+    expect(result.source).toBe(block("typespec"));
+    expect(page).toContain(
+      "warning normalized-value #/channels/registrations: Channel key becomes its address.",
+    );
+  });
+});

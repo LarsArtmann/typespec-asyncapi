@@ -43,6 +43,7 @@ For teams building event-driven APIs who want a **typed, validated, protocol-awa
 | Generic models         | Stable argument-derived schema names (`Page<User>` → `PageUser`)                        | —                              |
 | `x-` spec extensions   | `@extension("x-…", value)` on root/operations/messages                                  | Planned                        |
 | Output validation      | 300+ compliance tests against the official AsyncAPI 3.1.0 JSON Schema                   | 15 property tests              |
+| Import existing specs  | `typespec-asyncapi-import` generates a TypeSpec starting point from AsyncAPI 3.1 YAML   | Not offered                    |
 
 ## Who is this for?
 
@@ -141,6 +142,17 @@ components:
         - id
         - timestamp
 ```
+
+## Import an existing AsyncAPI description
+
+```sh
+pnpm add -D @typespec/openapi3@^1.17.0
+pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
+```
+
+The importer uses `@typespec/openapi3` to convert schemas. You do not need it to emit AsyncAPI from TypeSpec.
+
+The importer accepts local AsyncAPI 3.1 YAML or JSON and writes `imported/main.tsp` without overwriting an existing file. It supports document-local references, basic service and server metadata, send/receive operations, and JSON object message payloads. Use `--namespace` to override the generated namespace. Review the warnings and compare the re-emitted contract with the original; bindings, traits, security, and replies are not imported.
 
 ## Features
 

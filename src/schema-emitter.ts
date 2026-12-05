@@ -20,11 +20,7 @@ import type {
   Type,
   Union,
 } from "@typespec/compiler";
-import {
-  getDiscriminator,
-  isTemplateInstance,
-  resolveEncodedName,
-} from "@typespec/compiler";
+import { getDiscriminator, isTemplateInstance } from "@typespec/compiler";
 import { TypeEmitter } from "@typespec/asset-emitter";
 import type {
   Context,
@@ -35,8 +31,13 @@ import type {
 import { applyConstraints, applyMetadata } from "./constraint-mapper.js";
 import type { AsyncAPIEmitterOptions } from "./infrastructure/configuration/asyncAPIEmitterOptions.js";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
-import { intrinsicToSchema } from "./intrinsic-mapping.js";
+import {
+  encodedPropertySchema,
+  intrinsicToSchema,
+  scalarToSchema,
+} from "./intrinsic-mapping.js";
 import { extractValue } from "./extract-value.js";
+import { collectModelProperties, wireNameOf } from "./model-properties.js";
 import { refForNamedType } from "./schema-ref.js";
 import { isStdlibType } from "./stdlib-helpers.js";
 import {
@@ -49,24 +50,23 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   JsonSchema,
   AsyncAPIEmitterOptions
 > {
+  private readonly program = this.emitter.getProgram();
   modelDeclaration(model: Model, name: string): EmitterOutput<JsonSchema> {
     return this.declareModelSchema(model, name);
   }
-  /**
-   * Template instantiations (`Page<User>`): speakable ones declare under
-   * their argument-derived name (`PageUser`); unspeakable ones
-   * (`Box<{ ... }>`, `Box<string | int32>`) inline; indexed ones
-   * (`Record<string, T>`) inline as `additionalProperties`.
-   */
+  /** Speakable instantiations declare (`Page<User>` → `PageUser`); stdlib `Record<T>` and unspeakable ones inline. */
   modelInstantiation(
     model: Model,
     name: string | undefined,
   ): EmitterOutput<JsonSchema> {
-    if (model.indexer) {
+    if (model.indexer && isStdlibType(model)) {
       return this.indexedModelSchema(model);
     }
     if (name === undefined) {
-      return this.collectPropertiesSchema(model, false);
+      return this.withIndexer(
+        model,
+        this.collectPropertiesSchema(model, false),
+      );
     }
     return this.declareModelSchema(model, name);
   }
@@ -76,14 +76,19 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   ): EmitterOutput<JsonSchema> {
     const program = this.emitter.getProgram();
     const base = model.baseModel ? this.baseSchemaOf(model.baseModel) : null;
-    const schema = this.collectPropertiesSchema(model, base === null);
+    const schema = this.withIndexer(
+      model,
+      this.collectPropertiesSchema(model, base === null),
+    );
     if (base) {
       schema.allOf = [base];
     }
     const disc = getDiscriminator(program, model);
     if (disc) {
       const discProp = model.properties.get(disc.propertyName);
-      const wireName = discProp ? this.wireNameOf(discProp) : disc.propertyName;
+      const wireName = discProp
+        ? wireNameOf(this.program, discProp)
+        : disc.propertyName;
       schema.discriminator = wireName;
       if (!(schema.required ??= []).includes(wireName)) {
         schema.required.push(wireName);
@@ -91,6 +96,16 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     }
     return this.declareSchema(name, model, schema);
   }
+  /** Add a model's indexer value as `additionalProperties`. */
+  private withIndexer(model: Model, schema: JsonSchema): JsonSchema {
+    if (model.indexer) {
+      schema.additionalProperties = this.elementTypeToSchema(
+        model.indexer.value,
+      );
+    }
+    return schema;
+  }
+
   modelLiteral(model: Model): EmitterOutput<JsonSchema> {
     return this.collectPropertiesSchema(model, false);
   }
@@ -99,13 +114,15 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     model: Model,
     includeRequired: boolean,
   ): JsonSchema {
-    const collected = this.collectModelProperties(model, includeRequired);
-    const schema: JsonSchema = {
-      properties: collected.properties,
-      type: "object",
-    };
-    if (collected.required.length > 0) {
-      schema.required = collected.required;
+    const { properties, required } = collectModelProperties(
+      this.program,
+      model,
+      includeRequired,
+      (prop) => this.propertyToSchema(prop),
+    );
+    const schema: JsonSchema = { properties, type: "object" };
+    if (required.length > 0) {
+      schema.required = required;
     }
     return schema;
   }
@@ -126,19 +143,21 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   }
 
   intrinsic(intrinsic: Type, _name: string): EmitterOutput<JsonSchema> {
-    return this.intrinsicSchema((intrinsic as { name?: string }).name);
+    return intrinsicToSchema((intrinsic as { name?: string }).name ?? "string");
   }
 
   scalarDeclaration(scalar: Scalar, name: string): EmitterOutput<JsonSchema> {
-    return this.declareSchema(name, scalar, this.intrinsicSchema(scalar.name));
+    return this.declareSchema(
+      name,
+      scalar,
+      scalarToSchema(scalar, this.program),
+    );
   }
-
   scalarInstantiation = (
     s: Scalar,
     name: string | undefined,
   ): EmitterOutput<JsonSchema> =>
-    name ? this.scalarDeclaration(s, name) : this.intrinsicSchema(s.name);
-
+    name ? this.scalarDeclaration(s, name) : scalarToSchema(s, this.program);
   stringLiteral = (literal: StringLiteral): EmitterOutput<JsonSchema> =>
     constSchema(literal.value);
   numericLiteral = (literal: NumericLiteral): EmitterOutput<JsonSchema> =>
@@ -176,7 +195,6 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     return { scope: sourceFile.globalScope };
   }
 
-  /** Emit return types so op-return instantiations (`op x(): Page<User>`) get declared. */
   operationReturnType = (
     _operation: Operation,
     returnType: Type,
@@ -189,11 +207,6 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
 
   sourceFile(sourceFile: SourceFile<JsonSchema>): EmittedSourceFile {
     return { contents: "", path: sourceFile.path };
-  }
-
-  /** Build an intrinsic type schema. Falls back to `"string"` when name is undefined. */
-  private intrinsicSchema(name: string | undefined): JsonSchema {
-    return intrinsicToSchema(name ?? "string");
   }
 
   /** Apply metadata decorators to a schema and register it as a named declaration. */
@@ -255,10 +268,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     return ref ?? fallback(elementType);
   }
 
-  /**
-   * `$ref` for a named type; template instantiations (never namespace-walked)
-   * are emitted first so the declaration exists before being referenced.
-   */
+  /** `$ref` for a named type, emitting template instantiations first so the declaration exists. */
   private refEnsuringDeclaration(t: Type): JsonSchema | null {
     const ref = refForNamedType(t);
     if (ref && isTemplateInstance(t)) {
@@ -281,49 +291,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     );
   }
 
-  /**
-   * Walk a Model's properties (and optionally its baseModel chain), producing
-   * the JSON Schema `properties` map and `required` array. Used by both
-   * `modelDeclaration` and `modelLiteral`.
-   */
-  private collectModelProperties(
-    model: Model,
-    includeBase: boolean,
-  ): { properties: Record<string, JsonSchema>; required: string[] } {
-    const properties: Record<string, JsonSchema> = {};
-    const required: string[] = [];
-
-    const visit = (m: Model): void => {
-      if (includeBase && m.baseModel) {
-        visit(m.baseModel);
-      }
-      for (const [, prop] of m.properties) {
-        const wireName = this.wireNameOf(prop);
-        if (properties[wireName] !== undefined) {
-          continue;
-        }
-        properties[wireName] = this.propertyToSchema(prop);
-        if (!prop.optional) {
-          required.push(wireName);
-        }
-      }
-    };
-    visit(model);
-
-    return { properties, required };
-  }
-
-  /** Wire-format property name: `@encodedName("application/json", ...)` if set. */
-  private wireNameOf(prop: ModelProperty): string {
-    return resolveEncodedName(
-      this.emitter.getProgram(),
-      prop,
-      "application/json",
-    );
-  }
-
   private propertyToSchema(prop: ModelProperty): JsonSchema {
-    const schema = this.refOrFallback(prop.type, (t) => this.typeToSchema(t));
+    const schema =
+      encodedPropertySchema(prop, this.program) ??
+      this.refOrFallback(prop.type, (t) => this.typeToSchema(t));
     // Interned values shared across usages of a type must be cloned so constraints cannot leak.
     return applyConstraints(this.emitter.getProgram(), prop, { ...schema });
   }
@@ -368,8 +339,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     if (kind === "Model" && (t as Model).indexer) {
       return this.indexedModelSchema(t as Model);
     }
-    if (kind === "Scalar" || kind === "Intrinsic") {
-      return this.intrinsicSchema((t as { name?: string }).name);
+    if (t.kind === "Scalar" || t.kind === "Intrinsic") {
+      return t.kind === "Scalar"
+        ? scalarToSchema(t, this.program)
+        : intrinsicToSchema(t.name);
     }
     if (kind === "String") {
       return constSchema((t as { value: string }).value);
