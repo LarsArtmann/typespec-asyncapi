@@ -3,6 +3,7 @@
  */
 
 import type { Program, Type } from "@typespec/compiler";
+import { getOwn } from "../domain/name-map.js";
 import type {
   ChannelObject,
   ExternalDocumentationObject,
@@ -81,8 +82,16 @@ export function withMessage(
   key: string,
   fn: (msg: MessageObject) => void,
 ): void {
-  const msg = ctx.messages[key];
+  const msg = getOwn(ctx.messages, key);
   if (msg) {
     fn(msg);
   }
+}
+
+export function operationOfType(
+  ctx: DocumentBuildContext,
+  type: Type,
+): OperationObject | undefined {
+  const name = nameOfType(type);
+  return name ? getOwn(ctx.operations, name) : undefined;
 }

@@ -59,6 +59,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A model property named like an `Object.prototype` member (`constructor`,
   `toString`, ...) is emitted in `properties` and `required` instead of being
   silently dropped.
+- Channels, messages, operations, servers, server variables and schemas keep
+  names like `constructor` or `toString`. The emitter looked such names up on
+  plain objects and found an inherited member instead, so a channel addressed
+  `valueOf` vanished behind a false `conflicting-channel-address` error and a
+  model named `toString` raised a false `duplicate-schema-name` warning.
+- Every `@reusableServer` definition on a namespace is kept. A second one used
+  to overwrite the first, so `components.servers` held only the last.
 
 ### Changed
 

@@ -13,7 +13,7 @@ import {
   type OperationReply,
 } from "../domain/models/asyncapi-document.js";
 import type { Type } from "@typespec/compiler";
-import { getDoc, getSummary, nameOfType } from "./_imports.js";
+import { getDoc, getOwn, getSummary, nameOfType, setOwn } from "./_imports.js";
 import type {
   AsyncAPIConsolidatedState,
   BuilderFn,
@@ -123,7 +123,7 @@ export const buildOperations: BuilderFn = (state, ctx) => {
       }
     }
 
-    ctx.operations[op.opName] = operationObj;
+    setOwn(ctx.operations, op.opName, operationObj);
   }
 
   applyOperationDocs(ctx);
@@ -132,7 +132,7 @@ export const buildOperations: BuilderFn = (state, ctx) => {
 /** Apply @doc descriptions to operations from the opDocs map. */
 function applyOperationDocs(ctx: DocumentBuildContext): void {
   for (const [opName, doc] of ctx.opDocs) {
-    const op = ctx.operations[opName];
+    const op = getOwn(ctx.operations, opName);
     if (op && !op.description) {
       op.description = doc;
     }

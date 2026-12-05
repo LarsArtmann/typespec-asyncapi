@@ -24,3 +24,4 @@ export {
   normalizeBindingProtocol,
   supportsBindingPlacement,
 } from "../constants/binding-versions.js";
+export { getOwn, setOwn } from "../domain/name-map.js";

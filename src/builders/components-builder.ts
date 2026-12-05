@@ -22,10 +22,10 @@ import {
 } from "../domain/models/asyncapi-document.js";
 import type { Type } from "@typespec/compiler";
 import type { BuilderFn } from "./_imports.js";
-import { nameOfType } from "./_imports.js";
+import { getOwn, nameOfType } from "./_imports.js";
 import { iterNamedTypes, channelForName } from "./shared-utils.js";
 import type { AsyncAPIConsolidatedState } from "../state.js";
-import type { DocumentBuildContext } from "./types.js";
+import { operationOfType, type DocumentBuildContext } from "./types.js";
 
 type Ctx = DocumentBuildContext;
 type DataRecord = Record<string, unknown>;
@@ -53,7 +53,7 @@ function resolveMessage(
   type: Type,
 ): MessageObject | undefined {
   const override = state.messages.get(type)?.messageId;
-  return ctx.messages[override ?? nameOfType(type) ?? ""];
+  return getOwn(ctx.messages, override ?? nameOfType(type) ?? "");
 }
 
 /** Build reusable component maps from namespace-level decorator state. */
@@ -113,12 +113,12 @@ export const buildReusableComponents: BuilderFn = (state, ctx) => {
 /** Apply @useOperationTrait, @useMessageTrait, @useCorrelationId, @useBinding refs. */
 export const applyReusableRefs: BuilderFn = (state, ctx) => {
   for (const [type, names] of state.operationTraitRefs) {
-    const opName = nameOfType(type);
-    if (!opName || !ctx.operations[opName]) {
+    const operation = operationOfType(ctx, type);
+    if (!operation) {
       continue;
     }
-    ctx.operations[opName].traits = names
-      .filter((n) => n in ctx.operationTraits)
+    operation.traits = names
+      .filter((n) => Object.hasOwn(ctx.operationTraits, n))
       .map((n) => refOperationTrait(n));
   }
 
@@ -134,11 +134,11 @@ export const applyReusableRefs: BuilderFn = (state, ctx) => {
     const traitNames = state.messageTraitRefs.get(type);
     if (traitNames) {
       msg.traits = traitNames
-        .filter((n) => n in ctx.messageTraits)
+        .filter((n) => Object.hasOwn(ctx.messageTraits, n))
         .map((n) => refMessageTrait(n));
     }
     const corrIdName = state.correlationIdRefs.get(type);
-    if (corrIdName && corrIdName in ctx.reusableCorrelationIds) {
+    if (corrIdName && Object.hasOwn(ctx.reusableCorrelationIds, corrIdName)) {
       msg.correlationId = refCorrelationId(corrIdName);
     }
   }
@@ -221,16 +221,17 @@ function applyBindingToTarget(
 ): void {
   const bindingRef = { $ref: refPointer };
   if (kind === "Operation") {
-    const opName = nameOfType(type);
-    if (opName && ctx.operations[opName]) {
-      ctx.operations[opName].bindings = bindingRef;
+    const operation = operationOfType(ctx, type);
+    if (operation) {
+      operation.bindings = bindingRef;
     }
   } else if (kind === "Namespace") {
     const serverEntries = state.servers.get(type);
     if (serverEntries) {
       for (const { name } of serverEntries) {
-        if (ctx.servers[name]) {
-          ctx.servers[name].bindings = bindingRef;
+        const server = getOwn(ctx.servers, name);
+        if (server) {
+          server.bindings = bindingRef;
         }
       }
     }

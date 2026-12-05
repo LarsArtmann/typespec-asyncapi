@@ -8,6 +8,7 @@
 import type { Model, ModelProperty, Program } from "@typespec/compiler";
 import { resolveEncodedName } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
+import { getOwn, setOwn } from "./domain/name-map.js";
 
 /** The `properties` map and `required` names of one model. */
 export interface ModelProperties {
@@ -36,13 +37,8 @@ export function collectModelProperties(
     }
     for (const [, prop] of current.properties) {
       const wireName = wireNameOf(program, prop);
-      if (!Object.hasOwn(properties, wireName)) {
-        Object.defineProperty(properties, wireName, {
-          value: propertySchema(prop),
-          enumerable: true,
-          writable: true,
-          configurable: true,
-        });
+      if (getOwn(properties, wireName) === undefined) {
+        setOwn(properties, wireName, propertySchema(prop));
         if (!prop.optional) {
           required.push(wireName);
         }

@@ -148,18 +148,12 @@ function putServerEntry(
   target: Namespace,
   config: NamedServerConfig,
   symbol: symbol,
-  append: boolean,
 ): void {
-  const entry = buildServerConfigEntry(target, config);
-  if (append) {
-    appendToStateArray(
-      getStateMap<ServerConfigData[]>(program, symbol),
-      target,
-      entry,
-    );
-  } else {
-    getStateMap<ServerConfigData>(program, symbol).set(target, entry);
-  }
+  appendToStateArray(
+    getStateMap<ServerConfigData[]>(program, symbol),
+    target,
+    buildServerConfigEntry(target, config),
+  );
 }
 
 export function storeServerConfig(
@@ -171,7 +165,7 @@ export function storeServerConfig(
   const symbol = reusable
     ? stateSymbols.reusableServers
     : stateSymbols.serverConfigs;
-  putServerEntry(program, target, config, symbol, !reusable);
+  putServerEntry(program, target, config, symbol);
 }
 
 export const storeExternalDocs = (

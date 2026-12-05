@@ -5,6 +5,7 @@
  * Applies OAuth2 scope normalization (scopes → availableScopes).
  */
 
+import { setOwn } from "../domain/name-map.js";
 import type { BuilderFn } from "./types.js";
 import { normalizeOAuth2Scopes } from "./shared-utils.js";
 
@@ -13,7 +14,11 @@ export const buildSecuritySchemes: BuilderFn = (state, ctx) => {
   for (const [_type, data] of state.securityConfigs) {
     const entries = Array.isArray(data) ? data : [data];
     for (const secData of entries) {
-      ctx.securitySchemes[secData.name] = normalizeOAuth2Scopes(secData.scheme);
+      setOwn(
+        ctx.securitySchemes,
+        secData.name,
+        normalizeOAuth2Scopes(secData.scheme),
+      );
     }
   }
 };

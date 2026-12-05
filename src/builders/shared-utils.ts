@@ -13,6 +13,7 @@ import {
   type SecurityScheme,
   type SecuritySchemeInput,
 } from "../domain/models/asyncapi-document.js";
+import { getOwn } from "../domain/name-map.js";
 import type {
   MessageConfigData,
   OperationTypeData,
@@ -184,7 +185,7 @@ export function channelForName(
   ctx: DocumentBuildContext,
   name: string,
 ): ChannelObject | undefined {
-  return ctx.channels[ctx.opToChannel.get(name) ?? name];
+  return getOwn(ctx.channels, ctx.opToChannel.get(name) ?? name);
 }
 
 /** Extract message model names from an Operation type's return type. */

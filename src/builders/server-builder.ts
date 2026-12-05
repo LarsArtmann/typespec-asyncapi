@@ -11,6 +11,7 @@ import type {
   ServerVariable,
   Tag,
 } from "../domain/models/asyncapi-document.js";
+import { getOwn, setOwn } from "../domain/name-map.js";
 import type { ServerConfigData } from "../state.js";
 import { normalizeProtocol } from "../constants/protocols.js";
 import type { BuilderFn } from "./types.js";
@@ -72,8 +73,10 @@ function buildServerObject(
     const vars: Record<string, ServerVariable> = {};
     for (const match of varMatches) {
       const varName = match.slice(1, -1);
-      const rawVar = entry.variables?.[varName];
-      vars[varName] = buildServerVar(rawVar, varName);
+      const rawVar = entry.variables
+        ? getOwn(entry.variables, varName)
+        : undefined;
+      setOwn(vars, varName, buildServerVar(rawVar, varName));
     }
     server.variables = vars;
   }
@@ -107,10 +110,10 @@ export const buildServers: BuilderFn = (state, ctx) => {
     const namespaceBindings = state.protocolBindings.get(type);
     const namespaceTags = state.tags.get(type);
     for (const entry of serverEntries) {
-      ctx.servers[entry.name] = buildServerObject(
-        entry,
-        namespaceBindings,
-        namespaceTags,
+      setOwn(
+        ctx.servers,
+        entry.name,
+        buildServerObject(entry, namespaceBindings, namespaceTags),
       );
     }
   }
@@ -118,11 +121,17 @@ export const buildServers: BuilderFn = (state, ctx) => {
 
 /** Build reusable server definitions from state into components.servers. */
 export const buildReusableServers: BuilderFn = (state, ctx) => {
-  for (const [type, entry] of state.reusableServers) {
-    ctx.reusableServers[entry.name] = buildServerObject(
-      entry,
-      state.protocolBindings.get(type),
-      state.tags.get(type),
-    );
+  for (const [type, entries] of state.reusableServers) {
+    for (const entry of entries) {
+      setOwn(
+        ctx.reusableServers,
+        entry.name,
+        buildServerObject(
+          entry,
+          state.protocolBindings.get(type),
+          state.tags.get(type),
+        ),
+      );
+    }
   }
 };

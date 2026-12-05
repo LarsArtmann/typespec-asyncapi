@@ -22,6 +22,8 @@ import {
   normalizeBindingProtocol,
   supportsBindingPlacement,
   withMessage,
+  getOwn,
+  setOwn,
   type AsyncAPIConsolidatedState,
   type BuilderFn,
   type DocumentBuildContext,
@@ -42,15 +44,18 @@ export function ensureChannel(
   channelKey: string,
   address = channelKey,
 ): ChannelObject {
-  if (!ctx.channels[channelKey]) {
-    const params = extractChannelParameters(address);
-    ctx.channels[channelKey] = {
-      address,
-      messages: {},
-      ...(params ? { parameters: params } : {}),
-    };
+  const existing = getOwn(ctx.channels, channelKey);
+  if (existing) {
+    return existing;
   }
-  return ctx.channels[channelKey];
+  const params = extractChannelParameters(address);
+  const channel: ChannelObject = {
+    address,
+    messages: {},
+    ...(params ? { parameters: params } : {}),
+  };
+  setOwn(ctx.channels, channelKey, channel);
+  return channel;
 }
 
 /** Register a message in both the global messages map and the channel. */
@@ -61,17 +66,21 @@ export function registerMessage(
   msgData?: { title?: string; description?: string; contentType?: string },
   schemaName?: string,
 ): void {
-  if (!ctx.messages[messageName]) {
+  if (!getOwn(ctx.messages, messageName)) {
     const schema = schemaName ?? messageName;
-    ctx.messages[messageName] = buildMessageObject(messageName, schema, {
-      title: msgData?.title,
-      contentType: msgData?.contentType,
-      summary: msgData?.description,
-    });
+    setOwn(
+      ctx.messages,
+      messageName,
+      buildMessageObject(messageName, schema, {
+        title: msgData?.title,
+        contentType: msgData?.contentType,
+        summary: msgData?.description,
+      }),
+    );
   }
   const channel = ensureChannel(ctx, channelKey);
   const channelMsgs = channel.messages ?? {};
-  channelMsgs[messageName] = refMessage(messageName);
+  setOwn(channelMsgs, messageName, refMessage(messageName));
   channel.messages = channelMsgs;
 }
 
@@ -88,19 +97,19 @@ export function buildOperationMessageRef(
 /** Apply @doc descriptions, @summary summaries, and @tags to channels from the context maps. */
 export function applyChannelDocs(ctx: DocumentBuildContext): void {
   for (const [channelKey, doc] of ctx.channelDocs) {
-    const channel = ctx.channels[channelKey];
+    const channel = getOwn(ctx.channels, channelKey);
     if (channel && !channel.description) {
       channel.description = doc;
     }
   }
   for (const [channelKey, summary] of ctx.channelSummaries) {
-    const channel = ctx.channels[channelKey];
+    const channel = getOwn(ctx.channels, channelKey);
     if (channel && !channel.summary) {
       channel.summary = summary;
     }
   }
   for (const [channelKey, tags] of ctx.channelTags) {
-    const channel = ctx.channels[channelKey];
+    const channel = getOwn(ctx.channels, channelKey);
     if (channel && !channel.tags) {
       channel.tags = tags;
     }
@@ -120,7 +129,7 @@ export const attachChannelBindings: BuilderFn = (state, ctx) => {
     if (channel && channelBinding) {
       channel.bindings = channelBinding;
     }
-    const operation = ctx.operations[name];
+    const operation = getOwn(ctx.operations, name);
     if (operation && operationBinding && !isRef(operation.bindings)) {
       operation.bindings = mergeProtocolBindings(
         operation.bindings,
@@ -149,7 +158,7 @@ function attachModelProtocolBindings(
   const bindingFields: Record<string, unknown> = { ...data.binding };
   const unplaced = modelConfigFieldsWithoutMessagePlacement(data);
   const messageKey = resolveMessageKey(modelType, state.messages);
-  const message = ctx.messages[messageKey];
+  const message = getOwn(ctx.messages, messageKey);
   const messagePlaced =
     message !== undefined &&
     supportsBindingPlacement(bindingKey, "message") &&
@@ -236,9 +245,9 @@ export const attachChannelServerRefs: BuilderFn = (state, ctx) => {
     }
     const refs: Ref[] = [];
     for (const serverName of data) {
-      if (serverName in ctx.reusableServers) {
+      if (Object.hasOwn(ctx.reusableServers, serverName)) {
         refs.push({ $ref: `#/components/servers/${serverName}` });
-      } else if (serverName in ctx.servers) {
+      } else if (Object.hasOwn(ctx.servers, serverName)) {
         refs.push({ $ref: `#/servers/${serverName}` });
       }
     }

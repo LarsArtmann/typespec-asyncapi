@@ -242,7 +242,7 @@ export interface AsyncAPIConsolidatedState {
   channels: Map<Type, ChannelPathData>;
   messages: Map<Type, MessageConfigData>;
   servers: Map<Type, ServerConfigData[]>;
-  reusableServers: Map<Type, ServerConfigData>;
+  reusableServers: Map<Type, ServerConfigData[]>;
   operations: Map<Type, OperationTypeData>;
   tags: Map<Type, TagData>;
   externalDocs: Map<Type, ExternalDocsData>;
@@ -327,7 +327,7 @@ export function consolidateAsyncAPIState(
       program,
       stateSymbols.serverConfigs,
     ),
-    reusableServers: getStateMap<ServerConfigData>(
+    reusableServers: getMultiState<ServerConfigData>(
       program,
       stateSymbols.reusableServers,
     ),

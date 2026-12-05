@@ -5,6 +5,7 @@ import type {
   JsonSchema,
 } from "./domain/models/asyncapi-document.js";
 import { reportProgramDiagnostic } from "./decorator-helpers.js";
+import { getOwn, setOwn } from "./domain/name-map.js";
 import { AsyncAPISchemaEmitter } from "./schema-emitter.js";
 
 export function generateSchemas(
@@ -38,10 +39,10 @@ export function generateSchemas(
         if (!declaration.name || !(declaration.value as object | undefined)) {
           continue;
         }
-        if (schemas[declaration.name] !== undefined) {
+        if (getOwn(schemas, declaration.name) !== undefined) {
           report("duplicate-schema-name", { name: declaration.name });
         }
-        schemas[declaration.name] = declaration.value as JsonSchema;
+        setOwn(schemas, declaration.name, declaration.value as JsonSchema);
       }
     }
   } catch (error) {

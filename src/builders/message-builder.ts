@@ -13,12 +13,14 @@ import type { Model, Program, Type } from "@typespec/compiler";
 import {
   getDoc,
   getExamples,
+  getOwn,
   nameOfType,
+  setOwn,
   serializeValueAsJson,
   withMessage,
 } from "./_imports.js";
 import type { AsyncAPIConsolidatedState, BuilderFn } from "./_imports.js";
-import type { DocumentBuildContext } from "./types.js";
+import { operationOfType, type DocumentBuildContext } from "./types.js";
 import {
   buildMessageObject,
   iterNamedTypes,
@@ -53,7 +55,7 @@ export const mergeExplicitMessages: BuilderFn = (state, ctx) => {
     applyMessageBindings(state, type, msgObj);
     applyMessageExamples(ctx.program, type as Model, msgObj);
 
-    ctx.messages[msgKey] = msgObj;
+    setOwn(ctx.messages, msgKey, msgObj);
   }
 
   applyExplicitMessageDocs(state, ctx);
@@ -71,8 +73,7 @@ export const applyOperationCorrelationIds: BuilderFn = (state, ctx) => {
     if ((type as { kind?: string }).kind !== "Operation") {
       continue;
     }
-    const opName = nameOfType(type);
-    const op = opName ? ctx.operations[opName] : undefined;
+    const op = operationOfType(ctx, type);
     if (!op?.messages) {
       continue;
     }
@@ -99,8 +100,13 @@ function resolveMessageRef(
   if (!match?.groups?.channel || !match.groups.key) {
     return undefined;
   }
-  const channel = ctx.channels[decodeURIComponent(match.groups.channel)];
-  const messageRef = channel?.messages?.[decodeURIComponent(match.groups.key)];
+  const channel = getOwn(
+    ctx.channels,
+    decodeURIComponent(match.groups.channel),
+  );
+  const messageRef = channel?.messages
+    ? getOwn(channel.messages, decodeURIComponent(match.groups.key))
+    : undefined;
   if (!messageRef) {
     return undefined;
   }
@@ -108,7 +114,7 @@ function resolveMessageRef(
     messageRef.$ref,
   );
   const name = componentMatch?.groups?.name;
-  return name ? ctx.messages[decodeURIComponent(name)] : undefined;
+  return name ? getOwn(ctx.messages, decodeURIComponent(name)) : undefined;
 }
 
 /** Merge `@extension("x-...", value)` state from Model targets into their message objects. */
