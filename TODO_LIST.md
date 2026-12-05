@@ -15,11 +15,9 @@ removal.
 
 ## Release
 
-- [ ] **Finish the 1.4.0 release** — STAGED 2026-12-05 (tag `v1.4.0` on
-      `898220ea`, Release run 47556297850 green: verify + stage). Lars approves
-      the staged version with 2FA on npmjs.com, then run
-      `gh workflow run finalize-release.yml -f version=1.4.0` and
-      `nix run .#deploy-website`.
+- [x] **Finish the 1.4.0 release** — DONE 2026-12-05: staged by Release run
+      47556297850, approved by Lars, finalize run 47563232977 created the
+      GitHub release; npm `latest` = 1.4.0, website redeployed.
 
 - [x] **Release v1.0.0 — SHIPPED 2026-09-30** (tag `v1.0.0`, npm `latest` +
       `beta` dist-tags, provenance attested — sigstore logIndex 3009748579,
@@ -104,20 +102,21 @@ finalize-release.yml -f version=1.3.0` (v1.2.0's GitHub release
       finding fixed in a cited commit). `@typespec/openapi3` stays an optional
       peer dependency, needed only when schemas are imported. Reference page:
       `website/src/content/docs/reference/import-cli.md`.
-- [ ] **Emitter: honor `@operationId` in metadata lookups** — when the ID
+- [ ] **Emitter: honor `@operationId` in metadata lookups** (#312) — when the ID
       differs from the operation's declaration name, summary, tags, traits,
       bindings, security refs and replies are dropped because builders find
       the operation by declaration name (`operationOfType` in
       `src/builders/types.ts`). Key the lookups by the effective name or the
       Operation type, then lift the importer's "summary dropped" warning and
       its documentation.
-- [ ] **Importer: infer `type: object` for untyped nested schemas** — today a
+- [ ] **Importer: infer `type: object` for untyped nested schemas** (#316) — today a
       nested schema without `type` becomes `unknown` and loses its
       properties with a warning; the `@typespec/openapi3` converter already
       infers an object from `properties`.
-- [ ] **`@security` without a `scheme` is accepted silently** — a config such
-      as `#{ name: "x", type: "http" }` registers nothing and reports
-      nothing; add a diagnostic.
+- [ ] **`@security` without a `scheme` emits a dangling reference or a
+      misleading error** (#310) — `#{ name: "x" }` emits a `$ref` to a scheme
+      that was never registered with no diagnostic; inline scheme fields
+      report "Unsupported security scheme type 'undefined'".
 - [x] **CI alerting on daemon-push failures** — DONE 2026-11-19:
       `.github/workflows/ci-alert.yml` (workflow_run on CI/Release) opens or
       comments on a single `ci-alert`-labeled tracking issue for every failed
