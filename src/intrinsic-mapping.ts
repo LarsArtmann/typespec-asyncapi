@@ -42,7 +42,7 @@ export function encodedPropertySchema(
     return undefined;
   }
   const schema = scalarToSchema(encoded, program);
-  return prop.type.kind === "Union"
+  return hasNullVariant(prop.type)
     ? { anyOf: [schema, intrinsicToSchema("null")] }
     : schema;
 }
@@ -62,6 +62,13 @@ function scalarOf(type: Type): Scalar | undefined {
     )
     ? scalars[0]
     : undefined;
+}
+
+function hasNullVariant(type: Type): boolean {
+  return (
+    type.kind === "Union" &&
+    [...type.variants.values()].some((variant) => isNullType(variant.type))
+  );
 }
 
 export function intrinsicToSchema(typeName: string): JsonSchema {

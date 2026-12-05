@@ -47,7 +47,7 @@ pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 | `--namespace`  | no       | Name of the generated namespace. Defaults to an identifier derived from the `info.title`. |
 | `--help`       | no       | Print the usage text and exit successfully.                                               |
 
-Namespace names use ASCII letters, digits, and `_`. Other characters become `_`, and a name that starts with another character, is a reserved word, or would shadow a built-in type such as `string` gets a `Service_` prefix: `My API` becomes `My_API`, and `string` becomes `Service_string`.
+A namespace name must start with an ASCII letter and use only ASCII letters, digits, and `_`. Other characters become `_`. A name that starts with anything else, is a reserved word, or would shadow a built-in type such as `string` gets a `Service_` prefix: `My API` becomes `My_API`, `2API` becomes `Service_2API`, and `string` becomes `Service_string`.
 
 ## Requirements
 
@@ -59,7 +59,7 @@ Namespace names use ASCII letters, digits, and `_`. Other characters become `_`,
   pnpm add -D @typespec/openapi3@^1.17.0
   ```
 
-- **Explicit types on named schemas.** Every entry under `components.schemas` must declare exactly one type: `string`, `boolean`, `integer`, `number`, `array`, or `object`. A scalar may also allow `"null"` (`type: [string, "null"]`). An entry without such a type, used or not, is rejected. A nested schema without a `type` imports as `unknown`: its `properties`, `required`, and `additionalProperties` are not imported, and each produces a warning that names the fix.
+- **Explicit types on named schemas.** Every entry under `components.schemas` must declare exactly one type: `string`, `boolean`, `integer`, `number`, `array`, or `object`. A scalar may also allow `"null"` (`type: [string, "null"]`). An entry may be a `$ref` to another entry; the rule applies to the schema it resolves to. An entry whose resolved schema has no such type, used or not, is rejected. A nested schema without a `type` imports as `unknown`: its `properties`, `required`, and `additionalProperties` are not imported, and each produces a warning that names the fix.
 
 ## Output
 

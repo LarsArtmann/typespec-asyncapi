@@ -37,7 +37,12 @@ export function collectModelProperties(
     for (const [, prop] of current.properties) {
       const wireName = wireNameOf(program, prop);
       if (!Object.hasOwn(properties, wireName)) {
-        properties[wireName] = propertySchema(prop);
+        Object.defineProperty(properties, wireName, {
+          value: propertySchema(prop),
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
         if (!prop.optional) {
           required.push(wireName);
         }

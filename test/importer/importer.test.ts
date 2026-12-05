@@ -257,6 +257,20 @@ describe("import graph and schema adapter", () => {
     expect(result.source).toContain('@server("production"');
   });
 
+  it("keeps object keywords when the type is a one-element array", async () => {
+    const input = document({
+      type: ["object"],
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    });
+    const result = await importAsyncAPI(JSON.stringify(input));
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain(
+      '@jsonSchemaExtension("additionalProperties", false)',
+    );
+  });
+
   it.each(["$message.payload", "$message.header#/id"])(
     "preserves the correlation location %s",
     async (location) => {

@@ -27,4 +27,22 @@ describe("spec compliance: properties named like Object.prototype members", () =
       "toString",
     ]);
   });
+
+  it("keeps a wire name of __proto__ as an own property", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      model Event {
+        @encodedName("application/json", "__proto__")
+        value: string;
+      }
+      op send(): Event;
+    `);
+
+    const properties = doc.components!.schemas!.Event.properties ?? {};
+    expect(Object.keys(properties)).toStrictEqual(["__proto__"]);
+    expect(Object.hasOwn(properties, "__proto__")).toBe(true);
+    expect(doc.components!.schemas!.Event.required).toStrictEqual([
+      "__proto__",
+    ]);
+  });
 });

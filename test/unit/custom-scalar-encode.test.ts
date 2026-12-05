@@ -72,4 +72,25 @@ describe("custom scalar encoding", () => {
       anyOf: [{ $ref: "#/components/schemas/Count" }, { type: "null" }],
     });
   });
+
+  it("does not add null for a union of one scalar", async () => {
+    const doc = await compileAsyncAPIWithoutErrors(`
+      @service(#{ title: "Quantities" })
+      namespace Quantities;
+
+      union Quantity {
+        int32;
+      }
+
+      model Holder {
+        @encode(string) count: Quantity;
+      }
+
+      @channel("holder")
+      @publish
+      op send(): Holder;
+    `);
+    const properties = doc.asyncApiDoc.components?.schemas?.Holder.properties;
+    expect(properties?.count).toStrictEqual({ type: "string" });
+  });
 });

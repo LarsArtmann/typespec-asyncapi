@@ -113,9 +113,9 @@ describe("published importer command", () => {
             "warning unsupported-field #/components/messages/Unused",
           ),
         });
-        await expect(readFile(join(output, "main.tsp"))).resolves.not.toContain(
-          "payload",
-        );
+        await expect(
+          readFile(join(output, "main.tsp"), "utf8"),
+        ).resolves.not.toContain("payload");
       };
       await skipsConverter(
         "unused-message.yaml",

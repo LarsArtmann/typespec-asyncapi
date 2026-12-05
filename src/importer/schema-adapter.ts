@@ -138,7 +138,10 @@ export class SchemaAdapter {
   ): string {
     if (
       messageDecorators &&
-      !(isRecord(input) && ("$ref" in input || input.type === "object"))
+      !(
+        isRecord(input) &&
+        ("$ref" in input || declaredType(input.type) === "object")
+      )
     ) {
       fail(
         at,
@@ -303,6 +306,7 @@ export class SchemaAdapter {
     at: string,
     site: AnnotationSite | undefined,
   ): void {
+    const declared = declaredType(value.type);
     const decorators: string[] = [];
     for (const [key, item] of Object.entries(value)) {
       const pointer = child(at, key);
@@ -311,12 +315,12 @@ export class SchemaAdapter {
         key === "required" ||
         key === "additionalProperties"
       ) {
-        if (value.type === undefined) {
+        if (declared === undefined) {
           this.doc.warn(
             pointer,
             "Schema declares no type, so its object keywords are not imported. Add `type: object` to keep them.",
           );
-        } else if (value.type !== "object") {
+        } else if (declared !== "object") {
           this.doc.warn(
             pointer,
             "Object keyword on a non-object schema is not imported.",
@@ -325,12 +329,12 @@ export class SchemaAdapter {
         if (
           key !== "additionalProperties" ||
           item !== false ||
-          value.type !== "object"
+          declared !== "object"
         ) {
           continue;
         }
       } else if (structural.some((field) => field === key)) {
-        if (key === "items" && value.type !== "array") {
+        if (key === "items" && declared !== "array") {
           this.doc.warn(
             pointer,
             "Items without an array type are not imported.",
