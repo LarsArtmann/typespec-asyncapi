@@ -59,7 +59,7 @@ A namespace name must start with an ASCII letter and use only ASCII letters, dig
   pnpm add -D @typespec/openapi3@^1.17.0
   ```
 
-- **Explicit types on named schemas.** Every entry under `components.schemas` must resolve to a schema that declares exactly one type: `string`, `boolean`, `integer`, `number`, `array`, or `object`. An entry may be a `$ref` to another entry, and a scalar may also allow `"null"` (`type: [string, "null"]`). An entry whose resolved schema declares no such type, used or not, is rejected. A nested schema without a `type` imports as `unknown`: its `properties`, `required`, and `additionalProperties` are not imported, and each produces a warning that names the fix.
+- **Explicit types on named schemas.** Every entry under `components.schemas` must resolve to a schema that declares exactly one type: `string`, `boolean`, `integer`, `number`, `array`, or `object`. An entry may be a `$ref` to another entry, and a scalar may also allow `"null"` (`type: [string, "null"]`). An entry whose resolved schema declares no such type, used or not, is rejected. A nested schema that is neither a `$ref` nor has a `type` imports as `unknown`: its `properties`, `required`, and `additionalProperties` are not imported, and each produces a warning that names the fix.
 
 ## Output
 
