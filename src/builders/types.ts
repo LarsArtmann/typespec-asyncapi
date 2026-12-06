@@ -2,7 +2,7 @@
  * Shared types for the document builder pipeline.
  */
 
-import type { Operation, Program, Type } from "@typespec/compiler";
+import type { Program, Type } from "@typespec/compiler";
 import { getOwn } from "../domain/name-map.js";
 import type {
   ChannelObject,
@@ -30,7 +30,7 @@ export interface DiscoveredOp {
   messageNames: string[];
   messageSchemaNames: string[];
   opName: string;
-  operation: Operation;
+  operation: Type;
 }
 
 /** Mutable accumulator maps shared across all builder functions. */
