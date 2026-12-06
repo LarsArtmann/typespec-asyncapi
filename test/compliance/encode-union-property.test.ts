@@ -33,9 +33,7 @@ describe("@encode on union properties", () => {
     expect(JSON.stringify(encoded)).not.toBe(
       JSON.stringify({ type: "string" }),
     );
-    expect(JSON.stringify(plain)).not.toBe(
-      JSON.stringify({ type: "string" }),
-    );
+    expect(JSON.stringify(plain)).not.toBe(JSON.stringify({ type: "string" }));
   });
 
   it("still inlines the encoding for one scalar plus null", async () => {

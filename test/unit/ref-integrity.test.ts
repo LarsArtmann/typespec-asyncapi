@@ -91,7 +91,10 @@ describe("ref integrity helpers", () => {
         r: { $ref: "#/missing" },
         s: [{ $ref: "#/missing" }, { $ref: "#/also-missing" }],
       };
-      expect(danglingRefs(value)).toStrictEqual(["#/missing", "#/also-missing"]);
+      expect(danglingRefs(value)).toStrictEqual([
+        "#/missing",
+        "#/also-missing",
+      ]);
     });
   });
 });

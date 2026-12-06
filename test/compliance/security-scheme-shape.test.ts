@@ -5,11 +5,12 @@
  * (issue #310).
  */
 
-import { compileAsyncAPI, compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
+import {
+  compileAsyncAPI,
+  compileAsyncAPIWithoutErrors,
+} from "../utils/test-helpers.js";
 
-function codesOf(
-  diagnostics: readonly { code?: string }[],
-): string[] {
+function codesOf(diagnostics: readonly { code?: string }[]): string[] {
   return diagnostics.map((d) => d.code ?? "<no code>");
 }
 

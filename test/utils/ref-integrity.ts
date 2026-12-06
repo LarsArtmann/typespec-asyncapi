@@ -22,11 +22,7 @@ export function collectRefs(value: unknown): string[] {
   return refs;
 }
 
-function walk(
-  value: unknown,
-  visited: Set<object>,
-  refs: string[],
-): void {
+function walk(value: unknown, visited: Set<object>, refs: string[]): void {
   if (typeof value === "string") {
     return;
   }
@@ -43,8 +39,7 @@ function walk(
     }
     return;
   }
-  const record: Record<string, unknown> =
-    value as Record<string, unknown>;
+  const record: Record<string, unknown> = value as Record<string, unknown>;
   for (const key of Object.keys(record)) {
     const child = record[key];
     if (key === "$ref" && typeof child === "string") {

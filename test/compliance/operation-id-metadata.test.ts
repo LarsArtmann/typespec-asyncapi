@@ -70,9 +70,7 @@ describe("operation metadata with @operationId", () => {
   });
 
   it("keeps every decorator when @operationId differs from the declaration name", async () => {
-    const doc = await compileAndValidateOrThrow(
-      decoratedSpec("orders.place"),
-    );
+    const doc = await compileAndValidateOrThrow(decoratedSpec("orders.place"));
 
     expectFullMetadata(doc.operations["orders.place"]);
     expect(doc.operations.placeOrder).toBeUndefined();
