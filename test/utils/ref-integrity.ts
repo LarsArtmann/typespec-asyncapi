@@ -43,7 +43,8 @@ function walk(
     }
     return;
   }
-  const record: Record<string, unknown> = value;
+  const record: Record<string, unknown> =
+    value as Record<string, unknown>;
   for (const key of Object.keys(record)) {
     const child = record[key];
     if (key === "$ref" && typeof child === "string") {

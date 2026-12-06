@@ -79,7 +79,7 @@ describe("@security scheme shape", () => {
     expect(
       diagnostics.some((d) => d.code?.endsWith("invalid-security-scheme-type")),
       `got codes: ${codes}`,
-    ).toBe(false);
+    ).toBeFalsy();
   });
 
   it("reports unknown-security-scheme when @operationSecurity names an undefined scheme", async () => {
