@@ -17,7 +17,11 @@ const inlineShapes = [
     { items: { $ref: "#/components/schemas/Item" }, type: "array" },
   ],
   ["a scalar", "string", { type: "string" }],
-  ["an array of scalars", "string[]", { items: { type: "string" }, type: "array" }],
+  [
+    "an array of scalars",
+    "string[]",
+    { items: { type: "string" }, type: "array" },
+  ],
   [
     "a record",
     "Record<string>",
@@ -34,9 +38,11 @@ const inlineShapes = [
   ["bytes", "bytes", { format: "byte", type: "string" }],
 ] as const;
 
-describe.each(inlineShapes)("operation returning %s", (_label, returnType, payload) => {
-  it("emits the payload inline, keyed by the operation", async () => {
-    const doc = await compileAndValidateOrThrow(`
+describe.each(inlineShapes)(
+  "operation returning %s",
+  (_label, returnType, payload) => {
+    it("emits the payload inline, keyed by the operation", async () => {
+      const doc = await compileAndValidateOrThrow(`
       namespace Demo;
 
       model Item {
@@ -48,11 +54,12 @@ describe.each(inlineShapes)("operation returning %s", (_label, returnType, paylo
       op send(): ${returnType};
     `);
 
-    const message = inlineObject(doc.components.messages.send, "send");
-    expect(message.payload).toStrictEqual(payload);
-    expect(danglingRefs(doc)).toStrictEqual([]);
-  });
-});
+      const message = inlineObject(doc.components.messages.send, "send");
+      expect(message.payload).toStrictEqual(payload);
+      expect(danglingRefs(doc)).toStrictEqual([]);
+    });
+  },
+);
 
 describe("operation returning void", () => {
   it("emits a message without a payload", async () => {
