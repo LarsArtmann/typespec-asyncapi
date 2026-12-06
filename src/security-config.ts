@@ -6,11 +6,7 @@
  * expected shape, and stores a valid scheme for the security builder.
  */
 
-import type {
-  DecoratorContext,
-  Namespace,
-  Operation,
-} from "@typespec/compiler";
+import type { DecoratorContext } from "@typespec/compiler";
 import {
   isValidSchemeType,
   VALID_SCHEME_TYPES,
@@ -20,6 +16,8 @@ import {
   isModelConfig,
   modelToRecord,
   reportDiagnostic,
+  type SecurityTarget,
+  targetKindFormat,
 } from "./decorator-helpers.js";
 import { storeSecurityConfig } from "./state-writers.js";
 
@@ -53,14 +51,17 @@ function readSecurityConfig(config: unknown): SecurityConfigShape {
 /** Validate `@security(#{ name, scheme })` and store a well-formed scheme. */
 export function applySecurity(
   context: DecoratorContext,
-  target: Operation | Namespace,
+  target: SecurityTarget,
   config: unknown,
 ): void {
   const { name, scheme, fieldsOutsideScheme } = readSecurityConfig(config);
   if (!name) {
-    reportDiagnostic(context, "invalid-security-config", target, {
-      targetKind: target.kind,
-    });
+    reportDiagnostic(
+      context,
+      "invalid-security-config",
+      target,
+      targetKindFormat(target),
+    );
     return;
   }
   if (!scheme || Object.keys(scheme).length === 0) {

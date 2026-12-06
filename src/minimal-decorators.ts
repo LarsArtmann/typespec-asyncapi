@@ -40,6 +40,7 @@ import {
   normalizeTagItem,
   reportDiagnostic,
   reportUnsupportedProtocol,
+  targetKindFormat,
   validateNonEmptyString,
   validatedDecorator,
 } from "./decorator-helpers.js";
@@ -110,12 +111,6 @@ function makeConfigDecorator<T>(
       },
     });
 }
-
-const targetKindFormat = (target: {
-  kind: string;
-}): Record<string, unknown> => ({
-  targetKind: target.kind,
-});
 
 export const $protocol = makeConfigDecorator<Operation | Model>(
   "invalid-protocol-config",
