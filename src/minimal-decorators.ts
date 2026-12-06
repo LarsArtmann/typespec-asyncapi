@@ -14,6 +14,7 @@ import type {
   Operation,
 } from "@typespec/compiler";
 import type { Program } from "@typespec/compiler";
+import { applySecurity } from "./security-config.js";
 import type { $lib } from "./lib.js";
 import { isSupportedProtocol } from "./constants/protocols.js";
 import {
@@ -30,21 +31,12 @@ import {
   storeOperationSecurityRef,
   storeOperationType,
   storeProtocolConfig,
-  storeSecurityConfig,
   storeTags,
 } from "./state-writers.js";
-import {
-  VALID_SCHEME_TYPES,
-  isValidSchemeType,
-} from "./domain/models/asyncapi-document.js";
 import type { Tag } from "./domain/models/asyncapi-document.js";
 import {
   extractConfigRecord,
   extractMessageConfig,
-  getModelPropertyStringValue,
-  getModelPropertyValue,
-  isModelConfig,
-  modelToRecord,
   normalizeTagItem,
   reportDiagnostic,
   reportUnsupportedProtocol,
@@ -143,52 +135,9 @@ export const $security = makeConfigDecorator<Operation | Namespace>(
   "invalid-security-config",
   targetKindFormat,
   (ctx, target, cfg) => {
-    applySecurity({ context: ctx, target, config: cfg });
+    applySecurity(ctx, target, cfg);
   },
 );
-
-function applySecurity(args: {
-  context: DecoratorContext;
-  target: Operation | Namespace;
-  config: unknown;
-}): void {
-  const { context, target, config } = args;
-  let name: string | undefined;
-  let scheme: Record<string, unknown> | undefined;
-
-  if (isModelConfig(config)) {
-    name = getModelPropertyStringValue(config, "name");
-    const schemeValue = getModelPropertyValue(config, "scheme");
-    if (
-      schemeValue &&
-      typeof schemeValue === "object" &&
-      "properties" in schemeValue
-    ) {
-      scheme = modelToRecord(schemeValue as Model);
-    } else if (schemeValue && typeof schemeValue === "object") {
-      scheme = schemeValue as Record<string, unknown>;
-    }
-  } else {
-    const configTyped = config as Record<string, unknown>;
-    name = configTyped.name as string;
-    scheme = configTyped.scheme as Record<string, unknown>;
-  }
-
-  if (name && scheme && Object.keys(scheme).length > 0) {
-    const schemeType = scheme.type;
-    if (typeof schemeType !== "string" || !isValidSchemeType(schemeType)) {
-      reportDiagnostic(context, "invalid-security-scheme-type", target, {
-        schemeType: String(schemeType),
-        validTypes: [...VALID_SCHEME_TYPES].join(", "),
-      });
-      return;
-    }
-    storeSecurityConfig(context.program, target, {
-      name,
-      scheme: { ...scheme, type: schemeType },
-    });
-  }
-}
 
 export function $subscribe(context: DecoratorContext, target: Operation): void {
   storeOperationType(context.program, target, "subscribe");

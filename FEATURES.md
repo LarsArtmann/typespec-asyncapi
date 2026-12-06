@@ -3,7 +3,7 @@
 **Verified:** 2026-12-05 release gate for v1.4.0 (1418 pass, 0 fail, 125 test files); 2026-10-03 full audit (1275 pass, 0 fail, 105 test files); 2026-11-04 spot-refresh (toolchain re-pinned to TS 6.0.3 after manifest drift, `pnpm audit` clean, format/link gates repaired — see refresh log; full line-by-line re-audit not yet repeated)
 **Project:** `@lars-artmann/typespec-asyncapi` v1.4.0 (live on npm, `latest` dist-tag)
 **Lint:** oxlint 0 errors / 0 warnings, ESLint 0 errors / 0 warnings
-**Diagnostics:** 40 codes (23 error + 17 warning), all compile-time validated via `$lib.reportDiagnostic()`
+**Diagnostics:** 42 codes (25 error + 17 warning), all compile-time validated via `$lib.reportDiagnostic()`
 **Decorators:** 32 declared in `lib/main.tsp` (20 core + 12 reusable-component); plus 16 TypeSpec stdlib constraint/metadata mappings in `src/constraint-mapper.ts`
 **Duplication:** 0% threshold enforced via jscpd (source files only), 0 clones
 **Coverage:** 95.8% average line coverage (58 source files, 75% per-file minimum gate)
