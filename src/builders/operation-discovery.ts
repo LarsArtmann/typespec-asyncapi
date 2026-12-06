@@ -31,10 +31,7 @@ import {
 } from "./_imports.js";
 import { schemaNameForType } from "../schema-ref.js";
 import type { JsonSchema } from "../domain/models/asyncapi-document.js";
-import type {
-  DiscoveredMessage,
-  MessagePayload,
-} from "./types.js";
+import type { DiscoveredMessage, MessagePayload } from "./types.js";
 import { ensureChannel } from "./channel-builder.js";
 import { findEnclosingServiceNamespace } from "./cross-emitter-validation.js";
 import {

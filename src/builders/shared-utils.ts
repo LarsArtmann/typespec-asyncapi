@@ -94,9 +94,9 @@ export function buildMessageObject(
 }
 
 /** The `payload` member of a message: a `$ref`, an inline schema, or nothing. */
-function messagePayloadMember(
-  payload: MessagePayload | undefined,
-): { payload?: JsonSchema | Ref } {
+function messagePayloadMember(payload: MessagePayload | undefined): {
+  payload?: JsonSchema | Ref;
+} {
   if (!payload) {
     return {};
   }
