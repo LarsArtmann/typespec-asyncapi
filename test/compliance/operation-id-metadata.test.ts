@@ -6,7 +6,7 @@
  * attach; the metadata belongs to the operation, not to its name.
  */
 
-import { OperationObject } from "../../src/domain/models/asyncapi-document.js";
+import type { OperationObject } from "../../src/domain/models/asyncapi-document.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
 function decoratedSpec(operationId?: string): string {
@@ -31,7 +31,7 @@ function decoratedSpec(operationId?: string): string {
     ${operationIdDecorator}
     @doc("Places an order")
     @summary("Place an order")
-    @tags(["orders"])
+    @tags(#["orders"])
     @useOperationTrait("audited")
     @operationSecurity(#{ name: "jwt" })
     @externalDocs("https://example.com/orders")
@@ -87,7 +87,7 @@ describe("operation metadata with @operationId", () => {
 
       @operationId("ping.renamed")
       @summary("Ping")
-      @tags(["health"])
+      @tags(#["health"])
       op ping(): Ping;
     `);
 
