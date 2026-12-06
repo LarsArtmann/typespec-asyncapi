@@ -7,6 +7,7 @@
  */
 
 import type { OperationObject } from "../../src/domain/models/asyncapi-document.js";
+import { inlineObject } from "../utils/type-guards.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
 function decoratedSpec(operationId?: string): string {
@@ -95,5 +96,29 @@ describe("operation metadata with @operationId", () => {
     expect(doc.operations["ping.renamed"]?.tags).toStrictEqual([
       { name: "health" },
     ]);
+  });
+
+  it("keeps @protocol operation bindings when @operationId differs", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      namespace Demo;
+
+      model Event {
+        id: string;
+      }
+
+      @channel("events")
+      @operationId("events.publish")
+      @protocol(#{ protocol: "kafka", consumerGroup: "order-service" })
+      op publish(): Event;
+    `);
+
+    const bindings = inlineObject(
+      doc.operations["events.publish"]?.bindings,
+      "bindings",
+    );
+    expect(bindings.kafka.groupId).toStrictEqual({
+      type: "string",
+      const: "order-service",
+    });
   });
 });

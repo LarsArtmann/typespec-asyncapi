@@ -130,6 +130,30 @@ describe("import graph and schema adapter", () => {
     expect(result.source).toContain('@operationId("send-event")');
   });
 
+  it("keeps the summary of an operation whose key needs @operationId", async () => {
+    const input = document({ type: "object" });
+    const operation = input.operations["send-event"];
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        ...input,
+        operations: {
+          "send-event": {
+            ...operation,
+            description: "Sends an event",
+            summary: "Event",
+          },
+        },
+      }),
+    );
+
+    expect(result.source).toContain('@operationId("send-event")');
+    expect(result.source).toContain('@summary("Event")');
+    expect(result.source).toContain('@doc("Sends an event")');
+    expect(result.warnings.map((warning) => warning.message)).not.toContain(
+      "The emitter does not preserve operation summary when its ID differs from its declaration.",
+    );
+  });
+
   it("omits empty optional operation docs but preserves nonempty docs", async () => {
     const input = document({ type: "object" });
     const operation = input.operations["send-event"];
