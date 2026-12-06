@@ -175,6 +175,9 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     return { items: this.elementTypeToSchema(elementType), type: "array" };
   }
 
+  tupleLiteral = (tuple: Tuple): EmitterOutput<JsonSchema> =>
+    this.typeToSchema(tuple);
+
   /** `{ type: "object", additionalProperties }` for indexed models (`Record<K, V>`). */
   private indexedModelSchema(model: Model): JsonSchema {
     const value = model.indexer?.value;

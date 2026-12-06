@@ -64,8 +64,9 @@ export const discoverOperations: BuilderFn = (state, ctx) => {
  * discriminated base expands to one per derived model). A payload is the
  * declared schema of that model, or an inline schema for a return type that
  * is not declared (an array, scalar or record); `void` carries no payload.
- * An unnamed return type such as a tuple yields one inline message named
- * after the operation.
+ * A declared model keeps its name as the message key; any other message is
+ * named after its operation, with the type name appended when one operation
+ * carries several such messages.
  */
 function resolveMessages(
   ctx: DocumentBuildContext,
