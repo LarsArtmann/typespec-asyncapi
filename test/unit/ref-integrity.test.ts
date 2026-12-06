@@ -7,16 +7,19 @@
 
 import { collectRefs, danglingRefs } from "../utils/ref-integrity.js";
 
-const doc = {
+const base: Record<string, unknown> = {
   a: { b: 1, "~": 2 },
   "a/b": { c: null },
   list: [{ d: 3 }],
   self: null,
 };
 
-const docWithRefs = (refs: string[]): Record<string, unknown> => ({
-  refs: refs.map((ref) => ({ $ref: ref })),
-});
+function withRefs(
+  data: Record<string, unknown>,
+  refs: string[],
+): Record<string, unknown> {
+  return { ...data, refs: refs.map((ref) => ({ $ref: ref })) };
+}
 
 describe("ref integrity helpers", () => {
   describe("collectRefs", () => {
@@ -26,42 +29,34 @@ describe("ref integrity helpers", () => {
         b: [{ $ref: "#/y" }, { c: 1 }],
         d: null,
       };
-      expect(collectRefs(value)).toEqual(["#/x", "#/y"]);
+      expect(collectRefs(value)).toStrictEqual(["#/x", "#/y"]);
     });
 
     it("skips $ref values that are not strings", () => {
       const value = { $ref: 42, a: { $ref: null }, b: { $ref: "#/ok" } };
-      expect(collectRefs(value)).toEqual(["#/ok"]);
+      expect(collectRefs(value)).toStrictEqual(["#/ok"]);
     });
 
-    it.each([
-      ["null", null],
-      ["string", "x"],
-      ["number", 42],
-      ["undefined", undefined],
-      ["boolean", true],
-    ])("returns nothing for non-container values (%s)", (_label, value) => {
-      expect(collectRefs(value)).toEqual([]);
+    it("returns nothing for non-container values", () => {
+      for (const value of [null, "x", 42, undefined, true]) {
+        expect(collectRefs(value)).toStrictEqual([]);
+      }
     });
 
     it("stops on cyclic objects", () => {
       const cycle: Record<string, unknown> = { $ref: "#/a" };
       cycle.self = cycle;
-      expect(collectRefs(cycle)).toEqual(["#/a"]);
+      expect(collectRefs(cycle)).toStrictEqual(["#/a"]);
     });
   });
 
   describe("danglingRefs", () => {
-    it.each([
-      "#",
-      "#/a/b",
-      "#/a~0",
-      "#/a~1b/c",
-      "#/list/0/d",
-      "#/self",
-    ])("resolves every well-formed local pointer (%s)", (ref) => {
-      expect(danglingRefs(docWithRefs([ref]))).toEqual([]);
-    });
+    it.each(["#", "#/a/b", "#/a/~0", "#/a~1b/c", "#/list/0/d", "#/self"])(
+      "resolves every well-formed local pointer (%s)",
+      (ref) => {
+        expect(danglingRefs(withRefs(base, [ref]))).toStrictEqual([]);
+      },
+    );
 
     it.each([
       "#/a/c",
@@ -72,13 +67,13 @@ describe("ref integrity helpers", () => {
       "#/constructor",
       "#/a%E0%A4%A",
     ])("reports pointers that resolve to nothing (%s)", (ref) => {
-      expect(danglingRefs(docWithRefs([ref]))).toEqual([ref]);
+      expect(danglingRefs(withRefs(base, [ref]))).toStrictEqual([ref]);
     });
 
     it("decodes URI-encoded tokens", () => {
-      const encoded = { "a b": { c: 1 }, "50%": { c: 2 } };
-      expect(danglingRefs(docWithRefs(["#/a%20b/c"]))).toEqual([]);
-      expect(danglingRefs(docWithRefs(["#/50%25/c"]))).toEqual([]);
+      const data = { "a b": { c: 1 }, "50%": { c: 2 } };
+      const refs = ["#/a%20b/c", "#/50%25/c"];
+      expect(danglingRefs(withRefs(data, refs))).toStrictEqual([]);
     });
 
     it("ignores references outside the document", () => {
@@ -87,7 +82,7 @@ describe("ref integrity helpers", () => {
         s: { $ref: "schemas/Item.yaml" },
         t: { $ref: "" },
       };
-      expect(danglingRefs(value)).toEqual([]);
+      expect(danglingRefs(value)).toStrictEqual([]);
     });
 
     it("reports each dangling pointer once, in encounter order", () => {
@@ -95,7 +90,7 @@ describe("ref integrity helpers", () => {
         r: { $ref: "#/missing" },
         s: [{ $ref: "#/missing" }, { $ref: "#/also-missing" }],
       };
-      expect(danglingRefs(value)).toEqual(["#/missing", "#/also-missing"]);
+      expect(danglingRefs(value)).toStrictEqual(["#/missing", "#/also-missing"]);
     });
   });
 });
