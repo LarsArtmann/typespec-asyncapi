@@ -1,0 +1,1 @@
+Fixed on master: operations are found by their TypeSpec type now, not by declaration name, so summary, tags, traits, bindings, security, externalDocs and reply survive `@operationId`. Bare ops get their `@summary`/`@tags` too. Ships in 1.4.1.

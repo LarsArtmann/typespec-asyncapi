@@ -1,0 +1,1 @@
+Fixed on master: `@security` without a `scheme` object is now the error `missing-security-scheme`, and `@operationSecurity` only references schemes that `@security` defines, else `unknown-security-scheme`. Ships in 1.4.1.
