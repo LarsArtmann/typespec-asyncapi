@@ -110,14 +110,15 @@ describe("generator compatibility", () => {
       namespace Api;
       model Event { type: string; data: string; }
       @channel("events")
-      op publish(data: Event): void;
+      op publish(): Event;
     `);
 
     const messages = asyncApiDoc!.components!.messages!;
     const msg = Object.values(messages)[0] as { payload?: { $ref?: string } };
     expect(msg).toBeTruthy();
-    expect(msg.payload).toBeTruthy();
-    expect(msg.payload?.$ref).toMatch(/^#\/components\/schemas\//);
+    const ref = msg.payload?.$ref;
+    expect(ref).toMatch(/^#\/components\/schemas\//);
+    expect(ref && resolveRef(asyncApiDoc, ref)).toBeTruthy();
   });
 
   it("produces valid schema objects with type information", async () => {

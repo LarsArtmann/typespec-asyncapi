@@ -27,6 +27,7 @@ import {
   type AsyncAPIConsolidatedState,
   getSummary,
   type BuilderFn,
+  nameOfType,
   type DocumentBuildContext,
 } from "./_imports.js";
 import { schemaNameForType } from "../schema-ref.js";
@@ -99,6 +100,10 @@ function resolveMessages(
         : undefined;
     return [{ key: fallbackName, ...(payload ? { payload } : {}) }];
   }
+  const inlineKeyOf = (variant: Type): string =>
+    variants.length === 1
+      ? fallbackName
+      : `${fallbackName}${capitalized(nameOfType(variant) ?? "payload")}`;
   return variants.map((variant) => {
     const schemaName = schemaNameForType(variant);
     const payload: MessagePayload | undefined = schemaName
@@ -106,8 +111,17 @@ function resolveMessages(
       : isVoid(variant)
         ? undefined
         : { kind: "inline", schema: inlineSchemaOf(ctx, variant) };
-    return { key: resolveMessageKey(variant, state.messages), payload };
+    return {
+      key: schemaName
+        ? resolveMessageKey(variant, state.messages)
+        : inlineKeyOf(variant),
+      payload,
+    };
   });
+}
+
+function capitalized(name: string): string {
+  return name.replace(/^./u, (first) => first.toUpperCase());
 }
 
 /**
