@@ -2,7 +2,7 @@
  * Shared types for the document builder pipeline.
  */
 
-import type { Program, Type } from "@typespec/compiler";
+import type { Operation, Program, Type } from "@typespec/compiler";
 import { getOwn } from "../domain/name-map.js";
 import type {
   ChannelObject,
@@ -30,6 +30,7 @@ export interface DiscoveredOp {
   messageNames: string[];
   messageSchemaNames: string[];
   opName: string;
+  operation: Operation;
 }
 
 /** Mutable accumulator maps shared across all builder functions. */
@@ -88,10 +89,11 @@ export function withMessage(
   }
 }
 
+/** The emitted operation object for a TypeSpec operation type. */
 export function operationOfType(
   ctx: DocumentBuildContext,
   type: Type,
 ): OperationObject | undefined {
-  const name = nameOfType(type);
-  return name ? getOwn(ctx.operations, name) : undefined;
+  const discovered = ctx.discoveredOps.find((op) => op.operation === type);
+  return discovered ? getOwn(ctx.operations, discovered.opName) : undefined;
 }

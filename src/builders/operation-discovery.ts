@@ -157,6 +157,7 @@ function discoverDecoratedOps(
       messageNames,
       messageSchemaNames,
       opName,
+      operation: type,
     });
   }
 }
@@ -186,6 +187,7 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
       messageNames: info.messageNames,
       messageSchemaNames: info.messageSchemaNames,
       opName,
+      operation: type,
     });
   }
 };
@@ -243,6 +245,7 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
         messageNames: info.messageNames,
         messageSchemaNames: info.messageSchemaNames,
         opName: effectiveName,
+        operation: op,
       });
     }
   }
