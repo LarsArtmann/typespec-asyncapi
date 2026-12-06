@@ -66,6 +66,7 @@ describe("operation metadata with @operationId", () => {
   it("keeps every decorator on an operation without @operationId", async () => {
     const doc = await compileAndValidateOrThrow(decoratedSpec());
 
+    expect(doc.operations.placeOrder).toBeDefined();
     expectFullMetadata(doc.operations.placeOrder);
   });
 

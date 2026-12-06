@@ -23,10 +23,10 @@ describe("@encode on union properties", () => {
       @publish
       op send(): Item;
     `);
-    const properties = inlineObject(
+    const { properties } = inlineObject(
       asJsonSchema(doc.asyncApiDoc.components?.schemas?.Item, "Item"),
       "Item schema",
-    ).properties;
+    );
     const encoded = asJsonSchema(properties?.encoded, "encoded");
     const plain = asJsonSchema(properties?.plain, "plain");
     expect(encoded).toStrictEqual(plain);
@@ -52,10 +52,10 @@ describe("@encode on union properties", () => {
       @publish
       op send(): Item;
     `);
-    const properties = inlineObject(
+    const { properties } = inlineObject(
       asJsonSchema(doc.asyncApiDoc.components?.schemas?.Item, "Item"),
       "Item schema",
-    ).properties;
+    );
     const count = asJsonSchema(properties?.count, "count");
     const counts = asJsonSchema(properties?.counts, "counts");
     expect(count).toStrictEqual({
