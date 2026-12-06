@@ -220,9 +220,7 @@ describe("round-Trip Verification", () => {
     const allRefs = collectRefs(doc);
     expect(allRefs.length).toBeGreaterThan(10);
 
-    const dangling = allRefs.filter(
-      (ref) => resolveRef(doc, ref) === undefined,
-    );
+    const dangling = allRefs.filter((ref) => resolveRef(doc, ref) === null);
     expect(dangling).toStrictEqual([]);
   });
 
