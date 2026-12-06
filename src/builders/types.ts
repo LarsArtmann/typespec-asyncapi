@@ -74,7 +74,10 @@ export interface DocumentBuildContext {
   opDocs: Map<string, string>;
   program: Program;
   /** Resolved `@typespec/http` route table, when the program provides one. */
-
+  httpRouteFacts?: HttpRouteFacts;
+  /** Inline JSON Schema of a return type that is not declared as a named schema. */
+  inlineSchemaOf: InlineSchemaOf;
+}
 
 /** Standard signature shared by every document builder function. */
 export type BuilderFn = (

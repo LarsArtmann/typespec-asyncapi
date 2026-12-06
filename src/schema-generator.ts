@@ -1,5 +1,6 @@
 import { createAssetEmitter } from "@typespec/asset-emitter";
-import type { EmitContext } from "@typespec/compiler";
+import type { AssetEmitter } from "@typespec/asset-emitter";
+import type { EmitContext, Type } from "@typespec/compiler";
 import type {
   AsyncAPIEmitterOptions,
   JsonSchema,
@@ -7,11 +8,25 @@ import type {
 import { reportProgramDiagnostic } from "./decorator-helpers.js";
 import { getOwn, setOwn } from "./domain/name-map.js";
 import { AsyncAPISchemaEmitter } from "./schema-emitter.js";
+import { extractValue } from "./extract-value.js";
 
-export function generateSchemas(
+/**
+ * The inline JSON Schema of a type that is not declared as a named schema,
+ * such as an array, tuple, scalar or record used as an operation's return
+ * type. `undefined` when the schema emitter produces nothing for the type.
+ */
+export type InlineSchemaOf = (type: Type) => JsonSchema | undefined;
+
+/** The named schema declarations of a program and its inline schema resolver. */
+export interface SchemaSource {
+  readonly declarations: Record<string, JsonSchema>;
+  readonly inlineSchemaOf: InlineSchemaOf;
+}
+
+export function createSchemaSource(
   context: EmitContext<AsyncAPIEmitterOptions>,
-): Record<string, JsonSchema> {
-  const schemas: Record<string, JsonSchema> = {};
+): SchemaSource {
+  const declarations: Record<string, JsonSchema> = {};
 
   const report = (
     code: "duplicate-schema-name" | "schema-generation-failed",
@@ -39,15 +54,35 @@ export function generateSchemas(
         if (!declaration.name || !(declaration.value as object | undefined)) {
           continue;
         }
-        if (getOwn(schemas, declaration.name) !== undefined) {
+        if (getOwn(declarations, declaration.name) !== undefined) {
           report("duplicate-schema-name", { name: declaration.name });
         }
-        setOwn(schemas, declaration.name, declaration.value as JsonSchema);
+        setOwn(declarations, declaration.name, declaration.value as JsonSchema);
       }
     }
+
+    return { declarations, inlineSchemaOf: inlineSchemaOfWith(assetEmitter) };
   } catch (error) {
     report("schema-generation-failed", { error: String(error) });
+    return { declarations, inlineSchemaOf: () => undefined };
   }
+}
 
-  return schemas;
+/** Resolve inline schemas through the emitter that declared the named ones. */
+function inlineSchemaOfWith(
+  assetEmitter: AssetEmitter<JsonSchema, AsyncAPIEmitterOptions>,
+): InlineSchemaOf {
+  return (type) => {
+    try {
+      return extractValue(assetEmitter.emitTypeReference(type));
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+export function generateSchemas(
+  context: EmitContext<AsyncAPIEmitterOptions>,
+): Record<string, JsonSchema> {
+  return createSchemaSource(context).declarations;
 }
