@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- An operation whose `@operationId` differs from its declaration name keeps
+  every decorator: `@summary`, `@doc`, `@tags`, traits, `@protocol` and
+  `@bindings` bindings, `@operationSecurity` requirements, `@externalDocs`
+  and `@reply`. Bare operations now receive their `@summary` and `@tags`.
+  Operations are found by their TypeSpec type, no longer by name (#312).
+- `@security` validates its shape. A config without a `scheme` object reports
+  the new error `missing-security-scheme`, which also names fields written
+  beside `name` instead of inside `scheme`. A config without `name` reports
+  `invalid-security-config` instead of being ignored. The registry now holds
+  42 diagnostic codes (25 error + 17 warning) (#310).
+- `@operationSecurity` emits a requirement only for schemes that `@security`
+  defines. Any other name reports the new error `unknown-security-scheme`
+  instead of leaving a dangling `$ref` in the document (#310).
+- Import CLI: the `@summary` of an operation whose key needs `@operationId`
+  is kept; the importer no longer drops it with a warning.
+
 ## [1.4.0] - 2026-12-05
 
 ### Added

@@ -9,12 +9,21 @@
  * re-exported from `ref-integrity.ts`, the single implementation.
  */
 
-/** Resolve a JSON Pointer `$ref` against a document. Returns the target or null. */
+/**
+ * Resolve a JSON Pointer `$ref` against a document. Returns the target or null.
+ * Returns null for a pointer that is malformed or does not resolve.
+ */
 export function resolveRef(doc: unknown, ref: string): unknown | null {
   if (!ref.startsWith("#/")) {
     return null;
   }
-  const parts = decodeURIComponent(ref.slice(2)).split("/");
+  let pointer: string;
+  try {
+    pointer = decodeURIComponent(ref.slice(2));
+  } catch {
+    return null;
+  }
+  const parts = pointer.split("/");
   let current: unknown = doc;
   for (const part of parts) {
     if (current == null || typeof current !== "object") {
