@@ -22,6 +22,7 @@ import {
   normalizeBindingProtocol,
   supportsBindingPlacement,
   withMessage,
+  operationOfType,
   getOwn,
   setOwn,
   type AsyncAPIConsolidatedState,
@@ -129,7 +130,8 @@ export const attachChannelBindings: BuilderFn = (state, ctx) => {
     if (channel && channelBinding) {
       channel.bindings = channelBinding;
     }
-    const operation = getOwn(ctx.operations, name);
+    const operation =
+      type.kind === "Operation" ? operationOfType(ctx, type) : undefined;
     if (operation && operationBinding && !isRef(operation.bindings)) {
       operation.bindings = mergeProtocolBindings(
         operation.bindings,

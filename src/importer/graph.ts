@@ -226,14 +226,7 @@ export class Graph {
         decorators.push(`@doc(${literal(description)})`);
       }
       if (summary) {
-        if (name === key) {
-          decorators.push(`@summary(${literal(summary)})`);
-        } else {
-          this.doc.warn(
-            child(at, "summary"),
-            "The emitter does not preserve operation summary when its ID differs from its declaration.",
-          );
-        }
+        decorators.push(`@summary(${literal(summary)})`);
       }
     }
     for (let index = channel.serverKeys.length - 1; index >= 0; index--) {

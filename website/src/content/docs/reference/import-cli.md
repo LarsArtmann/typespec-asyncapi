@@ -247,6 +247,6 @@ YAML that does not parse, a missing `@typespec/openapi3` when schemas need it, a
 The generated file compiles with this emitter, but the emitter does not express everything AsyncAPI 3.1 allows:
 
 - Bindings, tags, and protocol-specific fields are not imported.
-- An operation key that is not a valid TypeSpec identifier gets a safe declaration name and `@operationId` with the original key; the emitter then cannot carry that operation's `summary`, so it is dropped with a warning.
+- An operation key that is not a valid TypeSpec identifier gets a safe declaration name and `@operationId` with the original key; `@doc` and `@summary` stay on that operation.
 - A channel key other than the address is not preserved: `@channel` uses the address.
 - Compare the emitted document with the original before replacing it. The [Migration guide](/getting-started/migration/) walks through the steps.
