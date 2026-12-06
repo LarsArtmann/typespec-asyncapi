@@ -29,20 +29,21 @@ import {
 /** Build all operations from discovered ops, applying decorators and replies. */
 export const buildOperations: BuilderFn = (state, ctx) => {
   for (const op of ctx.discoveredOps) {
-    for (let i = 0; i < op.messageNames.length; i++) {
-      const messageName = op.messageNames[i];
-      if (!messageName) {
-        continue;
-      }
-      const schemaName = op.messageSchemaNames[i] ?? messageName;
-      registerMessage(ctx, messageName, op.channelKey, undefined, schemaName);
+    for (const message of op.messages) {
+      registerMessage(
+        ctx,
+        message.key,
+        op.channelKey,
+        undefined,
+        message.payload,
+      );
     }
 
     const operationObj: OperationObject = {
       action: op.action,
       channel: refChannel(op.channelKey),
-      messages: op.messageNames.map((name) =>
-        buildOperationMessageRef(op.channelKey, name),
+      messages: op.messages.map((message) =>
+        buildOperationMessageRef(op.channelKey, message.key),
       ),
     };
 
@@ -80,7 +81,10 @@ export const buildOperations: BuilderFn = (state, ctx) => {
         state,
         replyData.messageName,
       );
-      registerMessage(ctx, replyKey, op.channelKey, undefined, schemaName);
+      registerMessage(ctx, replyKey, op.channelKey, undefined, {
+        kind: "schema",
+        schemaName,
+      });
       const reply: OperationReply = {
         messages: [
           ref(

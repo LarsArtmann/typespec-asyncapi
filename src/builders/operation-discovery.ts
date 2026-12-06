@@ -31,6 +31,11 @@ import {
   type DocumentBuildContext,
 } from "./_imports.js";
 import { schemaNameForType } from "../schema-ref.js";
+import type { JsonSchema } from "../domain/models/asyncapi-document.js";
+import type {
+  DiscoveredMessage,
+  MessagePayload,
+} from "./types.js";
 import { ensureChannel } from "./channel-builder.js";
 import { findEnclosingServiceNamespace } from "./cross-emitter-validation.js";
 import {
@@ -57,20 +62,27 @@ export const discoverOperations: BuilderFn = (state, ctx) => {
   discoverBareOps(state, ctx);
 };
 
-/** Resolve message names and schema names from an operation's return type. */
-function resolveMessageInfo(
-  program: Program,
-  type: Type,
+/**
+ * The messages an operation carries: one per model its return type names (a
+ * discriminated base expands to one per derived model). A payload is the
+ * declared schema of that model, or an inline schema for a return type that
+ * is not declared (an array, scalar or record); `void` carries no payload.
+ * An unnamed return type such as a tuple yields one inline message named
+ * after the operation.
+ */
+function resolveMessages(
+  ctx: DocumentBuildContext,
   state: AsyncAPIConsolidatedState,
+  operation: Type,
   fallbackName: string,
-): { messageNames: string[]; messageSchemaNames: string[] } {
-  const models = [
+): DiscoveredMessage[] {
+  const variants = [
     ...new Set(
-      returnModelTypes(type).flatMap<Type>((model) => {
+      returnModelTypes(operation).flatMap<Type>((model) => {
         if (model.kind !== "Model") {
           return [model];
         }
-        const discriminator = getDiscriminator(program, model);
+        const discriminator = getDiscriminator(ctx.program, model);
         if (!discriminator) {
           return [model];
         }
@@ -82,18 +94,36 @@ function resolveMessageInfo(
       }),
     ),
   ];
-  if (models.length === 0) {
-    return {
-      messageNames: [fallbackName],
-      messageSchemaNames: [fallbackName],
-    };
+  if (variants.length === 0) {
+    const returnType =
+      operation.kind === "Operation" ? operation.returnType : undefined;
+    const payload: MessagePayload | undefined =
+      returnType && !isVoid(returnType)
+        ? { kind: "inline", schema: inlineSchemaOf(ctx, returnType) }
+        : undefined;
+    return [{ key: fallbackName, ...(payload ? { payload } : {}) }];
   }
-  return {
-    messageNames: models.map((m) => resolveMessageKey(m, state.messages)),
-    messageSchemaNames: models.map(
-      (m) => schemaNameForType(m) ?? nameOfType(m) ?? fallbackName,
-    ),
-  };
+  return variants.map((variant) => {
+    const schemaName = schemaNameForType(variant);
+    const payload: MessagePayload | undefined = schemaName
+      ? { kind: "schema", schemaName }
+      : isVoid(variant)
+        ? undefined
+        : { kind: "inline", schema: inlineSchemaOf(ctx, variant) };
+    return { key: resolveMessageKey(variant, state.messages), payload };
+  });
+}
+
+/**
+ * The inline schema of a type; an unconstrained schema when nothing is
+ * emitted.
+ */
+function inlineSchemaOf(ctx: DocumentBuildContext, type: Type): JsonSchema {
+  return ctx.inlineSchemaOf(type) ?? {};
+}
+
+function isVoid(type: Type): boolean {
+  return type.kind === "Intrinsic" && type.name === "void";
 }
 
 /** 1a. Operations from @publish/@subscribe + @channel decorators. */
@@ -135,15 +165,14 @@ function discoverDecoratedOps(
     const opName = opId ?? name;
     const channelKey = ctx.opToChannel.get(name) ?? name;
 
-    let { messageNames, messageSchemaNames } = resolveMessageInfo(
-      ctx.program,
-      type,
-      state,
-      opName,
-    );
+    let messages = resolveMessages(ctx, state, type, opName);
     if (data.messageType) {
-      messageNames = [data.messageType];
-      messageSchemaNames = [data.messageType];
+      messages = [
+        {
+          key: data.messageType,
+          payload: { kind: "schema", schemaName: data.messageType },
+        },
+      ];
     }
 
     const doc = getDoc(ctx.program, type);
@@ -154,8 +183,7 @@ function discoverDecoratedOps(
     ctx.discoveredOps.push({
       action: operationAction(data.type),
       channelKey,
-      messageNames,
-      messageSchemaNames,
+      messages,
       opName,
       operation: type,
     });
@@ -180,12 +208,11 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     }
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
-    const info = resolveMessageInfo(ctx.program, type, state, opName);
+    const messages = resolveMessages(ctx, state, type, opName);
     ctx.discoveredOps.push({
       action: inferActionFromName(name),
       channelKey,
-      messageNames: info.messageNames,
-      messageSchemaNames: info.messageSchemaNames,
+      messages,
       opName,
       operation: type,
     });

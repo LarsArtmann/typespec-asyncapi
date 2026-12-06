@@ -10,7 +10,7 @@ import type { AsyncAPIEmitterOptions } from "./infrastructure/configuration/asyn
 import { buildAsyncAPIDocument } from "./document-builder.js";
 import { loadHttpRouteFacts } from "./builders/http-route-facts.js";
 import { consolidateAsyncAPIState } from "./state.js";
-import { generateSchemas } from "./schema-generator.js";
+import { createSchemaSource } from "./schema-generator.js";
 import { splitSchemas } from "./schema-splitter.js";
 import { stringify as yamlStringify } from "yaml";
 
@@ -19,15 +19,16 @@ export async function $onEmit(
 ): Promise<void> {
   const { options } = context;
   const rawState = consolidateAsyncAPIState(context.program);
-  const schemas = generateSchemas(context);
+  const schemaSource = createSchemaSource(context);
   const httpRouteFacts = await loadHttpRouteFacts(context.program);
-  const document = buildAsyncAPIDocument(
-    rawState,
-    schemas,
+  const document = buildAsyncAPIDocument({
+    state: rawState,
+    schemas: schemaSource.declarations,
     options,
-    context.program,
+    program: context.program,
     httpRouteFacts,
-  );
+    inlineSchemaOf: schemaSource.inlineSchemaOf,
+  });
 
   const format = resolveFileFormat(options["file-type"]);
   const outputFile = options["output-file"] ?? "asyncapi";

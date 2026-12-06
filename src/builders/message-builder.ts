@@ -31,11 +31,15 @@ import {
 export const mergeExplicitMessages: BuilderFn = (state, ctx) => {
   for (const { type, name, data } of iterNamedTypes(state.messages)) {
     const msgKey = data.messageId ?? name;
-    const msgObj: MessageObject = buildMessageObject(msgKey, name, {
-      title: data.title,
-      contentType: data.contentType,
-      summary: data.description,
-    });
+    const msgObj: MessageObject = buildMessageObject(
+      msgKey,
+      { kind: "schema", schemaName: name },
+      {
+        title: data.title,
+        contentType: data.contentType,
+        summary: data.description,
+      },
+    );
 
     if (data.payload !== undefined) {
       msgObj.payload = data.payload;

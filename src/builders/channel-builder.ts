@@ -12,6 +12,7 @@ import type {
   Ref,
 } from "../domain/models/asyncapi-document.js";
 import type { ProtocolConfigData } from "../state.js";
+import type { MessagePayload } from "./types.js";
 import { reportProgramDiagnostic } from "../decorator-helpers.js";
 import {
   escapeRefToken,
@@ -59,20 +60,22 @@ export function ensureChannel(
   return channel;
 }
 
-/** Register a message in both the global messages map and the channel. */
+/**
+ * Register a message in both the global messages map and the channel. A
+ * message registered earlier is kept as it is.
+ */
 export function registerMessage(
   ctx: DocumentBuildContext,
   messageName: string,
   channelKey: string,
   msgData?: { title?: string; description?: string; contentType?: string },
-  schemaName?: string,
+  payload?: MessagePayload,
 ): void {
   if (!getOwn(ctx.messages, messageName)) {
-    const schema = schemaName ?? messageName;
     setOwn(
       ctx.messages,
       messageName,
-      buildMessageObject(messageName, schema, {
+      buildMessageObject(messageName, payload, {
         title: msgData?.title,
         contentType: msgData?.contentType,
         summary: msgData?.description,

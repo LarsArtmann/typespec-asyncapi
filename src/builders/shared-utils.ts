@@ -6,10 +6,12 @@ import type { Type } from "@typespec/compiler";
 import {
   refSchema,
   type ChannelObject,
+  type JsonSchema,
   type MessageObject,
   type OperationAction,
   type ParameterObject,
   type ProtocolBindings,
+  type Ref,
   type SecurityScheme,
   type SecuritySchemeInput,
 } from "../domain/models/asyncapi-document.js";
@@ -26,7 +28,7 @@ import {
   supportsBindingPlacement,
 } from "../constants/binding-versions.js";
 import { nameOfType } from "./types.js";
-import type { DocumentBuildContext } from "./types.js";
+import type { DocumentBuildContext, MessagePayload } from "./types.js";
 import { schemaNameForType } from "../schema-ref.js";
 
 const OAUTH2_FLOW_KEYS = [
@@ -70,13 +72,12 @@ export function namesOfTypes<K>(map: Map<K, unknown>): Set<string> {
 }
 
 /**
- * Build a base `MessageObject` from the canonical defaults.
- * Consolidates the duplicated object construction in `mergeExplicitMessages`
- * and `registerMessage`.
+ * Build a message object. Its payload is a `$ref` to a declared schema, an
+ * inline schema, or absent (an operation that returns `void`).
  */
 export function buildMessageObject(
   name: string,
-  schemaName: string,
+  payload: MessagePayload | undefined,
   overrides?: {
     title?: string;
     contentType?: string;
@@ -88,8 +89,21 @@ export function buildMessageObject(
     contentType: overrides?.contentType ?? "application/json",
     title: overrides?.title ?? name,
     ...(overrides?.summary ? { summary: overrides.summary } : {}),
-    payload: refSchema(schemaName),
+    ...messagePayloadMember(payload),
   };
+}
+
+/** The `payload` member of a message: a `$ref`, an inline schema, or nothing. */
+function messagePayloadMember(
+  payload: MessagePayload | undefined,
+): { payload?: JsonSchema | Ref } {
+  if (!payload) {
+    return {};
+  }
+  if (payload.kind === "schema") {
+    return { payload: refSchema(payload.schemaName) };
+  }
+  return { payload: { ...payload.schema } };
 }
 
 /**

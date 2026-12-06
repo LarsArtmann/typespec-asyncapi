@@ -28,8 +28,7 @@ import type { InlineSchemaOf } from "../schema-generator.js";
 export interface DiscoveredOp {
   action: OperationAction;
   channelKey: string;
-  messageNames: string[];
-  messageSchemaNames: string[];
+  messages: DiscoveredMessage[];
   opName: string;
   operation: Type;
 }

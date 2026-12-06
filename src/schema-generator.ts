@@ -64,7 +64,10 @@ export function createSchemaSource(
     return { declarations, inlineSchemaOf: inlineSchemaOfWith(assetEmitter) };
   } catch (error) {
     report("schema-generation-failed", { error: String(error) });
-    return { declarations, inlineSchemaOf: () => undefined };
+    return {
+      declarations,
+      inlineSchemaOf: (): JsonSchema | undefined => undefined,
+    };
   }
 }
 
@@ -72,7 +75,7 @@ export function createSchemaSource(
 function inlineSchemaOfWith(
   assetEmitter: AssetEmitter<JsonSchema, AsyncAPIEmitterOptions>,
 ): InlineSchemaOf {
-  return (type) => {
+  return (type): JsonSchema | undefined => {
     try {
       return extractValue(assetEmitter.emitTypeReference(type));
     } catch {
