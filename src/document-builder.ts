@@ -25,6 +25,7 @@ import type {
 import type { DocumentBuildContext } from "./builders/types.js";
 import { discoverOperations } from "./builders/operation-discovery.js";
 import type { HttpRouteFacts } from "./builders/http-route-facts.js";
+import type { InlineSchemaOf } from "./schema-generator.js";
 import { reportProgramDiagnostic } from "./decorator-helpers.js";
 import {
   applyChannelDocs,
@@ -50,13 +51,23 @@ import {
 
 export const ASYNCAPI_SPEC_VERSION = "3.1.0";
 
+/** Everything the document builder reads: decorator state, schemas, options, the program. */
+export interface DocumentBuildInput {
+  state: AsyncAPIConsolidatedState;
+  schemas: Record<string, JsonSchema>;
+  options: AsyncAPIEmitterOptions;
+  program: Program;
+  /** Resolved `@typespec/http` route table, when the program provides one. */
+  httpRouteFacts?: HttpRouteFacts;
+  /** Inline JSON Schema of a return type that is not declared as a named schema. */
+  inlineSchemaOf: InlineSchemaOf;
+}
+
 export function buildAsyncAPIDocument(
-  state: AsyncAPIConsolidatedState,
-  schemas: Record<string, JsonSchema>,
-  options: AsyncAPIEmitterOptions,
-  program: Program,
-  httpRouteFacts?: HttpRouteFacts,
+  input: DocumentBuildInput,
 ): AsyncAPIDocument {
+  const { state, schemas, options, program, httpRouteFacts, inlineSchemaOf } =
+    input;
   const ctx: DocumentBuildContext = {
     channels: {},
     discoveredOps: [],
@@ -69,6 +80,7 @@ export function buildAsyncAPIDocument(
     channelTags: new Map(),
     program,
     httpRouteFacts,
+    inlineSchemaOf,
     schemas,
     securitySchemes: {},
     servers: {},
