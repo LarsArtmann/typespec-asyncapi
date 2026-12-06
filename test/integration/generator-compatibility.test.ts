@@ -104,7 +104,7 @@ describe("generator compatibility", () => {
     expect(server.protocol).toBeTruthy();
   });
 
-  it("messages have payload $ref pointing to schemas", async () => {
+  it("messages have a payload that resolves to a declared schema", async () => {
     const { asyncApiDoc } = await compileAsyncAPI(`
       @service(#{title: "Msg Test"})
       namespace Api;
