@@ -6,6 +6,8 @@ import type {
   DecoratorContext,
   DiagnosticTarget,
   Model,
+  Namespace,
+  Operation,
   Program,
 } from "@typespec/compiler";
 import { $lib } from "./lib.js";
@@ -54,6 +56,16 @@ export const reportDiagnostic = (
 ): void => {
   reportProgramDiagnostic(context.program, { code, target, format, messageId });
 };
+
+/** The types a decorator may target when it applies to operations or namespaces. */
+export type SecurityTarget = Operation | Namespace;
+
+/** The `format` value that fills `${"targetKind"}` in a diagnostic message. */
+export const targetKindFormat = (target: {
+  kind: string;
+}): Record<string, unknown> => ({
+  targetKind: target.kind,
+});
 
 /** Shared diagnostic context shape for validate* guards. */
 export interface DiagnosticContext {
