@@ -63,6 +63,7 @@ describe("ref integrity helpers", () => {
       "#/a/b/extra",
       "#/list/5",
       "#/list/0/x",
+      "#/a~0",
       "#/toString",
       "#/constructor",
       "#/a%E0%A4%A",

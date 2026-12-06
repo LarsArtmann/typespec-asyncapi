@@ -246,6 +246,19 @@ export const $lib = createTypeSpecLibrary({
       },
       severity: "warning",
     },
+    "missing-security-scheme": {
+      messages: {
+        default: paramMessage`@security for '${"schemeName"}' needs a scheme object. Use @security(#{ name: "${"schemeName"}", scheme: #{ type: "http", scheme: "bearer" } }).`,
+        "inline-fields": paramMessage`@security for '${"schemeName"}' needs a scheme object; the field(s) ${"inlineFields"} belong inside it. Use @security(#{ name: "${"schemeName"}", scheme: #{ type: "http", scheme: "bearer" } }).`,
+      },
+      severity: "error",
+    },
+    "unknown-security-scheme": {
+      messages: {
+        default: paramMessage`Operation '${"operationName"}' requires security scheme '${"schemeName"}', which no @security defines. Define it with @security(#{ name: "${"schemeName"}", scheme: #{ ... } }) on the operation or its namespace.`,
+      },
+      severity: "error",
+    },
   },
   name: "@lars-artmann/typespec-asyncapi",
   state: {

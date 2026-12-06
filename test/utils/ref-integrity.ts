@@ -88,7 +88,10 @@ function resolvesLocally(doc: unknown, pointer: string): boolean {
     return true;
   }
   let owner: unknown = doc;
-  for (const rawToken of pointer.split("/")) {
+  const tokens = pointer.startsWith("/")
+    ? pointer.slice(1).split("/")
+    : pointer.split("/");
+  for (const rawToken of tokens) {
     const token = decodeToken(rawToken);
     if (token === undefined) {
       return false;
