@@ -23,6 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   instead of leaving a dangling `$ref` in the document (#310).
 - Import CLI: the `@summary` of an operation whose key needs `@operationId`
   is kept; the importer no longer drops it with a warning.
+- An operation return type that is not a declared schema no longer leaves a
+  dangling payload `$ref`. Arrays, scalars, records and tuples are emitted as
+  an inline payload schema, and the message is keyed by the operation
+  (`op send(): Item[]` gives the message `sendItems`; `Item | string` gives
+  `Item` and `sendUnionString`). `void` gives a message without a payload
+  (#311).
 
 ## [1.4.0] - 2026-12-05
 
