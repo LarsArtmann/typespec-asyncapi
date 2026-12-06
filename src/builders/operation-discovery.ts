@@ -27,7 +27,6 @@ import {
   type AsyncAPIConsolidatedState,
   getSummary,
   type BuilderFn,
-  nameOfType,
   type DocumentBuildContext,
 } from "./_imports.js";
 import { schemaNameForType } from "../schema-ref.js";
@@ -261,7 +260,7 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
         continue;
       }
       const effectiveName = resolveOpName(state, op, opName);
-      const info = resolveMessageInfo(ctx.program, op, state, effectiveName);
+      const messages = resolveMessages(ctx, state, op, effectiveName);
       const bareDoc = getDoc(ctx.program, op);
       if (bareDoc) {
         ctx.opDocs.set(effectiveName, bareDoc);
@@ -269,8 +268,7 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
       ctx.discoveredOps.push({
         action: inferActionFromName(opName),
         channelKey: opName,
-        messageNames: info.messageNames,
-        messageSchemaNames: info.messageSchemaNames,
+        messages,
         opName: effectiveName,
         operation: op,
       });
