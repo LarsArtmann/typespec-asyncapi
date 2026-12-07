@@ -13,9 +13,9 @@ import { extractValue } from "./extract-value.js";
 /**
  * The inline JSON Schema of a type that is not declared as a named schema,
  * such as an array, tuple, scalar or record used as an operation's return
- * type. `undefined` when the schema emitter produces nothing for the type.
+ * type. An unconstrained schema when the emitter yields nothing for the type.
  */
-export type InlineSchemaOf = (type: Type) => JsonSchema | undefined;
+export type InlineSchemaOf = (type: Type) => JsonSchema;
 
 /** The named schema declarations of a program and its inline schema resolver. */
 export interface SchemaSource {
@@ -64,10 +64,7 @@ export function createSchemaSource(
     return { declarations, inlineSchemaOf: inlineSchemaOfWith(assetEmitter) };
   } catch (error) {
     report("schema-generation-failed", { error: String(error) });
-    return {
-      declarations,
-      inlineSchemaOf: (): JsonSchema | undefined => undefined,
-    };
+    return { declarations, inlineSchemaOf: () => ({}) };
   }
 }
 
@@ -80,15 +77,10 @@ function inlineSchemaOfWith(
   assetEmitter: AssetEmitter<JsonSchema, AsyncAPIEmitterOptions>,
 ): InlineSchemaOf {
   const scope = assetEmitter.getSourceFiles()[0]?.globalScope;
-  return (type): JsonSchema | undefined => {
-    try {
-      return extractValue(
-        assetEmitter.emitTypeReference(type, { referenceContext: { scope } }),
-      );
-    } catch {
-      return undefined;
-    }
-  };
+  return (type) =>
+    extractValue(
+      assetEmitter.emitTypeReference(type, { referenceContext: { scope } }),
+    );
 }
 
 export function generateSchemas(

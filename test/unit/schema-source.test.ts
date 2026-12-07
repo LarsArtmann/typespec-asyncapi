@@ -70,13 +70,32 @@ describe("schema source", () => {
     ).toStrictEqual({});
   });
 
-  it("returns undefined for a value the emitter cannot emit", async () => {
-    const { program } = await compileAsyncAPI(source);
-    const schemaSource = createSchemaSource(emitContextOf(program));
+  it("reports duplicate-schema-name when an instantiation collides with a model", async () => {
+    const { program, diagnostics } = await compileAsyncAPI(`
+      namespace Demo;
 
-    expect(
-      schemaSource.inlineSchemaOf({ kind: "NotAType" } as unknown as Type),
-    ).toBeUndefined();
+      model Item {
+        id: string;
+      }
+
+      model Page<T> {
+        items: T[];
+      }
+
+      model PageItem {
+        extra: int32;
+      }
+
+      op send(): Page<Item>;
+    `);
+    const schemaSource = createSchemaSource(emitContextOf(program));
+    const codes = diagnostics.map((diagnostic) => diagnostic.code);
+
+    expect(codes.filter((code) => code?.endsWith("duplicate-schema-name"))).toHaveLength(2);
+    expect(Object.keys(schemaSource.declarations).toSorted()).toStrictEqual([
+      "Item",
+      "PageItem",
+    ]);
   });
 
   it("resolves a template instantiation nested in an inline type to its ref", async () => {

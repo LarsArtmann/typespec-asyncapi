@@ -97,7 +97,7 @@ function resolveMessages(
       operation.kind === "Operation" ? operation.returnType : undefined;
     const payload: MessagePayload | undefined =
       returnType && !isVoid(returnType)
-        ? { kind: "inline", schema: inlineSchemaOf(ctx, returnType) }
+        ? { kind: "inline", schema: ctx.inlineSchemaOf(returnType) }
         : undefined;
     return [{ key: fallbackName, ...(payload ? { payload } : {}) }];
   }
@@ -111,7 +111,7 @@ function resolveMessages(
       ? { kind: "schema", schemaName }
       : isVoid(variant)
         ? undefined
-        : { kind: "inline", schema: inlineSchemaOf(ctx, variant) };
+        : { kind: "inline", schema: ctx.inlineSchemaOf(variant) };
     return {
       key: schemaName
         ? resolveMessageKey(variant, state.messages)
@@ -123,14 +123,6 @@ function resolveMessages(
 
 function capitalized(name: string): string {
   return name.replace(/^./u, (first) => first.toUpperCase());
-}
-
-/**
- * The inline schema of a type; an unconstrained schema when nothing is
- * emitted.
- */
-function inlineSchemaOf(ctx: DocumentBuildContext, type: Type): JsonSchema {
-  return ctx.inlineSchemaOf(type) ?? {};
 }
 
 function isVoid(type: Type): boolean {
