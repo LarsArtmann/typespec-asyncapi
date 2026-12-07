@@ -227,14 +227,13 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     }
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
-    const messages = resolveMessages(ctx, state, type, opName);
     ctx.discoveredOps.push(
       discoveredOp(
         inferActionFromName(name),
         type,
         opName,
         channelKey,
-        messages,
+        resolveMessages(ctx, state, type, opName),
       ),
     );
   }
