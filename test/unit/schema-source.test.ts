@@ -61,14 +61,45 @@ describe("schema source", () => {
     const { program } = await compileAsyncAPI(source);
     const schemaSource = createSchemaSource(emitContextOf(program));
 
-    expect(schemaSource.inlineSchemaOf(memberOf(program, "models", "Item"))).toStrictEqual({});
+    expect(
+      schemaSource.inlineSchemaOf(memberOf(program, "models", "Item")),
+    ).toStrictEqual({});
   });
 
   it("returns undefined for a value the emitter cannot emit", async () => {
     const { program } = await compileAsyncAPI(source);
     const schemaSource = createSchemaSource(emitContextOf(program));
 
-    expect(schemaSource.inlineSchemaOf({ kind: "NotAType" } as unknown as Type)).toBeUndefined();
+    expect(
+      schemaSource.inlineSchemaOf({ kind: "NotAType" } as unknown as Type),
+    ).toBeUndefined();
+  });
+
+  it("resolves a template instantiation nested in an inline type to its ref", async () => {
+    const { program } = await compileAsyncAPI(`
+      namespace Demo;
+
+      model Item {
+        id: string;
+      }
+
+      model Page<T> {
+        items: T[];
+      }
+
+      op send(): Page<Item>[];
+    `);
+    const schemaSource = createSchemaSource(emitContextOf(program));
+    const send = memberOf(program, "operations", "send") as Operation;
+
+    expect(Object.keys(schemaSource.declarations).toSorted()).toStrictEqual([
+      "Item",
+      "PageItem",
+    ]);
+    expect(schemaSource.inlineSchemaOf(send.returnType)).toStrictEqual({
+      items: { $ref: "#/components/schemas/PageItem" },
+      type: "array",
+    });
   });
 
   it("generateSchemas returns the declarations of a fresh run", async () => {

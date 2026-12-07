@@ -71,13 +71,20 @@ export function createSchemaSource(
   }
 }
 
-/** Resolve inline schemas through the emitter that declared the named ones. */
+/**
+ * Resolve inline schemas through the emitter that declared the named ones.
+ * The source file's global scope is the reference context, so a declaration
+ * nested in an inline type (a template instantiation) resolves to its `$ref`.
+ */
 function inlineSchemaOfWith(
   assetEmitter: AssetEmitter<JsonSchema, AsyncAPIEmitterOptions>,
 ): InlineSchemaOf {
+  const scope = assetEmitter.getSourceFiles()[0]?.globalScope;
   return (type): JsonSchema | undefined => {
     try {
-      return extractValue(assetEmitter.emitTypeReference(type));
+      return extractValue(
+        assetEmitter.emitTypeReference(type, { referenceContext: { scope } }),
+      );
     } catch {
       return undefined;
     }
