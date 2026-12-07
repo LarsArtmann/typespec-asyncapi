@@ -413,12 +413,11 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
             innerRef.startsWith("#/") || innerRef.startsWith("schemas/"),
             `dangling inner ref ${innerRef} in ${ref}`,
           ).toBe(true);
-          if (innerRef.startsWith("schemas/")) {
-            expect(
+          expect(
+            !innerRef.startsWith("schemas/") ||
               allOutputFiles.has(innerRef.replace(/^schemas\//u, "")),
-              `missing split output ${innerRef} in ${ref}`,
-            ).toBe(true);
-          }
+            `missing split output ${innerRef} in ${ref}`,
+          ).toBe(true);
         }
         expect(
           danglingRefs(schema),
