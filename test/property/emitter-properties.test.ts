@@ -5,7 +5,7 @@
  *  P1 random model graphs always validate against the AsyncAPI 3.1 schema
  *  P2 random constraint pairs never contradict (min<=max, minLen<=maxLen,
  *     minItems<=maxItems) — pairs are generated consistent by construction
- *  P3 every emitted $ref resolves within its document (~1/~0-aware)
+ *  P3 every emitted $ref resolves within its document (own-property aware)
  *  P4 enum/union/literal mappings always yield a `type` or `const`/`enum`
  *  P5 split-schemas rewriting preserves the full ref graph
  *  P6 determinism — the same source compiles byte-identically twice
@@ -18,6 +18,7 @@
  */
 
 import fc from "fast-check";
+import { danglingRefs } from "../utils/ref-integrity.js";
 import { collectRefs } from "../utils/ref-utils.js";
 import { compileAndValidate } from "../utils/schema-validator.js";
 import { compileAsyncAPI } from "../utils/test-helpers.js";
@@ -278,25 +279,6 @@ function channelPointerToken(key: string): string {
   return encodeURIComponent(key.replaceAll("~", "~0").replaceAll("/", "~1"));
 }
 
-/** Resolve a JSON pointer (RFC 6901, ~0/~1 aware) inside a document. */
-function pointerExists(document: unknown, ref: string): boolean {
-  if (!ref.startsWith("#/")) {
-    return false;
-  }
-  let current: unknown = document;
-  for (const rawToken of ref.slice(2).split("/")) {
-    const token = rawToken.replaceAll("~1", "/").replaceAll("~0", "~");
-    if (typeof current !== "object" || current === null) {
-      return false;
-    }
-    current = (current as Record<string, unknown>)[decodeURIComponent(token)];
-    if (current === undefined) {
-      return false;
-    }
-  }
-  return true;
-}
-
 describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () => {
   it("property 1: random model graphs always validate against AsyncAPI 3.1", async () => {
     await property("spec", specArbitrary, async (spec) => {
@@ -364,16 +346,16 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
     });
   });
 
-  it("property 3: every emitted $ref resolves within the document", async () => {
-    await property("spec", specArbitrary, async (spec) => {
-      const result = await compileAndValidate(renderSpec(spec));
-      const refs = collectRefs(result.document);
-      expect(refs.length).toBeGreaterThan(0);
-      for (const ref of refs) {
-        expect(pointerExists(result.document, ref)).toBe(true);
-      }
-    });
-  });
+  it(
+    "property 3: every emitted $ref resolves within the document (own-property aware)",
+    async () => {
+      await property("spec", specArbitrary, async (spec) => {
+        const result = await compileAndValidate(renderSpec(spec));
+        expect(collectRefs(result.document).length).toBeGreaterThan(0);
+        expect(danglingRefs(result.document)).toStrictEqual([]);
+      });
+    },
+  );
 
   it("property 4: enums and scalar mappings always yield type or const/enum", async () => {
     await property("model", modelSpec, async (model) => {
@@ -431,11 +413,17 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
             innerRef.startsWith("#/") || innerRef.startsWith("schemas/"),
             `dangling inner ref ${innerRef} in ${ref}`,
           ).toBe(true);
-          expect(
-            !innerRef.startsWith("#/") || pointerExists(schema, innerRef),
-            `unresolvable pointer ${innerRef} in ${ref}`,
-          ).toBe(true);
+          if (innerRef.startsWith("schemas/")) {
+            expect(
+              allOutputFiles.has(innerRef.replace(/^schemas\//u, "")),
+              `missing split output ${innerRef} in ${ref}`,
+            ).toBe(true);
+          }
         }
+        expect(
+          danglingRefs(schema),
+          `unresolvable pointer in ${ref}`,
+        ).toStrictEqual([]);
       }
     });
   });
