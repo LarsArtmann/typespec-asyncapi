@@ -400,6 +400,7 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
           `unrewritten schema ref in main document: ${ref}`,
         ).toBeFalsy();
       }
+      expect(danglingRefs(mainDoc)).toStrictEqual([]);
 
       // Every rewritten ref must resolve to an emitted schema file, and every
       // Ref inside a schema file must resolve within that same file.
