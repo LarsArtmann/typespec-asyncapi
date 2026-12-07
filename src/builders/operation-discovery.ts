@@ -134,11 +134,11 @@ function isVoid(type: Type): boolean {
 }
 
 function discoveredOp(
+  action: OperationAction,
   operation: Type,
   opName: string,
   channelKey: string,
   messages: DiscoveredMessage[],
-  action: OperationAction,
 ): DiscoveredOp {
   return { action, channelKey, messages, opName, operation };
 }
@@ -199,11 +199,11 @@ function discoverDecoratedOps(
 
     ctx.discoveredOps.push(
       discoveredOp(
+        operationAction(data.type),
         type,
         opName,
         channelKey,
         messages,
-        operationAction(data.type),
       ),
     );
   }
@@ -230,11 +230,11 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     const messages = resolveMessages(ctx, state, type, opName);
     ctx.discoveredOps.push(
       discoveredOp(
+        inferActionFromName(name),
         type,
         opName,
         channelKey,
         messages,
-        inferActionFromName(name),
       ),
     );
   }
@@ -289,11 +289,11 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
       }
       ctx.discoveredOps.push(
         discoveredOp(
+          inferActionFromName(opName),
           op,
           effectiveName,
           opName,
           messages,
-          inferActionFromName(opName),
         ),
       );
     }
