@@ -35,7 +35,11 @@ function emitContextOf(program: Program): EmitContext<AsyncAPIEmitterOptions> {
   } as unknown as EmitContext<AsyncAPIEmitterOptions>;
 }
 
-function memberOf(program: Program, kind: "models" | "operations", name: string): Type {
+function memberOf(
+  program: Program,
+  kind: "models" | "operations",
+  name: string,
+): Type {
   const demo = program
     .getGlobalNamespaceType()
     .namespaces.get("Demo") as Namespace;
