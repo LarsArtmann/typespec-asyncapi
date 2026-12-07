@@ -124,6 +124,18 @@ describe("import CLI reference page", () => {
       ),
     );
     expect(rows.length).toBeGreaterThan(5);
+    expect(supported.size).toBeGreaterThan(20);
+    expect(documented).toContain("pathname");
+    expect(documented).toContain("variables");
+    expect(documented).toContain("channel");
+    expect(documented).toContain("payload");
+    for (const field of documented) {
+      expect(
+        supported.has(field),
+        `import-cli.md lists ${field} as imported, but no supported field list names it`,
+      ).toBe(true);
+    }
+  });
 
   it("shows the exact output for its example input", async () => {
     const result = await importAsyncAPI(block("yaml"));
