@@ -91,7 +91,9 @@ describe("schema source", () => {
     const schemaSource = createSchemaSource(emitContextOf(program));
     const codes = diagnostics.map((diagnostic) => diagnostic.code);
 
-    expect(codes.filter((code) => code?.endsWith("duplicate-schema-name"))).toHaveLength(2);
+    expect(
+      codes.filter((code) => code?.endsWith("duplicate-schema-name")),
+    ).toHaveLength(2);
     expect(Object.keys(schemaSource.declarations).toSorted()).toStrictEqual([
       "Item",
       "PageItem",
