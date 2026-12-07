@@ -182,8 +182,9 @@ function discoverDecoratedOps(
       ctx.opDocs.set(opName, doc);
     }
 
+    const action = operationAction(data.type);
     ctx.discoveredOps.push({
-      action: operationAction(data.type),
+      action,
       channelKey,
       messages,
       opName,
@@ -211,8 +212,9 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
     const messages = resolveMessages(ctx, state, type, opName);
+    const action = inferActionFromName(name);
     ctx.discoveredOps.push({
-      action: inferActionFromName(name),
+      action,
       channelKey,
       messages,
       opName,

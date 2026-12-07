@@ -54,12 +54,10 @@ export const ASYNCAPI_SPEC_VERSION = "3.1.0";
 /** Everything the document builder reads: decorator state, schemas, options, the program. */
 export interface DocumentBuildInput {
   state: AsyncAPIConsolidatedState;
-  schemas: Record<string, JsonSchema>;
   options: AsyncAPIEmitterOptions;
   program: Program;
-  /** Resolved `@typespec/http` route table, when the program provides one. */
+  schemas: Record<string, JsonSchema>;
   httpRouteFacts?: HttpRouteFacts;
-  /** Inline JSON Schema of a return type that is not declared as a named schema. */
   inlineSchemaOf: InlineSchemaOf;
 }
 
