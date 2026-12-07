@@ -54,6 +54,7 @@ What this declares:
 - `model Event` — the message payload schema, emitted to `components.schemas.Event`
 - `@channel("events")` — a channel with address `events`
 - `op publishEvent(): Event` — a send operation whose return type is the message payload
+- An operation may also return an array, scalar, record or tuple (`op publishBatch(): Event[]`): the payload is then emitted as an inline schema and the message is named after the operation; `void` gives a message without a payload
 
 ## 2. Compile
 
