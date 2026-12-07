@@ -31,7 +31,12 @@ import {
   type DocumentBuildContext,
 } from "./_imports.js";
 import { schemaNameForType } from "../schema-ref.js";
-import type { DiscoveredMessage, MessagePayload } from "./types.js";
+import type {
+  DiscoveredMessage,
+  DiscoveredOp,
+  MessagePayload,
+} from "./types.js";
+import type { OperationAction } from "../domain/models/asyncapi-document.js";
 import { ensureChannel } from "./channel-builder.js";
 import { findEnclosingServiceNamespace } from "./cross-emitter-validation.js";
 import {
@@ -128,6 +133,16 @@ function isVoid(type: Type): boolean {
   return type.kind === "Intrinsic" && type.name === "void";
 }
 
+function discoveredOp(
+  operation: Type,
+  opName: string,
+  channelKey: string,
+  messages: DiscoveredMessage[],
+  action: OperationAction,
+): DiscoveredOp {
+  return { action, channelKey, messages, opName, operation };
+}
+
 /** 1a. Operations from @publish/@subscribe + @channel decorators. */
 function discoverDecoratedOps(
   state: AsyncAPIConsolidatedState,
@@ -182,14 +197,15 @@ function discoverDecoratedOps(
       ctx.opDocs.set(opName, doc);
     }
 
-    const action = operationAction(data.type);
-    ctx.discoveredOps.push({
-      action,
-      channelKey,
-      messages,
-      opName,
-      operation: type,
-    });
+    ctx.discoveredOps.push(
+      discoveredOp(
+        type,
+        opName,
+        channelKey,
+        messages,
+        operationAction(data.type),
+      ),
+    );
   }
 }
 
@@ -212,14 +228,15 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
     const messages = resolveMessages(ctx, state, type, opName);
-    const action = inferActionFromName(name);
-    ctx.discoveredOps.push({
-      action,
-      channelKey,
-      messages,
-      opName,
-      operation: type,
-    });
+    ctx.discoveredOps.push(
+      discoveredOp(
+        type,
+        opName,
+        channelKey,
+        messages,
+        inferActionFromName(name),
+      ),
+    );
   }
 };
 
@@ -270,13 +287,15 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
       if (bareDoc) {
         ctx.opDocs.set(effectiveName, bareDoc);
       }
-      ctx.discoveredOps.push({
-        action: inferActionFromName(opName),
-        channelKey: opName,
-        messages,
-        opName: effectiveName,
-        operation: op,
-      });
+      ctx.discoveredOps.push(
+        discoveredOp(
+          op,
+          effectiveName,
+          opName,
+          messages,
+          inferActionFromName(opName),
+        ),
+      );
     }
   }
 };
