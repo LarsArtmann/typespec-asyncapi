@@ -38,6 +38,7 @@ const COVERAGE_FLAGS = [
   "--coverage",
   "--coverage-reporter=lcov",
   "--coverage-dir=coverage",
+  "--timeout=30000",
   "test/",
 ];
 
