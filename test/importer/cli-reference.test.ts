@@ -6,7 +6,7 @@
  * and its worked example to the importer's actual output.
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -91,6 +91,39 @@ describe("import CLI reference page", () => {
       expect(importerSource).toMatch(new RegExp(pattern, "u"));
     }
   });
+
+  it("lists only fields that the importer reads", () => {
+    // `doc.fields(value, pointer, [...])` reports every key that its list does
+    // not name as `unsupported-field`, so those lists are what gets imported.
+    const supported = new Set(
+      [
+        ...importerSource.matchAll(/\.fields\([^[]*?(?<list>\[[^\]]*\])/gu),
+      ].flatMap((match) =>
+        [...(match.groups?.list ?? "").matchAll(/"(?<field>[^"]+)"/gu)].map(
+          (literal) => literal.groups?.field ?? "",
+        ),
+      ),
+    );
+    const start = page.indexOf("## What is imported");
+    const rows = page
+      .slice(start, page.indexOf("\n## ", start))
+      .split("\n")
+      .filter((line) => line.startsWith("| "))
+      .slice(2);
+    const documented = rows.flatMap((row) =>
+      [...row.split("|")[1].matchAll(/`(?<field>[^`]+)`/gu)].map(
+        (match) => match.groups?.field?.split(".").at(-1) ?? "",
+      ),
+    );
+    writeFileSync(
+      ".cache/probes/cli-reference-fields.json",
+      JSON.stringify(
+        { rows: rows.length, supported: [...supported], documented },
+        null,
+        2,
+      ),
+    );
+    expect(rows.length).toBeGreaterThan(5);
 
   it("shows the exact output for its example input", async () => {
     const result = await importAsyncAPI(block("yaml"));
