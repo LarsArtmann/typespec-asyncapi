@@ -1,0 +1,1 @@
+Fixed on master: the property suite asserts every `$ref` resolves (own-property aware) and now generates non-object returns, prototype-named keys and indexed generics. The "What is imported" table is locked to the importer's field lists. Ships in 1.4.1.
