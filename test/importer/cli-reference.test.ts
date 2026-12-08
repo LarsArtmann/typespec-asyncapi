@@ -3,10 +3,11 @@
  *
  * Locks the page's option rows to the real `--help` output, its warning codes
  * to the importer's diagnostics, its quoted rejection messages to the source,
+ * its "What is imported" table to the field lists the importer reads,
  * and its worked example to the importer's actual output.
  */
 
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -93,8 +94,8 @@ describe("import CLI reference page", () => {
   });
 
   it("lists only fields that the importer reads", () => {
-    // `doc.fields(value, pointer, [...])` reports every key that its list does
-    // not name as `unsupported-field`, so those lists are what gets imported.
+    // Only keys named by a `doc.fields(value, pointer, [...])` list are read.
+    // Every other key is reported as `unsupported-field`.
     const supported = new Set(
       [
         ...importerSource.matchAll(/\.fields\([^[]*?(?<list>\[[^\]]*\])/gu),
@@ -113,14 +114,6 @@ describe("import CLI reference page", () => {
     const documented = rows.flatMap((row) =>
       [...row.split("|")[1].matchAll(/`(?<field>[^`]+)`/gu)].map(
         (match) => match.groups?.field?.split(".").at(-1) ?? "",
-      ),
-    );
-    writeFileSync(
-      ".cache/probes/cli-reference-fields.json",
-      JSON.stringify(
-        { rows: rows.length, supported: [...supported], documented },
-        null,
-        2,
       ),
     );
     expect(rows.length).toBeGreaterThan(5);
