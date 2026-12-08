@@ -169,15 +169,15 @@ op receiveRegistration(): AccountRegistration;
 
 ## What is imported
 
-| AsyncAPI                                                                                                                | TypeSpec                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `info.title`, `info.version`                                                                                            | `@service`, `@apiVersion`, and the namespace name                                          |
-| `defaultContentType`                                                                                                    | `@defaultContentType` on the namespace                                                     |
-| `servers`: `host`, `protocol`, `protocolVersion`, `pathname`, `description`, `variables`            | `@server` on the namespace                                                                 |
-| `channels`: `address` and `servers`                                                                                     | `@channel` and `@useChannelServer` on each operation that uses the channel                 |
-| `operations`: `action`, `channel`, `messages`, `description`, `summary`                                                    | `op` with `@publish` or `@subscribe`                                                       |
-| Channel messages and reusable messages: `payload`, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId`| One model per message, carrying `@message` and `@correlationId`                            |
-| `components.schemas`                                                                                                    | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension` |
+| AsyncAPI                                                                                                                  | TypeSpec                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `info.title`, `info.version`                                                                                              | `@service`, `@apiVersion`, and the namespace name                                          |
+| `defaultContentType`                                                                                                      | `@defaultContentType` on the namespace                                                     |
+| `servers`: `host`, `protocol`, `protocolVersion`, `pathname`, `description`, `variables`                                  | `@server` on the namespace                                                                 |
+| `channels`: `address` and `servers`                                                                                       | `@channel` and `@useChannelServer` on each operation that uses the channel                 |
+| `operations`: `action`, `channel`, `messages`, `description`, `summary`                                                   | `op` with `@publish` or `@subscribe`                                                       |
+| Channel messages and reusable messages: `payload`, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId` | One model per message, carrying `@message` and `@correlationId`                            |
+| `components.schemas`                                                                                                      | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension` |
 
 Reusable channels, operations, servers, server variables, and correlation IDs are supported: they are inlined where they are used, with a warning. Entries that nothing references are not imported and produce a warning.
 
