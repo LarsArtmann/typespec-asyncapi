@@ -346,16 +346,13 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
     });
   });
 
-  it(
-    "property 3: every emitted $ref resolves within the document (own-property aware)",
-    async () => {
-      await property("spec", specArbitrary, async (spec) => {
-        const result = await compileAndValidate(renderSpec(spec));
-        expect(collectRefs(result.document).length).toBeGreaterThan(0);
-        expect(danglingRefs(result.document)).toStrictEqual([]);
-      });
-    },
-  );
+  it("property 3: every emitted $ref resolves within the document (own-property aware)", async () => {
+    await property("spec", specArbitrary, async (spec) => {
+      const result = await compileAndValidate(renderSpec(spec));
+      expect(collectRefs(result.document).length).toBeGreaterThan(0);
+      expect(danglingRefs(result.document)).toStrictEqual([]);
+    });
+  });
 
   it("property 4: enums and scalar mappings always yield type or const/enum", async () => {
     await property("model", modelSpec, async (model) => {
