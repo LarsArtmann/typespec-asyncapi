@@ -41,6 +41,15 @@ function document(payload: unknown, messages?: unknown) {
   };
 }
 
+const payloadPointer = "/channels/test~1~0event/messages/message/payload";
+
+/** The one warning of a schema that is imported as an object from its keywords. */
+const inferredObject = (pointer: string) => ({
+  code: "normalized-value",
+  pointer,
+  message: "Schema declares no type; imported as an object from its keywords.",
+});
+
 describe("import graph and schema adapter", () => {
   it("resolves URI escapes and pointers without looking up inherited keys", () => {
     const doc = new ImportDocument(
@@ -81,6 +90,7 @@ describe("import graph and schema adapter", () => {
       "JSON object payload",
     ],
     ["non-model", { type: "string" }, "JSON object payload"],
+    ["typeless", {}, "JSON object payload"],
   ])("rejects a %s payload", async (_name, payload, error) => {
     const input = JSON.stringify(document(payload));
     await expect(importAsyncAPI(input)).rejects.toThrow(error);
@@ -197,26 +207,129 @@ describe("import graph and schema adapter", () => {
     });
   });
 
-  it("names the fix when a nested schema declares no type", async () => {
+  it("imports a named schema without a type from its object keywords", async () => {
+    const input = document({ $ref: "#/components/schemas/User" });
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        ...input,
+        components: {
+          schemas: {
+            User: {
+              properties: { id: { type: "string" }, name: { type: "string" } },
+              required: ["id"],
+            },
+          },
+        },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([
+      inferredObject("/components/schemas/User"),
+    ]);
+    expect(result.source).toContain(
+      ["model User {", "  id: string;", "", "  name?: string;", "}"].join(
+        "\n",
+      ),
+    );
+  });
+
+  it("keeps the object of a nested schema that declares no type", async () => {
     const input = document({
       type: "object",
       properties: {
-        nested: { properties: { id: { type: "string" } }, required: ["id"] },
+        nested: {
+          properties: {
+            id: { type: "string" },
+            deeper: {
+              properties: { code: { type: "integer" } },
+              required: ["code"],
+            },
+          },
+          required: ["id"],
+        },
       },
     });
     const result = await importAsyncAPI(JSON.stringify(input));
-    const pointer =
-      "/channels/test~1~0event/messages/message/payload/properties/nested";
+    const nested = `${payloadPointer}/properties/nested`;
     expect(result.warnings).toStrictEqual(
-      ["properties", "required"].map((keyword) => ({
-        code: "unsupported-field",
-        pointer: `${pointer}/${keyword}`,
-        message:
-          "Schema declares no type, so its object keywords are not imported. Add `type: object` to keep them.",
-      })),
+      [nested, `${nested}/properties/deeper`].map(inferredObject),
     );
-    expect(result.source).toContain("nested?: unknown;");
+    expect(result.source).toContain(
+      [
+        "  nested: {",
+        "    id: string;",
+        "",
+        "    deeper: {",
+        "      code: integer;",
+        "    };",
+        "  };",
+      ].join("\n"),
+    );
   });
+
+  it("imports a schema that declares only additionalProperties", async () => {
+    const input = document({ $ref: "#/components/schemas/Labels" });
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        ...input,
+        components: {
+          schemas: { Labels: { additionalProperties: { type: "string" } } },
+        },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([
+      inferredObject("/components/schemas/Labels"),
+    ]);
+    expect(result.source).toContain("model Labels is Record<string>;");
+  });
+
+  it("imports an inline payload schema that declares no type", async () => {
+    const input = document({ properties: { id: { type: "string" } } });
+    const result = await importAsyncAPI(JSON.stringify(input));
+    expect(result.warnings).toStrictEqual([inferredObject(payloadPointer)]);
+    expect(result.source).toContain(
+      ["model message {", "  id?: string;", "}"].join("\n"),
+    );
+  });
+
+  it.each([
+    ["no keywords", {}],
+    ["only a description", { description: "No type here" }],
+  ])("rejects a named schema with %s and no type", async (_name, schema) => {
+    const input = { ...root, components: { schemas: { Loose: schema } } };
+    await expect(importAsyncAPI(JSON.stringify(input))).rejects.toMatchObject({
+      pointer: "/components/schemas/Loose",
+      message: "A named schema requires a supported, explicit non-null type.",
+    });
+  });
+
+  it.each([
+    [
+      "named",
+      {
+        ...root,
+        components: { schemas: { Odd: { type: "unset", properties: {} } } },
+      },
+      "/components/schemas/Odd",
+    ],
+    [
+      "nested",
+      document({
+        type: "object",
+        properties: { odd: { type: "unset", properties: {} } },
+      }),
+      `${payloadPointer}/properties/odd`,
+    ],
+  ])(
+    "rejects an unsupported explicit type on a %s schema",
+    async (_name, input, at) => {
+      await expect(
+        importAsyncAPI(JSON.stringify(input)),
+      ).rejects.toMatchObject({
+        pointer: `${at}/type`,
+        message: "Expected a supported JSON Schema type.",
+      });
+    },
+  );
 
   it("warns only for reusable definitions that nothing references", async () => {
     const input = {
