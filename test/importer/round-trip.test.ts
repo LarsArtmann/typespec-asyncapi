@@ -157,6 +157,44 @@ operations:
     });
   });
 
+  it("preserves a nested object that declares no type", async () => {
+    const result = await importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  events:
+    address: events
+    messages:
+      Event:
+        payload:
+          type: object
+          properties:
+            nested:
+              properties:
+                id: { type: string }
+              required: [id]
+operations:
+  sendEvent:
+    action: send
+    channel: { $ref: '#/channels/events' }`);
+    expect(result.warnings).toStrictEqual([
+      {
+        code: "normalized-value",
+        pointer: "/channels/events/messages/Event/payload/properties/nested",
+        message:
+          "Schema declares no type; imported as an object from its keywords.",
+      },
+    ]);
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(
+      emitted.components?.schemas?.Event?.properties?.nested,
+    ).toStrictEqual({
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+    });
+  });
+
   it("snapshots an adapted public-spec example and re-emits its contract", async () => {
     const input = await readFile(
       new URL("fixtures/account-events.yaml", import.meta.url),
