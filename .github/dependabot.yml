@@ -15,6 +15,13 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # The TypeSpec packages release together and peer on each other's
+      # minors (rest and versioning 0.88 peer on compiler and http 1.18).
+      # One group keeps them in one PR, so the family can never be bumped
+      # halfway again (2026-10-23: rest and versioning moved alone).
+      typespec-family:
+        patterns:
+          - "@typespec/*"
       minor-and-patch:
         update-types:
           - minor
