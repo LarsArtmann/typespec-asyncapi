@@ -30,6 +30,11 @@ The full changelog lives in the repository:
 
 ## Recent releases
 
+### 1.4.1 — 2026-12-08
+
+- Fixes: an operation whose `@operationId` differs from its declaration name keeps every decorator (#312); `@security` without a `scheme` object reports `missing-security-scheme`, and `@operationSecurity` reports `unknown-security-scheme` instead of leaving a dangling `$ref` (#310); array, scalar, record and tuple return types get an inline payload schema (#311).
+- The property suite asserts that every emitted `$ref` resolves and generates the shapes that once produced dangling references (#325).
+
 ### 1.4.0 — 2026-12-05
 
 - `typespec-asyncapi-import` generates TypeSpec from a local AsyncAPI 3.1 YAML or JSON document (#295): service and server metadata, send/receive operations and JSON object payloads, with a warning and its JSON Pointer for every field it skips or rewrites. See the [Import CLI reference](/reference/import-cli/).
@@ -68,7 +73,7 @@ The full changelog lives in the repository:
 
 | Metric      | Value                                                                |
 | ----------- | -------------------------------------------------------------------- |
-| Version     | 1.4.0 (npm, `latest`)                                                |
+| Version     | 1.4.1 (npm, `latest`)                                                |
 | Test suite  | vitest, property-based tests, and an AsyncAPI 3.1.0 compliance suite |
 | Coverage    | Gated at 75% per file                                                |
 | Decorators  | 32                                                                   |
