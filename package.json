@@ -112,7 +112,8 @@
     "prepublishOnly": "pnpm run check && pnpm run build && pnpm run test",
     "version": "pnpm run build && pnpm run test && git add .",
     "postversion": "git push && git push --tags",
-    "prepare": "husky"
+    "prepare": "husky",
+    "release:preflight": "bun run scripts/release-preflight.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1"
