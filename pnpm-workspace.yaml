@@ -16,7 +16,9 @@ overrides:
   # @eslint/config-array's ^10 (dev-only); 11.x is dual-mode CJS so the bump
   # is safe. spectral-core's pinned 3.1.5 sits below the advisory range
   # (>= 7.0.0) and stays untouched — it cannot cross majors.
-  "minimatch@^10": "^11.0.9"
+  # 11.0.10 is the floor for GHSA-3924-r96c-gp9w (proto key bypasses the
+  # shared matcher cache, 11.0.6 to 11.0.9).
+  "minimatch@^10": "^11.0.10"
   # cross-spawn 7.0.x Windows batch-file command injection (dev-only
   # eslint chain); 7.1.x is the in-major patch
   "cross-spawn@^7": "^7.1.2"
