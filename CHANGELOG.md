@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Test locks for the reference chain (#325): the property suite asserts that
+  every emitted `$ref` resolves (own-property aware) and generates the shapes
+  that once produced dangling references: non-object return types, keys named
+  like `Object.prototype` members and indexed generics. The Import CLI
+  reference's "What is imported" table is locked to the importer's field
+  lists.
+
 ### Fixed
 
 - An operation whose `@operationId` differs from its declaration name keeps
