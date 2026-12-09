@@ -213,25 +213,25 @@ Rejected input produces an error on standard error and exit status 1. No file is
 typespec-asyncapi-import #<pointer>: <message>
 ```
 
-| Input                                                                                                                                                                 | Message                                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| A document that is not AsyncAPI 3.1                                                                                                                                   | `Only AsyncAPI 3.1 documents are supported.`                       |
-| A reference to another file or URL                                                                                                                                    | `External references are not supported.`                           |
-| A reference that does not resolve                                                                                                                                     | `Unresolved reference to <pointer>.`                               |
-| An operation whose channel is not under root `channels`                                                                                                               | `Operations must reference a root channel.`                        |
-| Two channels with the same address                                                                                                                                    | `Distinct channels with the same address are not supported.`       |
-| An operation with no messages                                                                                                                                         | `Operations without messages are not supported.`                   |
-| An operation message that is not declared on that channel                                                                                                             | `Operation message must reference a message entry on its channel.` |
-| A message payload that is neither a named schema nor an inline JSON object                                                                                            | `Messages must have a named or inline JSON object payload.`        |
-| Two messages that share one payload model                                                                                                                             | `Multiple messages sharing one payload model are not supported.`   |
-| A payload using the AsyncAPI 3.1 Multi Format Schema Object                                                                                                           | `Multi Format Schema Objects are not supported.`                   |
-| A named schema with neither a supported, non-null `type` nor object keywords (`properties`, `required`, `additionalProperties`)                                       | `A named schema requires a supported, explicit non-null type.`     |
-| A server key, operation key, channel address, or message key named like `constructor` or `toString`                                                                   | `This key cannot be emitted safely.`                               |
-| A property named `""` or `__proto__`                                                                                                                                  | `This property name cannot be emitted safely.`                     |
-| A tuple schema (`items` is an array)                                                                                                                                  | `Tuple schemas are not supported.`                                 |
-| The schema `false`                                                                                                                                                    | `Boolean false schemas are not supported.`                         |
-| A server protocol the emitter does not support                                                                                                                        | `Server protocol is not supported by the emitter.`                 |
-| A correlation ID location that is not a `$message.header` or `$message.payload` expression                                                                            | `Expected a message runtime expression.`                           |
+| Input                                                                                                                           | Message                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| A document that is not AsyncAPI 3.1                                                                                             | `Only AsyncAPI 3.1 documents are supported.`                       |
+| A reference to another file or URL                                                                                              | `External references are not supported.`                           |
+| A reference that does not resolve                                                                                               | `Unresolved reference to <pointer>.`                               |
+| An operation whose channel is not under root `channels`                                                                         | `Operations must reference a root channel.`                        |
+| Two channels with the same address                                                                                              | `Distinct channels with the same address are not supported.`       |
+| An operation with no messages                                                                                                   | `Operations without messages are not supported.`                   |
+| An operation message that is not declared on that channel                                                                       | `Operation message must reference a message entry on its channel.` |
+| A message payload that is neither a named schema nor an inline JSON object                                                      | `Messages must have a named or inline JSON object payload.`        |
+| Two messages that share one payload model                                                                                       | `Multiple messages sharing one payload model are not supported.`   |
+| A payload using the AsyncAPI 3.1 Multi Format Schema Object                                                                     | `Multi Format Schema Objects are not supported.`                   |
+| A named schema with neither a supported, non-null `type` nor object keywords (`properties`, `required`, `additionalProperties`) | `A named schema requires a supported, explicit non-null type.`     |
+| A server key, operation key, channel address, or message key named like `constructor` or `toString`                             | `This key cannot be emitted safely.`                               |
+| A property named `""` or `__proto__`                                                                                            | `This property name cannot be emitted safely.`                     |
+| A tuple schema (`items` is an array)                                                                                            | `Tuple schemas are not supported.`                                 |
+| The schema `false`                                                                                                              | `Boolean false schemas are not supported.`                         |
+| A server protocol the emitter does not support                                                                                  | `Server protocol is not supported by the emitter.`                 |
+| A correlation ID location that is not a `$message.header` or `$message.payload` expression                                      | `Expected a message runtime expression.`                           |
 
 YAML that does not parse, a missing `@typespec/openapi3` when schemas need it, and an existing `main.tsp` are reported the same way. Errors that concern the whole file carry no pointer.
 
