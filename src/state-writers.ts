@@ -97,7 +97,6 @@ function updateMessageConfig(
   const map = getMessageConfigsMap(program);
   const existing = map.get(target) ?? {
     contentType: "application/json",
-    description: `Message ${target.name}`,
     title: target.name,
   };
   update(existing);
@@ -113,12 +112,12 @@ function getMessageConfigsMap(
 
 /** Normalize a raw `@server`/`@reusableServer` config into a ServerConfigData entry. */
 function buildServerConfigEntry(
-  target: Namespace,
   config: Record<string, unknown> & { name: string },
 ): ServerConfigData {
   const newEntry: ServerConfigData = {
-    description:
-      (config.description as string | undefined) ?? `Server for ${target.name}`,
+    ...(typeof config.description === "string"
+      ? { description: config.description }
+      : {}),
     name: config.name,
     protocol: normalizeProtocol(config.protocol as string),
     url: config.url as string,
@@ -152,7 +151,7 @@ function putServerEntry(
   appendToStateArray(
     getStateMap<ServerConfigData[]>(program, symbol),
     target,
-    buildServerConfigEntry(target, config),
+    buildServerConfigEntry(config),
   );
 }
 

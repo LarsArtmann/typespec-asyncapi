@@ -344,7 +344,7 @@ export function extractMessageConfig(
 
   return {
     contentType: contentType ?? "application/json",
-    description: description ?? `Message ${target.name}`,
+    ...(description === undefined ? {} : { description }),
     title: title ?? target.name,
     ...(schemaFormat ? { schemaFormat } : {}),
     ...(payload ? { payload } : {}),

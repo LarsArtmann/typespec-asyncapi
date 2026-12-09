@@ -63,7 +63,9 @@ function buildServerObject(
   namespaceTags: Tag[] | undefined,
 ): ServerObject {
   const server: ServerObject = {
-    description: entry.description,
+    ...(entry.description === undefined
+      ? {}
+      : { description: entry.description }),
     host: entry.url,
     protocol: normalizeProtocol(entry.protocol),
   };
