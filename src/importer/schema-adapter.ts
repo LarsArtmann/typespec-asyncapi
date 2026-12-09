@@ -27,13 +27,12 @@ interface AnnotationSite {
   member: string;
 }
 
-const structural = [
-  "type",
+const objectKeywords = [
   "properties",
   "required",
-  "items",
   "additionalProperties",
 ] as const;
+const structural = ["type", ...objectKeywords, "items"] as const;
 const keywords = new Set([
   "const",
   "enum",
@@ -91,6 +90,13 @@ function isSupportedType(type: unknown): boolean {
   );
 }
 
+function infersObject(value: RecordValue): boolean {
+  return (
+    value.type === undefined &&
+    objectKeywords.some((keyword) => Object.hasOwn(value, keyword))
+  );
+}
+
 async function loadSchemaConverter(): Promise<typeof schemaConverter> {
   try {
     import.meta.resolve("@typespec/openapi3");
@@ -140,7 +146,9 @@ export class SchemaAdapter {
       messageDecorators &&
       !(
         isRecord(input) &&
-        ("$ref" in input || declaredType(input.type) === "object")
+        (Object.hasOwn(input, "$ref") ||
+          infersObject(input) ||
+          declaredType(input.type) === "object")
       )
     ) {
       fail(
@@ -168,7 +176,7 @@ export class SchemaAdapter {
         annotations: new Map(),
       };
       this.schemas.set(pointer, entry);
-      if (!isSupportedType(value.type)) {
+      if (!isSupportedType(value.type) && !infersObject(value)) {
         fail(
           pointer,
           "A named schema requires a supported, explicit non-null type.",
@@ -220,11 +228,19 @@ export class SchemaAdapter {
     if (value.type !== undefined && !isSupportedType(value.type)) {
       fail(child(at, "type"), "Expected a supported JSON Schema type.");
     }
-    this.annotate(value, at, site);
+    const inferred = infersObject(value);
+    if (inferred) {
+      this.doc.warn(
+        at,
+        "Schema declares no type; imported as an object from its keywords.",
+        "normalized-value",
+      );
+    }
+    this.annotate(value, at, site, inferred);
     if (isNullable(value.type)) {
       return { type: [type ?? fail(at, "Expected a JSON type."), "null"] };
     }
-    if (type === "object") {
+    if (type === "object" || inferred) {
       return this.projectObject(at, value, site);
     }
     if (type === "array") {
@@ -305,22 +321,14 @@ export class SchemaAdapter {
     value: RecordValue,
     at: string,
     site: AnnotationSite | undefined,
+    inferred: boolean,
   ): void {
-    const declared = declaredType(value.type);
+    const declared = inferred ? "object" : declaredType(value.type);
     const decorators: string[] = [];
     for (const [key, item] of Object.entries(value)) {
       const pointer = child(at, key);
-      if (
-        key === "properties" ||
-        key === "required" ||
-        key === "additionalProperties"
-      ) {
-        if (declared === undefined) {
-          this.doc.warn(
-            pointer,
-            "Schema declares no type, so its object keywords are not imported. Add `type: object` to keep them.",
-          );
-        } else if (declared !== "object") {
+      if (objectKeywords.some((keyword) => keyword === key)) {
+        if (declared !== undefined && declared !== "object") {
           this.doc.warn(
             pointer,
             "Object keyword on a non-object schema is not imported.",
