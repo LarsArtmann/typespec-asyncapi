@@ -285,7 +285,7 @@ model EmitterOptions {
   /** Document version (default: "1.0.0") */
   version?: string;
 
-  /** Document description */
+  /** Document description (takes precedence over the service namespace @doc) */
   description?: string;
 
   /** Contact information: name, email, url */
