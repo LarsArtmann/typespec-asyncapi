@@ -101,7 +101,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
 
   examples/mixed-rest-events:
@@ -110,13 +110,13 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
       '@typespec/http':
-        specifier: ^1.17.0
+        specifier: ^1.18.0
         version: 1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6))
       '@typespec/openapi3':
-        specifier: ^1.17.0
+        specifier: ^1.18.0
         version: 1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6))(@typespec/http@1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6)))(@typespec/json-schema@1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6)))(@typespec/openapi@1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6))(@typespec/http@1.18.0(@typespec/compiler@1.18.1(@types/node@26.6.6))))(@typespec/versioning@0.88.0(@typespec/compiler@1.18.1(@types/node@26.6.6)))
 
   examples/reusable-components:
@@ -125,7 +125,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
 
   examples/split-schemas:
@@ -134,7 +134,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
 
   examples/streetlights-mqtt:
@@ -143,7 +143,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
 
   examples/websocket-chat:
@@ -152,7 +152,7 @@ importers:
         specifier: workspace:*
         version: link:../..
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
 
   website:
@@ -189,7 +189,7 @@ importers:
         specifier: ^1.65.1
         version: 1.65.1
       '@typespec/compiler':
-        specifier: ^1.17.0
+        specifier: ^1.18.1
         version: 1.18.1(@types/node@26.6.6)
       axe-core:
         specifier: ^4.14.1
