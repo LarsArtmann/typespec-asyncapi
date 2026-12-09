@@ -100,7 +100,7 @@ async function loadSchemaConverter(): Promise<typeof schemaConverter> {
   } catch (error) {
     if (errorCodeOf(error) === "ERR_MODULE_NOT_FOUND") {
       throw new Error(
-        "Schema import requires @typespec/openapi3. Install it with `pnpm add -D @typespec/openapi3@^1.17.0` and retry.",
+        "Schema import requires @typespec/openapi3. Install it with `pnpm add -D @typespec/openapi3@^1.18.0` and retry.",
         { cause: error },
       );
     }
