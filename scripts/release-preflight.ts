@@ -4,8 +4,8 @@
  * Run `pnpm run release:preflight` (inside `nix develop .#default`) on the
  * pushed commit that carries the new version. It stops at the first unmet
  * condition, prints the problem and its fix, and exits 1. Only the last
- * part never fails: open dependency pull requests are listed as a warning,
- * because they will not be in the release.
+ * part never fails: it warns about open dependency pull requests, which
+ * will not be in the release.
  */
 
 import { spawnSync } from "node:child_process";
@@ -16,6 +16,7 @@ const repoRoot = path.join(import.meta.dirname, "..");
 const videoDir = path.join(repoRoot, "website", "video");
 const pinnedTypeScript = "6.0.3";
 const manifests = ["package.json", "website/package.json"];
+const fixFromOutput = "fix the error in the output above, then rerun";
 const gateArguments: string[][] = [
   ["run", "verify"],
   ["run", "check-examples"],
@@ -76,8 +77,8 @@ function run(command: string, args: string[], cwd: string = repoRoot): number {
 function runChecked(
   command: string,
   args: string[],
-  fix: string,
   cwd: string = repoRoot,
+  fix: string = fixFromOutput,
 ): string | null {
   const code = run(command, args, cwd);
   if (code === 0) {
@@ -115,7 +116,7 @@ function messageOf(error: unknown): string {
 }
 
 function shortSha(sha: string): string {
-  return sha.trim().slice(0, 7);
+  return sha.slice(0, 7);
 }
 
 function readManifest(relativePath: string): Manifest {
@@ -145,11 +146,11 @@ function checkCleanTree(): string | null {
 function checkBranch(): string | null {
   const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
   if (branch !== "master") {
-    const problem =
-      branch === "HEAD"
-        ? "HEAD is detached, and releases are cut from master"
-        : `the current branch is "${branch}", not "master"`;
-    return failure(problem, "run `git checkout master`, then rerun");
+    const where = branch === "HEAD" ? "detached" : `on "${branch}"`;
+    return failure(
+      `the checkout is ${where}, but releases are cut from master`,
+      "run `git checkout master`, then rerun",
+    );
   }
   const fetched = run("git", ["fetch", "origin"]);
   if (fetched !== 0) {
@@ -158,20 +159,13 @@ function checkBranch(): string | null {
       "check network access and git credentials, then rerun",
     );
   }
-  const head = capture("git", ["rev-parse", "HEAD"]);
-  const remote = capture("git", ["rev-parse", "origin/master"]);
-  if (head.code !== 0 || remote.code !== 0) {
+  const shas = git(["rev-parse", "HEAD", "origin/master"]).split("\n");
+  const head = shas[0] ?? "";
+  const remote = shas[1] ?? "";
+  if (head !== remote) {
     return failure(
-      "HEAD or origin/master could not be resolved after the fetch",
-      'check that the remote is named "origin" and has a "master" branch',
-    );
-  }
-  if (head.stdout.trim() !== remote.stdout.trim()) {
-    return failure(
-      `HEAD is at ${shortSha(head.stdout)}, but origin/master is at ${shortSha(
-        remote.stdout,
-      )}`,
-      "bring them back in sync (`git pull --ff-only` when master is behind, `git push` when it is ahead), then rerun",
+      `HEAD ${shortSha(head)} is not origin/master ${shortSha(remote)}`,
+      "bring both back in sync (`git pull --ff-only` when master is behind, `git push` when it is ahead), then rerun",
     );
   }
   return null;
@@ -187,24 +181,18 @@ function declaredTypeScript(relativePath: string): string {
 }
 
 function checkTypeScriptPin(): string | null {
-  const declared = manifests.map((file) => ({
-    file,
-    version: declaredTypeScript(file),
-  }));
-  const wrong = declared.filter(
-    (entry) => entry.version !== pinnedTypeScript,
+  const wrong = manifests.filter(
+    (file) => declaredTypeScript(file) !== pinnedTypeScript,
   );
   if (wrong.length === 0) {
     return null;
   }
-  const lines = wrong.map(
-    (entry) => `${entry.file}: typescript ${entry.version}`,
+  const declared = wrong.map(
+    (file) => `${file} has typescript ${declaredTypeScript(file)}`,
   );
   return failure(
-    `typescript must be exactly ${pinnedTypeScript}, but is not in:\n${indent(
-      lines.join("\n"),
-    )}`,
-    `pin it back in those manifests (astro check refuses TypeScript 7), run \`pnpm install --lockfile-only\`, commit, then rerun`,
+    `typescript must be exactly ${pinnedTypeScript}, but:\n${indent(declared.join("\n"))}`,
+    `pin it back there (astro check refuses TypeScript 7), run \`pnpm install --lockfile-only\`, commit, then rerun`,
   );
 }
 
@@ -221,29 +209,20 @@ function fixForExistingTag(
   onOrigin: boolean,
 ): string {
   const bump =
-    'bump "version" in package.json and add the CHANGELOG entry for the next release, commit, push, then rerun';
+    'bump "version" in package.json for the next release (with its CHANGELOG entry), commit, push, then rerun';
   if (onOrigin) {
     return `version ${version} was released already: ${bump}`;
   }
-  return `when ${version} was released already, ${bump}; when the tag is the leftover of an aborted release, delete it with \`git tag -d ${tag}\`, then rerun`;
+  return `when ${version} was released already, ${bump}. When the tag is the leftover of a release that never happened, delete it with \`git tag -d ${tag}\`, then rerun`;
 }
 
 function checkTagIsNew(): string | null {
   const version = readVersion();
   const tag = `v${version}`;
   console.log(`  package.json is at ${version}, so the release tag is ${tag}`);
-  const local = capture("git", [
-    "rev-parse",
-    "-q",
-    "--verify",
-    `refs/tags/${tag}`,
-  ]);
-  const remote = capture("git", [
-    "ls-remote",
-    "--tags",
-    "origin",
-    `refs/tags/${tag}`,
-  ]);
+  const ref = `refs/tags/${tag}`;
+  const local = capture("git", ["rev-parse", "-q", "--verify", ref]);
+  const remote = capture("git", ["ls-remote", "--tags", "origin", ref]);
   if (remote.code !== 0) {
     return failure(
       `origin could not be asked whether tag ${tag} exists (exit ${remote.code}): ${remote.stderr.trim()}`,
@@ -262,36 +241,27 @@ function checkTagIsNew(): string | null {
 }
 
 function checkLockfile(): string | null {
-  const regenerate = runChecked(
-    "pnpm",
-    ["install", "--lockfile-only"],
-    "fix the error pnpm reported above, then rerun",
-  );
-  if (regenerate !== null) {
-    return regenerate;
+  const regenerated = runChecked("pnpm", ["install", "--lockfile-only"]);
+  if (regenerated !== null) {
+    return regenerated;
   }
   const status = git(["status", "--porcelain"]);
   if (status !== "") {
     // The rewritten lockfile stays in the tree on purpose: reviewed and
     // committed, it is the fix.
     return failure(
-      `pnpm-lock.yaml does not match the manifests; \`pnpm install --lockfile-only\` changed:\n${indent(
-        status,
-      )}`,
+      `pnpm-lock.yaml does not match the manifests; \`pnpm install --lockfile-only\` changed:\n${indent(status)}`,
       "review that diff and commit it, then rerun (CI installs with --frozen-lockfile and fails on the same drift)",
     );
   }
-  return runChecked(
-    "pnpm",
-    ["install", "--frozen-lockfile"],
-    "fix the error pnpm reported above, then rerun",
-  );
+  return runChecked("pnpm", ["install", "--frozen-lockfile"]);
 }
 
 function checkAudit(): string | null {
   return runChecked(
     "pnpm",
     ["audit"],
+    repoRoot,
     "upgrade or override the vulnerable packages pnpm listed above, then rerun. The only accepted dismissals are the documented ones under auditConfig.ignoreGhsas in pnpm-workspace.yaml",
   );
 }
@@ -300,18 +270,14 @@ function checkVideoInstall(): string | null {
   return runChecked(
     "npm",
     ["ci", "--ignore-scripts"],
-    "website/video is npm-managed: when package-lock.json is out of sync with package.json, regenerate it there with `npm install --package-lock-only`, commit it, then rerun",
     videoDir,
+    "website/video is npm-managed: when package-lock.json is out of sync with package.json, regenerate it there with `npm install --package-lock-only`, commit it, then rerun",
   );
 }
 
 function checkGates(): string | null {
   for (const args of gateArguments) {
-    const failed = runChecked(
-      "pnpm",
-      args,
-      "fix the failure in the output above, then rerun",
-    );
+    const failed = runChecked("pnpm", args);
     if (failed !== null) {
       return failed;
     }
@@ -351,18 +317,14 @@ function reportDependencyPullRequests(): void {
   const open = JSON.parse(result.stdout) as PullRequest[];
   const dependency = open.filter((pr) => isDependencyPullRequest(pr));
   if (dependency.length === 0) {
-    console.log(
-      "No open dependency pull requests, nothing is left out of the release.",
-    );
+    console.log("No open dependency pull requests.");
     return;
   }
   console.error(
     `WARNING: ${dependency.length} open dependency pull request(s) will NOT be in this release:`,
   );
   for (const pr of dependency) {
-    console.error(
-      `    #${pr.number} ${pr.title} (${pr.author?.login ?? "unknown author"})`,
-    );
+    console.error(`    #${pr.number} ${pr.title} (${pr.author?.login ?? "?"})`);
   }
   console.error(
     "Merge them and rerun to include them, or tag knowing they are left out.",
@@ -374,9 +336,7 @@ function warnAboutDependencyPullRequests(): void {
     reportDependencyPullRequests();
   } catch (error) {
     console.error(
-      `WARNING: open dependency pull requests could not be checked (${messageOf(
-        error,
-      )}). Review them by hand: none of them will be in the release.`,
+      `WARNING: open dependency pull requests could not be checked (${messageOf(error)}). Review them by hand.`,
     );
   }
 }
@@ -384,18 +344,12 @@ function warnAboutDependencyPullRequests(): void {
 const steps: Step[] = [
   { name: "working tree is clean", run: checkCleanTree },
   { name: "branch is master and matches origin/master", run: checkBranch },
-  {
-    name: `typescript ${pinnedTypeScript} is pinned in both manifests`,
-    run: checkTypeScriptPin,
-  },
+  { name: "typescript pinned in both manifests", run: checkTypeScriptPin },
   { name: "release tag does not exist yet", run: checkTagIsNew },
   { name: "lockfile matches the manifests", run: checkLockfile },
   { name: "pnpm audit is clean", run: checkAudit },
   { name: "website/video installs with npm ci", run: checkVideoInstall },
-  {
-    name: "verify, check-examples and website check pass",
-    run: checkGates,
-  },
+  { name: "verify, examples and website gates pass", run: checkGates },
 ];
 
 function runStep(step: Step): string | null {
