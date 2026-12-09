@@ -247,8 +247,8 @@ function checkLockfile(): string | null {
   }
   const status = git(["status", "--porcelain"]);
   if (status !== "") {
-    // The rewritten lockfile stays in the tree on purpose: reviewed and
-    // committed, it is the fix.
+    // The rewritten lockfile is deliberately left in the tree. A review and
+    // a commit turn it into the fix.
     return failure(
       `pnpm-lock.yaml does not match the manifests; \`pnpm install --lockfile-only\` changed:\n${indent(status)}`,
       "review that diff and commit it, then rerun (CI installs with --frozen-lockfile and fails on the same drift)",
@@ -262,7 +262,7 @@ function checkAudit(): string | null {
     "pnpm",
     ["audit"],
     repoRoot,
-    "upgrade or override the vulnerable packages pnpm listed above, then rerun. The only accepted dismissals are the documented ones under auditConfig.ignoreGhsas in pnpm-workspace.yaml",
+    "upgrade or override every package pnpm flagged above, then rerun. Dismissals need a documented auditConfig.ignoreGhsas entry in pnpm-workspace.yaml",
   );
 }
 
