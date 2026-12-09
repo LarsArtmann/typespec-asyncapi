@@ -2,7 +2,7 @@
   "name": "typespec-asyncapi-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Website and documentation for typespec-asyncapi \u2014 generate validated AsyncAPI 3.1 specifications from TypeSpec",
+  "description": "Website and documentation for typespec-asyncapi — generate validated AsyncAPI 3.1 specifications from TypeSpec",
   "keywords": [
     "asyncapi",
     "astro",
@@ -55,7 +55,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.1",
-    "@typespec/compiler": "^1.17.0",
+    "@typespec/compiler": "^1.18.1",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "html-validate": "^11.17.0",
