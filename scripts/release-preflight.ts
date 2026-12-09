@@ -247,8 +247,8 @@ function checkLockfile(): string | null {
   }
   const status = git(["status", "--porcelain"]);
   if (status !== "") {
-    // The rewritten lockfile is deliberately left in the tree. A review and
-    // a commit turn it into the fix.
+    // The rewritten lockfile is deliberately left in the tree.
+    // Reviewing and committing it is the whole fix.
     return failure(
       `pnpm-lock.yaml does not match the manifests; \`pnpm install --lockfile-only\` changed:\n${indent(status)}`,
       "review that diff and commit it, then rerun (CI installs with --frozen-lockfile and fails on the same drift)",
