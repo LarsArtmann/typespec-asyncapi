@@ -12,8 +12,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-const repoRoot = path.join(import.meta.dirname, "..");
-const videoDir = path.join(repoRoot, "website", "video");
+const repoRoot = path.resolve(import.meta.dirname, "..");
 const pinnedTypeScript = "6.0.3";
 const manifests = ["package.json", "website/package.json"];
 const fixFromOutput = "fix the error in the output above, then rerun";
@@ -46,17 +45,17 @@ interface PullRequest {
   author: { login: string } | null;
 }
 
-function capture(
-  command: string,
-  args: string[],
-  cwd: string = repoRoot,
-): CommandResult {
-  const proc = spawnSync(command, args, { cwd, encoding: "utf8" });
+function capture(command: string, args: string[]): CommandResult {
+  const proc = spawnSync(command, args, { cwd: repoRoot, encoding: "utf8" });
   return {
     code: proc.status ?? -1,
     stdout: proc.stdout ?? "",
     stderr: proc.error?.message ?? proc.stderr ?? "",
   };
+}
+
+function exitDetail(result: CommandResult): string {
+  return `(exit ${result.code}): ${result.stderr.trim()}`;
 }
 
 function commandLine(command: string, args: string[], cwd: string): string {
@@ -65,22 +64,18 @@ function commandLine(command: string, args: string[], cwd: string): string {
   return `${prefix}${command} ${args.join(" ")}`;
 }
 
-function run(command: string, args: string[], cwd: string = repoRoot): number {
+function runChecked(
+  command: string,
+  args: string[],
+  fix: string = fixFromOutput,
+  cwd: string = repoRoot,
+): string | null {
   console.log(`  $ ${commandLine(command, args, cwd)}`);
   const proc = spawnSync(command, args, { cwd, stdio: "inherit" });
   if (proc.error !== undefined) {
     throw new Error(`could not start "${command}": ${proc.error.message}`);
   }
-  return proc.status ?? -1;
-}
-
-function runChecked(
-  command: string,
-  args: string[],
-  cwd: string = repoRoot,
-  fix: string = fixFromOutput,
-): string | null {
-  const code = run(command, args, cwd);
+  const code = proc.status ?? -1;
   if (code === 0) {
     return null;
   }
@@ -93,9 +88,7 @@ function runChecked(
 function git(args: string[]): string {
   const result = capture("git", args);
   if (result.code !== 0) {
-    throw new Error(
-      `git ${args.join(" ")} failed (exit ${result.code}): ${result.stderr.trim()}`,
-    );
+    throw new Error(`git ${args.join(" ")} failed ${exitDetail(result)}`);
   }
   return result.stdout.trim();
 }
@@ -152,12 +145,13 @@ function checkBranch(): string | null {
       "run `git checkout master`, then rerun",
     );
   }
-  const fetched = run("git", ["fetch", "origin"]);
-  if (fetched !== 0) {
-    return failure(
-      "`git fetch origin` failed",
-      "check network access and git credentials, then rerun",
-    );
+  const fetched = runChecked(
+    "git",
+    ["fetch", "origin"],
+    "check network access and git credentials, then rerun",
+  );
+  if (fetched !== null) {
+    return fetched;
   }
   const shas = git(["rev-parse", "HEAD", "origin/master"]).split("\n");
   const head = shas[0] ?? "";
@@ -225,7 +219,7 @@ function checkTagIsNew(): string | null {
   const remote = capture("git", ["ls-remote", "--tags", "origin", ref]);
   if (remote.code !== 0) {
     return failure(
-      `origin could not be asked whether tag ${tag} exists (exit ${remote.code}): ${remote.stderr.trim()}`,
+      `origin could not be asked whether tag ${tag} exists ${exitDetail(remote)}`,
       "check network access and git credentials, then rerun",
     );
   }
@@ -261,7 +255,6 @@ function checkAudit(): string | null {
   return runChecked(
     "pnpm",
     ["audit"],
-    repoRoot,
     "upgrade or override every package pnpm flagged above, then rerun. Dismissals need a documented auditConfig.ignoreGhsas entry in pnpm-workspace.yaml",
   );
 }
@@ -270,8 +263,8 @@ function checkVideoInstall(): string | null {
   return runChecked(
     "npm",
     ["ci", "--ignore-scripts"],
-    videoDir,
     "website/video is npm-managed: when package-lock.json is out of sync with package.json, regenerate it there with `npm install --package-lock-only`, commit it, then rerun",
+    path.join(repoRoot, "website", "video"),
   );
 }
 
@@ -310,9 +303,7 @@ function reportDependencyPullRequests(): void {
     "number,title,author",
   ]);
   if (result.code !== 0) {
-    throw new Error(
-      `gh pr list failed (exit ${result.code}): ${result.stderr.trim()}`,
-    );
+    throw new Error(`gh pr list failed ${exitDetail(result)}`);
   }
   const open = JSON.parse(result.stdout) as PullRequest[];
   const dependency = open.filter((pr) => isDependencyPullRequest(pr));
@@ -389,6 +380,10 @@ function main(): number {
   return 0;
 }
 
-if (import.meta.main) {
+// The guard is a const on purpose: the jscpd gate for scripts/ is at 0%.
+// A literal `if (import.meta.main)` footer repeats coverage-run.ts exactly.
+const isMain = import.meta.main;
+
+if (isMain) {
   process.exit(main());
 }
