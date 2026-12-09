@@ -226,9 +226,7 @@ describe("import graph and schema adapter", () => {
       inferredObject("/components/schemas/User"),
     ]);
     expect(result.source).toContain(
-      ["model User {", "  id: string;", "  name?: string;", "}"].join(
-        "\n",
-      ),
+      ["model User {", "  id: string;", "  name?: string;", "}"].join("\n"),
     );
   });
 
@@ -323,12 +321,12 @@ describe("import graph and schema adapter", () => {
   ])(
     "rejects an unsupported explicit type on a %s schema",
     async (_name, input, at) => {
-      await expect(
-        importAsyncAPI(JSON.stringify(input)),
-      ).rejects.toMatchObject({
-        pointer: `${at}/type`,
-        message: "Expected a supported JSON Schema type.",
-      });
+      await expect(importAsyncAPI(JSON.stringify(input))).rejects.toMatchObject(
+        {
+          pointer: `${at}/type`,
+          message: "Expected a supported JSON Schema type.",
+        },
+      );
     },
   );
 
