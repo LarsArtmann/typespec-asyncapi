@@ -4,7 +4,6 @@ info:
   version: 1.0.0
 servers:
   kafka-prod:
-    description: Server for Test
     host: kafka://broker:9092
     protocol: kafka
 channels:

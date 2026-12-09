@@ -4,7 +4,6 @@ info:
   version: 1.0.0
 servers:
   Production:
-    description: Server for Events
     host: my.service.io
     protocol: wss
     pathname: /api/v1/socket

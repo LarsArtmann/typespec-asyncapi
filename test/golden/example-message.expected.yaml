@@ -21,7 +21,6 @@ components:
       name: User Event
       contentType: application/json
       title: User Event
-      summary: Message UserEvent
       payload:
         $ref: "#/components/schemas/UserEvent"
       examples:
