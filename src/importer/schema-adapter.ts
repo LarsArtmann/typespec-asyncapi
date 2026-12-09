@@ -90,11 +90,8 @@ function isSupportedType(type: unknown): boolean {
   );
 }
 
-function infersObject(value: RecordValue): boolean {
-  return (
-    value.type === undefined &&
-    objectKeywords.some((keyword) => Object.hasOwn(value, keyword))
-  );
+function hasObjectKeywords(value: RecordValue): boolean {
+  return objectKeywords.some((keyword) => Object.hasOwn(value, keyword));
 }
 
 async function loadSchemaConverter(): Promise<typeof schemaConverter> {
@@ -147,7 +144,7 @@ export class SchemaAdapter {
       !(
         isRecord(input) &&
         (Object.hasOwn(input, "$ref") ||
-          infersObject(input) ||
+          hasObjectKeywords(input) ||
           declaredType(input.type) === "object")
       )
     ) {
@@ -176,7 +173,7 @@ export class SchemaAdapter {
         annotations: new Map(),
       };
       this.schemas.set(pointer, entry);
-      if (!isSupportedType(value.type) && !infersObject(value)) {
+      if (!isSupportedType(value.type) && !hasObjectKeywords(value)) {
         fail(
           pointer,
           "A named schema requires a supported, explicit non-null type.",
@@ -228,7 +225,7 @@ export class SchemaAdapter {
     if (value.type !== undefined && !isSupportedType(value.type)) {
       fail(child(at, "type"), "Expected a supported JSON Schema type.");
     }
-    const inferred = infersObject(value);
+    const inferred = type === undefined && hasObjectKeywords(value);
     if (inferred) {
       this.doc.warn(
         at,
