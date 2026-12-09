@@ -144,7 +144,7 @@ export class SchemaAdapter {
       !(
         isRecord(input) &&
         (Object.hasOwn(input, "$ref") ||
-          hasObjectKeywords(input) ||
+          (input.type === undefined && hasObjectKeywords(input)) ||
           declaredType(input.type) === "object")
       )
     ) {
@@ -225,7 +225,7 @@ export class SchemaAdapter {
     if (value.type !== undefined && !isSupportedType(value.type)) {
       fail(child(at, "type"), "Expected a supported JSON Schema type.");
     }
-    const inferred = type === undefined && hasObjectKeywords(value);
+    const inferred = value.type === undefined && hasObjectKeywords(value);
     if (inferred) {
       this.doc.warn(
         at,
