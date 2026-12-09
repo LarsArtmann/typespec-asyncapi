@@ -56,7 +56,7 @@ A namespace name must start with an ASCII letter and use only ASCII letters, dig
 - **A schema converter.** Schemas are converted through `@typespec/openapi3`: every entry under `components.schemas`, used or not, and every payload of a message that an imported operation sends or receives, inline or referenced. A message that no operation uses is skipped with a warning and needs no converter. Only a document with neither gets by without it. Install it next to the emitter:
 
   ```shell
-  pnpm add -D @typespec/openapi3@^1.17.0
+  pnpm add -D @typespec/openapi3@^1.18.0
   ```
 
 - **Types on named schemas.** Every entry under `components.schemas` must resolve to a schema that declares exactly one supported type (`string`, `boolean`, `integer`, `number`, `array`, or `object`) or no `type` but object keywords (`properties`, `required`, `additionalProperties`). An entry may be a `$ref` to another entry, and a scalar may also allow `"null"` (`type: [string, "null"]`). A schema with no `type` that has object keywords is imported as an object, whether it is named, nested, or the inline payload of a message. Each such schema produces one `normalized-value` warning: `Schema declares no type; imported as an object from its keywords.` A schema with neither a supported type nor object keywords still imports as `unknown` when it is nested, and is rejected when it is a named entry or an inline payload. A schema that declares an unsupported `type`, such as `unset`, is rejected even next to object keywords.
