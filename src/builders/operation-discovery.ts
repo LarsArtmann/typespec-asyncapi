@@ -88,10 +88,7 @@ function resolveMessages(
         if (!discriminator) {
           return [model];
         }
-        const [union] = getDiscriminatedUnionFromInheritance(
-          model,
-          discriminator,
-        );
+        const [union] = getDiscriminatedUnionFromInheritance(ctx.program, model, discriminator);
         return union.variants.size > 0 ? [...union.variants.values()] : [model];
       }),
     ),
