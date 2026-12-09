@@ -11,6 +11,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
+  interfaceBody,
   parseDecorators,
   parseDiagnostics,
   parseOptions,
@@ -67,7 +68,29 @@ describe("generated reference pages", () => {
   );
   const decorators = parseDecorators(mainTsp);
   const diagnostics = parseDiagnostics(libTs);
-  const options = parseOptions(optionsTs);
+  const documentModelTs = readFileSync(
+    path.join(repoRoot, "src", "domain", "models", "asyncapi-document.ts"),
+    "utf8",
+  );
+  const options = parseOptions(optionsTs, [
+    interfaceBody(documentModelTs, "InfoOptionalFields"),
+  ]);
+
+  it("lists the info options the emitter inherits from the document model", () => {
+    const names = options.map((option) => option.name);
+    for (const name of [
+      "description",
+      "contact",
+      "license",
+      "termsOfService",
+      "externalDocs",
+    ]) {
+      expect(names).toContain(name);
+    }
+    expect(readPage("emitter-options.md")).toMatch(
+      /\| `description` +\| string\? +\| A short description of the API\. The service namespace `@doc` is used when this option is not set\. +\|/u,
+    );
+  });
 
   it("renders exactly one decorators row per extern dec declaration in lib/main.tsp", () => {
     const externDecCount = (mainTsp.match(/extern\s+dec\b/gu) ?? []).length;

@@ -34,6 +34,13 @@ const EMITTER_OPTIONS_TS = path.join(
   "configuration",
   "asyncAPIEmitterOptions.ts",
 );
+const DOCUMENT_MODEL_TS = path.join(
+  repoRoot,
+  "src",
+  "domain",
+  "models",
+  "asyncapi-document.ts",
+);
 
 export interface DecoratorParameter {
   readonly name: string;
@@ -205,8 +212,17 @@ export function parseDiagnostics(source: string): readonly DiagnosticDoc[] {
   return diagnostics;
 }
 
-const OPTIONS_INTERFACE_PATTERN =
-  /export\s+interface\s+EmitterOptions\b[^{]*\{(?<body>[\s\S]*?)\n\}/u;
+export function interfaceBody(source: string, name: string): string {
+  const pattern = new RegExp(
+    String.raw`export\s+interface\s+${name}\b[^{]*\{(?<body>[\s\S]*?)\n\}`,
+    "u",
+  );
+  const body = pattern.exec(source)?.groups?.body;
+  if (body === undefined) {
+    throw new Error(`cannot find the ${name} interface`);
+  }
+  return body;
+}
 
 const OPTION_FIELD_PATTERN =
   /(?:"(?<quoted>[\w-]+)"|(?<identifier>[A-Za-z_][A-Za-z0-9_]*))(?<optional>\?)?:\s*(?<type>[\s\S]*?);[ \t]*(?=\n|$)/gu;
@@ -230,28 +246,29 @@ function descriptionBefore(body: string, fieldStart: number): string {
   return description;
 }
 
-export function parseOptions(source: string): readonly OptionDoc[] {
-  const interfaceMatch = OPTIONS_INTERFACE_PATTERN.exec(source);
-  const body = interfaceMatch?.groups?.body;
-  if (body === undefined) {
-    throw new Error("cannot find the EmitterOptions interface");
-  }
+export function parseOptions(
+  source: string,
+  inherited: readonly string[] = [],
+): readonly OptionDoc[] {
+  const bodies = [...inherited, interfaceBody(source, "EmitterOptions")];
   const options: OptionDoc[] = [];
-  for (const match of body.matchAll(OPTION_FIELD_PATTERN)) {
-    const quoted = match.groups?.quoted;
-    const identifier = match.groups?.identifier;
-    const rawType = match.groups?.type;
-    if (
-      (quoted === undefined && identifier === undefined) ||
-      rawType === undefined
-    ) {
-      throw new Error(`cannot parse emitter option near: ${match[0]}`);
+  for (const body of bodies) {
+    for (const match of body.matchAll(OPTION_FIELD_PATTERN)) {
+      const quoted = match.groups?.quoted;
+      const identifier = match.groups?.identifier;
+      const rawType = match.groups?.type;
+      if (
+        (quoted === undefined && identifier === undefined) ||
+        rawType === undefined
+      ) {
+        throw new Error(`cannot parse emitter option near: ${match[0]}`);
+      }
+      options.push({
+        name: quoted ?? identifier ?? "",
+        type: collapseWhitespace(rawType) + (match.groups?.optional ?? ""),
+        description: descriptionBefore(body, match.index ?? 0),
+      });
     }
-    options.push({
-      name: quoted ?? identifier ?? "",
-      type: collapseWhitespace(rawType) + (match.groups?.optional ?? ""),
-      description: descriptionBefore(body, match.index ?? 0),
-    });
   }
   return options;
 }
@@ -417,10 +434,14 @@ function buildPages(
 
 function main(): void {
   const checkOnly = process.argv.includes("--check");
+  const infoFields = interfaceBody(
+    readSource(DOCUMENT_MODEL_TS),
+    "InfoOptionalFields",
+  );
   const pages = buildPages(
     parseDecorators(readSource(MAIN_TSP)),
     parseDiagnostics(readSource(LIB_TS)),
-    parseOptions(readSource(EMITTER_OPTIONS_TS)),
+    parseOptions(readSource(EMITTER_OPTIONS_TS), [infoFields]),
   );
   syncGeneratedFiles(
     repoRoot,

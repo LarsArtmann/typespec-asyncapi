@@ -110,7 +110,7 @@ export interface OAuth2Flows {
  * @see https://www.asyncapi.com/docs/reference/specification/v3.1.0#infoObject
  */
 export interface InfoOptionalFields {
-  /** A short description of the API. */
+  /** A short description of the API. The service namespace `@doc` is used when this option is not set. */
   description?: string;
   /** Contact information for the exposed API. */
   contact?: ContactObject;

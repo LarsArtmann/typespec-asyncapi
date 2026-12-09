@@ -1,6 +1,6 @@
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
-describe("spec Compliance: info.description", () => {
+describe("info.description", () => {
   it("uses the service namespace @doc as info.description when the option is not set", async () => {
     const doc = await compileAndValidateOrThrow(`
       @service(#{ title: "Info" })
@@ -9,9 +9,7 @@ describe("spec Compliance: info.description", () => {
       namespace Info;
     `);
 
-    expect(doc.info.description).toBe(
-      "Service description from the namespace",
-    );
+    expect(doc.info.description).toBe("Service description from the namespace");
   });
 
   it("prefers the description option over the service namespace @doc", async () => {
