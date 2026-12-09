@@ -11,7 +11,7 @@
  *   components.messages.{messageId}.payload -> #/components/schemas/{schemaName}
  */
 
-import { listServices } from "@typespec/compiler";
+import { getDoc, listServices } from "@typespec/compiler";
 import type { Program, Type } from "@typespec/compiler";
 import { getVersion } from "@typespec/versioning";
 import type { AsyncAPIEmitterOptions } from "./infrastructure/configuration/asyncAPIEmitterOptions.js";
@@ -231,6 +231,11 @@ function assembleDocument(
 
   const services = listServices(ctx.program);
   const serviceTitle = services.length > 0 ? services[0]?.title : undefined;
+  const serviceNamespace = services[0]?.type;
+  const serviceDescription = serviceNamespace
+    ? getDoc(ctx.program, serviceNamespace)
+    : undefined;
+  const infoDescription = options.description ?? serviceDescription;
 
   const infoTags: Tag[] | undefined =
     Object.keys(ctx.tags).length > 0 ? Object.values(ctx.tags) : undefined;
@@ -239,7 +244,7 @@ function assembleDocument(
     asyncapi: ASYNCAPI_SPEC_VERSION,
     ...(options["asyncapi-id"] ? { id: options["asyncapi-id"] } : {}),
     info: {
-      description: options.description,
+      ...(infoDescription ? { description: infoDescription } : {}),
       title: options.title ?? serviceTitle ?? "Generated API",
       version: options.version ?? apiVersion ?? "1.0.0",
       ...(options.contact ? { contact: options.contact } : {}),
