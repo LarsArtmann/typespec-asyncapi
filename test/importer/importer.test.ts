@@ -226,7 +226,7 @@ describe("import graph and schema adapter", () => {
       inferredObject("/components/schemas/User"),
     ]);
     expect(result.source).toContain(
-      ["model User {", "  id: string;", "", "  name?: string;", "}"].join(
+      ["model User {", "  id: string;", "  name?: string;", "}"].join(
         "\n",
       ),
     );
@@ -255,10 +255,9 @@ describe("import graph and schema adapter", () => {
     );
     expect(result.source).toContain(
       [
-        "  nested: {",
+        "  nested?: {",
         "    id: string;",
-        "",
-        "    deeper: {",
+        "    deeper?: {",
         "      code: integer;",
         "    };",
         "  };",
@@ -279,7 +278,9 @@ describe("import graph and schema adapter", () => {
     expect(result.warnings).toStrictEqual([
       inferredObject("/components/schemas/Labels"),
     ]);
-    expect(result.source).toContain("model Labels is Record<string>;");
+    expect(result.source).toContain(
+      ["model Labels {", "  ...Record<string>;", "}"].join("\n"),
+    );
   });
 
   it("imports an inline payload schema that declares no type", async () => {
