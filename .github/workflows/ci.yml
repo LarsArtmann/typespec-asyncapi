@@ -58,3 +58,31 @@ jobs:
       - name: Install website/video from its lockfile
         run: npm ci --ignore-scripts
         working-directory: website/video
+
+  audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: latest
+
+      # pnpm audit reads pnpm-lock.yaml only, so no install is needed. The
+      # documented dismissals live in auditConfig.ignoreGhsas.
+      - name: Dependency audit (undocumented advisories fail the build)
+        run: pnpm audit
+
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      # The check that `nix flake check` runs: treefmt over a fresh store copy.
+      # --no-eval-cache: the eval cache can go stale after a commit.
+      - name: treefmt over the whole tree
+        run: nix build .#checks.x86_64-linux.format --no-eval-cache --no-link
