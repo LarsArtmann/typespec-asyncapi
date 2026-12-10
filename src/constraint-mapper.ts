@@ -15,6 +15,7 @@
  */
 
 import type {
+  DecoratorApplication,
   Enum,
   Model,
   ModelProperty,
@@ -44,6 +45,7 @@ import {
   serializeValueAsJson,
 } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
+import { reportProgramDiagnostic } from "./decorator-helpers.js";
 import { jsonSchemaExtensionMap } from "./state-writers.js";
 
 /** Types that accept `@example` per TypeSpec stdlib. */
@@ -95,6 +97,106 @@ function resolveEncode(
   return target.kind === "ModelProperty" || target.kind === "Scalar"
     ? getEncode(program, target)
     : undefined;
+}
+
+/**
+ * Lifecycle values that change the emitted schema: `Read` sets `readOnly`,
+ * `Create` and `Update` set `writeOnly`. Every other visibility value is reported.
+ */
+const MAPPED_LIFECYCLE_VALUES: ReadonlySet<string> = new Set([
+  "Read",
+  "Create",
+  "Update",
+]);
+
+/** Stdlib decorators whose enum-member arguments are visibility values. */
+const VISIBILITY_VALUE_DECORATORS: ReadonlySet<string> = new Set([
+  "@visibility",
+  "@removeVisibility",
+]);
+
+/** Visibility decorator applications already reported, per program. */
+const reportedVisibilityApplications = new WeakMap<
+  Program,
+  WeakSet<object>
+>();
+
+/**
+ * Remember a visibility decorator application. Returns whether it is new to the
+ * program, so a property that is emitted more than once is reported once.
+ */
+function markReported(program: Program, application: DecoratorApplication): boolean {
+  let reported = reportedVisibilityApplications.get(program);
+  if (reported === undefined) {
+    reported = new WeakSet();
+    reportedVisibilityApplications.set(program, reported);
+  }
+  const identity = application.node ?? application;
+  if (reported.has(identity)) {
+    return false;
+  }
+  reported.add(identity);
+  return true;
+}
+
+/**
+ * Report the stdlib visibility decorators of a property that the emitted schema
+ * cannot carry: `@visibility` and `@removeVisibility` values without a JSON
+ * Schema keyword, and `@invisible`, which hides the property from every context
+ * of its class. Visibility that other libraries set programmatically is not
+ * reported, because the modeler did not write it.
+ */
+function reportUnmappedVisibility(program: Program, prop: ModelProperty): void {
+  const stdlib = program.getGlobalNamespaceType().namespaces.get("TypeSpec");
+  const lifecycle = getLifecycleVisibilityEnum(program);
+  for (const application of prop.decorators) {
+    const { args } = application;
+    const decorator =
+      application.definition?.namespace === stdlib
+        ? application.definition.name
+        : undefined;
+    if (decorator === "@invisible") {
+      const visibilityClass = args[0]?.value;
+      if (
+        visibilityClass?.entityKind === "Type" &&
+        visibilityClass.kind === "Enum" &&
+        markReported(program, application)
+      ) {
+        reportProgramDiagnostic(program, {
+          code: "unmapped-visibility",
+          target: application.node ?? prop,
+          format: { value: visibilityClass.name, property: prop.name },
+          messageId: "invisible",
+        });
+      }
+    } else if (
+      decorator !== undefined &&
+      VISIBILITY_VALUE_DECORATORS.has(decorator) &&
+      markReported(program, application)
+    ) {
+      for (const { value } of args) {
+        if (value.entityKind !== "Value" || value.valueKind !== "EnumValue") {
+          continue;
+        }
+        const member = value.value;
+        if (
+          member.enum === lifecycle &&
+          MAPPED_LIFECYCLE_VALUES.has(member.name)
+        ) {
+          continue;
+        }
+        reportProgramDiagnostic(program, {
+          code: "unmapped-visibility",
+          target: application.node ?? prop,
+          format: {
+            decorator,
+            value: `${member.enum.name}.${member.name}`,
+            property: prop.name,
+          },
+        });
+      }
+    }
+  }
 }
 
 /**
@@ -172,6 +274,7 @@ export function applyConstraints(
       schema.writeOnly = true;
     }
   }
+  reportUnmappedVisibility(program, prop);
 
   if (schema.$ref) {
     return schema;
