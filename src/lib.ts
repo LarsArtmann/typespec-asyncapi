@@ -259,6 +259,13 @@ export const $lib = createTypeSpecLibrary({
       },
       severity: "error",
     },
+    "unmapped-visibility": {
+      messages: {
+        default: paramMessage`${"decorator"}(${"value"}) on property "${"property"}" has no JSON Schema mapping; only Lifecycle.Read (readOnly) and Lifecycle.Create or Lifecycle.Update (writeOnly) change the emitted schema.`,
+        invisible: paramMessage`@invisible(${"value"}) on property "${"property"}" hides the property from every context of that class; JSON Schema cannot express this, so the property is emitted without a readOnly or writeOnly marker.`,
+      },
+      severity: "warning",
+    },
   },
   name: "@lars-artmann/typespec-asyncapi",
   state: {
