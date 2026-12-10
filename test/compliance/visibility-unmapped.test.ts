@@ -230,19 +230,15 @@ describe("where unmapped visibility is reported", () => {
     expect(JSON.stringify(asyncApiDoc)).not.toContain("doomed");
   });
 
-  it("is suppressed on the property", async () => {
+  it("is suppressed on the property with the library-prefixed code", async () => {
     const { diagnostics } = await compileAsyncAPI(
       events(`
         @visibility(Lifecycle.Delete)
-        #suppress "unmapped-visibility"
+        #suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility" "intentional"
         doomed: string;
       `),
     );
 
-    expect(
-      diagnostics.filter((diagnostic) =>
-        /suppress|unmapped-visibility/u.test(diagnostic.code ?? ""),
-      ),
-    ).toStrictEqual([]);
+    expect(unmapped(diagnostics)).toStrictEqual([]);
   });
 });
