@@ -1,7 +1,7 @@
 /**
  * Locks the diagnostic registry counts in src/lib.ts.
  *
- * AGENTS.md and FEATURES.md document "42 codes (25 error + 17 warning)" — count them there,
+ * AGENTS.md and FEATURES.md document "43 codes (25 error + 18 warning)" — count them there,
  * never trust a hardcoded number in docs. This test fails when a diagnostic is
  * added or removed without updating the documented count, killing the
  * doc-count drift class.
@@ -18,13 +18,13 @@ const warnings = codes.filter(
 );
 
 describe("diagnostic registry lock", () => {
-  it("declares exactly the documented total (42)", () => {
-    expect(codes).toHaveLength(42);
+  it("declares exactly the documented total (43)", () => {
+    expect(codes).toHaveLength(43);
   });
 
-  it("keeps the documented severity split (25 error + 17 warning)", () => {
+  it("keeps the documented severity split (25 error + 18 warning)", () => {
     expect(errors).toHaveLength(25);
-    expect(warnings).toHaveLength(17);
+    expect(warnings).toHaveLength(18);
   });
 
   it("uses unique dash-delimited codes", () => {
