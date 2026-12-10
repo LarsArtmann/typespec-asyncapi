@@ -638,7 +638,7 @@ describe("spec Compliance: Constraint Decorators", () => {
       expect(propSchema(doc, "Event", "name").writeOnly).toBeUndefined();
     });
 
-    it("silently ignores Lifecycle.Delete (no JSON Schema equivalent)", async () => {
+    it("sets no marker for Lifecycle.Delete and reports it as unmapped", async () => {
       const doc = await compileAndValidateOrThrow(`
         namespace Test;
         model Event {
@@ -653,7 +653,7 @@ describe("spec Compliance: Constraint Decorators", () => {
       expect(tombstone.writeOnly).toBeUndefined();
     });
 
-    it("silently ignores Lifecycle.Query (no JSON Schema equivalent)", async () => {
+    it("sets no marker for Lifecycle.Query and reports it as unmapped", async () => {
       const doc = await compileAndValidateOrThrow(`
         namespace Test;
         model Event {
