@@ -101,9 +101,7 @@ describe("@visibility values without a JSON Schema mapping", () => {
 
   it("warns once and keeps the mapped effect when both are present", async () => {
     const { diagnostics } = await compileAsyncAPI(
-      events(
-        "@visibility(Lifecycle.Delete, Lifecycle.Read) readable: string;",
-      ),
+      events("@visibility(Lifecycle.Delete, Lifecycle.Read) readable: string;"),
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
