@@ -116,16 +116,16 @@ const VISIBILITY_VALUE_DECORATORS: ReadonlySet<string> = new Set([
 ]);
 
 /** Visibility decorator applications already reported, per program. */
-const reportedVisibilityApplications = new WeakMap<
-  Program,
-  WeakSet<object>
->();
+const reportedVisibilityApplications = new WeakMap<Program, WeakSet<object>>();
 
 /**
  * Remember a visibility decorator application. Returns whether it is new to the
  * program, so a property that is emitted more than once is reported once.
  */
-function markReported(program: Program, application: DecoratorApplication): boolean {
+function markReported(
+  program: Program,
+  application: DecoratorApplication,
+): boolean {
   let reported = reportedVisibilityApplications.get(program);
   if (reported === undefined) {
     reported = new WeakSet();
