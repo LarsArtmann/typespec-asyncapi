@@ -25,17 +25,20 @@ const unmapped = (diagnostics: readonly ReportedDiagnostic[]) =>
     .filter((diagnostic) => diagnostic.code?.endsWith("unmapped-visibility"))
     .map((diagnostic) => diagnostic.message);
 
-const NO_MAPPING =
-  'has no JSON Schema mapping; only Lifecycle.Read (readOnly) and Lifecycle.Create or Lifecycle.Update (writeOnly) change the emitted schema.';
+/** The `default` message of `unmapped-visibility` for one decorator value. */
+const noMapping = (decorator: string, property: string): string =>
+  `${decorator} on property "${property}" has no JSON Schema mapping; only Lifecycle.Read (readOnly) and Lifecycle.Create or Lifecycle.Update (writeOnly) change the emitted schema.`;
 
+const HIDDEN =
+  '@invisible(Lifecycle) on property "hidden" hides the property from every context of that class; JSON Schema cannot express this, so the property is emitted without a readOnly or writeOnly marker.';
+
+/** The emitted property schemas of `Event`, keyed by property name. */
 const eventProperties = async (
   properties: string,
-  after = "",
 ): Promise<Record<string, unknown>> => {
-  const { asyncApiDoc } = await compileAsyncAPI(events(properties, after));
-  return inlineObject(
-    inlineObject(asyncApiDoc.components.schemas.Event).properties,
-  ) as Record<string, unknown>;
+  const { asyncApiDoc } = await compileAsyncAPI(events(properties));
+  const schema = inlineObject(asyncApiDoc.components.schemas.Event);
+  return inlineObject(schema.properties) as Record<string, unknown>;
 };
 
 describe("@visibility values without a JSON Schema mapping", () => {
@@ -49,8 +52,8 @@ describe("@visibility values without a JSON Schema mapping", () => {
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
-      '@visibility(Lifecycle.Delete) on property "doomed" ' + NO_MAPPING,
-      '@visibility(Lifecycle.Query) on property "queried" ' + NO_MAPPING,
+      noMapping("@visibility(Lifecycle.Delete)", "doomed"),
+      noMapping("@visibility(Lifecycle.Query)", "queried"),
     ]);
   });
 
@@ -60,13 +63,13 @@ describe("@visibility values without a JSON Schema mapping", () => {
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
-      '@visibility(Lifecycle.Delete) on property "both" ' + NO_MAPPING,
-      '@visibility(Lifecycle.Query) on property "both" ' + NO_MAPPING,
+      noMapping("@visibility(Lifecycle.Delete)", "both"),
+      noMapping("@visibility(Lifecycle.Query)", "both"),
     ]);
   });
 
   it("reports nothing for the values that map", async () => {
-    const { diagnostics, asyncApiDoc } = await compileAsyncAPI(
+    const { diagnostics } = await compileAsyncAPI(
       events(`
         @visibility(Lifecycle.Read) readable: string;
         @visibility(Lifecycle.Create) created: string;
@@ -75,13 +78,19 @@ describe("@visibility values without a JSON Schema mapping", () => {
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([]);
-    const properties = inlineObject(
-      inlineObject(asyncApiDoc.components.schemas.Event).properties,
+    const readable = await eventProperties(
+      "@visibility(Lifecycle.Read) readable: string;",
     );
-    expect(inlineObject(properties.readable).readOnly).toBe(true);
-    expect(inlineObject(properties.created).writeOnly).toBe(true);
-    expect(inlineObject(properties.both).readOnly).toBeUndefined();
-    expect(inlineObject(properties.both).writeOnly).toBeUndefined();
+    const created = await eventProperties(
+      "@visibility(Lifecycle.Create) created: string;",
+    );
+    const both = await eventProperties(
+      "@visibility(Lifecycle.Read, Lifecycle.Create) both: string;",
+    );
+    expect(readable.readable).toMatchObject({ readOnly: true });
+    expect(created.created).toMatchObject({ writeOnly: true });
+    expect(both.both).not.toHaveProperty("readOnly");
+    expect(both.both).not.toHaveProperty("writeOnly");
   });
 
   it("reports nothing for a property without a visibility decorator", async () => {
@@ -91,19 +100,19 @@ describe("@visibility values without a JSON Schema mapping", () => {
   });
 
   it("warns once and keeps the mapped effect when both are present", async () => {
-    const { diagnostics, asyncApiDoc } = await compileAsyncAPI(
+    const { diagnostics } = await compileAsyncAPI(
       events(
         "@visibility(Lifecycle.Delete, Lifecycle.Read) readable: string;",
       ),
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
-      '@visibility(Lifecycle.Delete) on property "readable" ' + NO_MAPPING,
+      noMapping("@visibility(Lifecycle.Delete)", "readable"),
     ]);
-    const properties = inlineObject(
-      inlineObject(asyncApiDoc.components.schemas.Event).properties,
+    const properties = await eventProperties(
+      "@visibility(Lifecycle.Delete, Lifecycle.Read) readable: string;",
     );
-    expect(inlineObject(properties.readable).readOnly).toBe(true);
+    expect(properties.readable).toMatchObject({ readOnly: true });
   });
 
   it("emits a document that still validates", async () => {
@@ -122,32 +131,27 @@ describe("@removeVisibility values without a JSON Schema mapping", () => {
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
-      '@removeVisibility(Lifecycle.Delete) on property "kept" ' + NO_MAPPING,
+      noMapping("@removeVisibility(Lifecycle.Delete)", "kept"),
     ]);
   });
 
   it("reports nothing for a removed value with a mapping", async () => {
-    const { diagnostics } = await compileAsyncAPI(
-      events("@removeVisibility(Lifecycle.Read) secret: string;"),
-    );
+    const source = "@removeVisibility(Lifecycle.Read) secret: string;";
+    const { diagnostics } = await compileAsyncAPI(events(source));
 
     expect(unmapped(diagnostics)).toStrictEqual([]);
-    expect(
-      inlineObject(await eventProperties("@removeVisibility(Lifecycle.Read) secret: string;")).secret,
-    ).toMatchObject({ writeOnly: true });
+    const properties = await eventProperties(source);
+    expect(properties.secret).toMatchObject({ writeOnly: true });
   });
 });
 
 describe("@invisible", () => {
   it("reports the class and still emits the property without a marker", async () => {
-    const { diagnostics } = await compileAsyncAPI(
-      events("@invisible(Lifecycle) hidden: string;"),
-    );
+    const source = "@invisible(Lifecycle) hidden: string;";
+    const { diagnostics } = await compileAsyncAPI(events(source));
 
-    expect(unmapped(diagnostics)).toStrictEqual([
-      '@invisible(Lifecycle) on property "hidden" hides the property from every context of that class; JSON Schema cannot express this, so the property is emitted without a readOnly or writeOnly marker.',
-    ]);
-    const properties = await eventProperties("@invisible(Lifecycle) hidden: string;");
+    expect(unmapped(diagnostics)).toStrictEqual([HIDDEN]);
+    const properties = await eventProperties(source);
     expect(properties.hidden).toStrictEqual({ type: "string" });
   });
 });
@@ -184,11 +188,14 @@ describe("where unmapped visibility is reported", () => {
 
   it("warns for the values of a custom visibility class", async () => {
     const { diagnostics } = await compileAsyncAPI(
-      events("@visibility(Tree.Leaf) leaf: string;", "enum Tree { Branch, Leaf }"),
+      events(
+        "@visibility(Tree.Leaf) leaf: string;",
+        "enum Tree { Branch, Leaf }",
+      ),
     );
 
     expect(unmapped(diagnostics)).toStrictEqual([
-      '@visibility(Tree.Leaf) on property "leaf" ' + NO_MAPPING,
+      noMapping("@visibility(Tree.Leaf)", "leaf"),
     ]);
   });
 
@@ -233,7 +240,9 @@ describe("where unmapped visibility is reported", () => {
     );
 
     expect(
-      diagnostics.filter((diagnostic) => /suppress|unmapped-visibility/u.test(diagnostic.code ?? "")),
+      diagnostics.filter((diagnostic) =>
+        /suppress|unmapped-visibility/u.test(diagnostic.code ?? ""),
+      ),
     ).toStrictEqual([]);
   });
 });
