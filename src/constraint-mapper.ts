@@ -150,11 +150,9 @@ function reportUnmappedVisibility(program: Program, prop: ModelProperty): void {
   const stdlib = program.getGlobalNamespaceType().namespaces.get("TypeSpec");
   const lifecycle = getLifecycleVisibilityEnum(program);
   for (const application of prop.decorators) {
-    const { args } = application;
+    const { args, definition } = application;
     const decorator =
-      application.definition?.namespace === stdlib
-        ? application.definition.name
-        : undefined;
+      definition?.namespace === stdlib ? definition.name : undefined;
     if (decorator === "@invisible") {
       const visibilityClass = args[0]?.value;
       if (
