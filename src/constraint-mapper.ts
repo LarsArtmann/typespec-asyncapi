@@ -152,7 +152,9 @@ function reportUnmappedVisibility(program: Program, prop: ModelProperty): void {
   for (const application of prop.decorators) {
     const { args, definition } = application;
     const decorator =
-      definition?.namespace === stdlib ? definition.name : undefined;
+      definition !== undefined && definition.namespace === stdlib
+        ? definition.name
+        : undefined;
     if (decorator === "@invisible") {
       const visibilityClass = args[0]?.value;
       if (
