@@ -56,6 +56,29 @@ All standard constraints map to validation keywords:
 
 Validation keywords are skipped on `$ref` schemas (Draft-07 ignores siblings); metadata keywords (`description`, `title`, `examples`, `deprecated`, `default`) are valid `$ref` siblings and are applied.
 
+### Visibility
+
+JSON Schema has two visibility markers, so a property schema gets at most one of them:
+
+- `readOnly: true` when only `Lifecycle.Read` is visible
+- `writeOnly: true` when `Lifecycle.Create` or `Lifecycle.Update` is visible and `Lifecycle.Read` is not
+- no marker in every other case
+
+| You write                                                          | The property schema gets                                    |
+| ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| no decorator                                                       | no marker                                                   |
+| `@visibility(Lifecycle.Read)`                                     | `readOnly: true`                                            |
+| `@visibility(Lifecycle.Create)` or `@visibility(Lifecycle.Update)` | `writeOnly: true`                                           |
+| `@visibility(Lifecycle.Read, Lifecycle.Create)`                   | no marker                                                   |
+| `@visibility(Lifecycle.Delete)` or `@visibility(Lifecycle.Query)` | no marker and an `unmapped-visibility` warning              |
+| `@removeVisibility(Lifecycle.Read)`                                | `writeOnly: true`                                           |
+| `@removeVisibility(Lifecycle.Delete)`                              | no change and an `unmapped-visibility` warning              |
+| `@invisible(Lifecycle)`                                            | no change and an `unmapped-visibility` warning              |
+
+`Lifecycle.Delete` and `Lifecycle.Query` have no JSON Schema keyword. Naming them in `@visibility` or `@removeVisibility` never changes the emitted schema, so the emitter reports each one as `unmapped-visibility`. Values of a custom visibility class, such as `@visibility(Tree.Leaf)`, are reported the same way. `@invisible(Lifecycle)` hides a property from every context, which one schema cannot express: the property stays in the schema without a marker.
+
+Only the decorators you write are checked. Visibility that another library sets for its own purpose, for example `@query` from `@typespec/http`, changes nothing and is not reported. Silence an expected case with `#suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility"`.
+
 ## Inheritance and polymorphism
 
 ```typespec
