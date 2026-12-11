@@ -9,6 +9,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { importAsyncAPI } from "./convert.js";
@@ -20,6 +21,7 @@ Import a local AsyncAPI 3.1 YAML or JSON description into main.tsp.
 Options:
   --output-dir   Directory for the generated file (required).
   --namespace    Override the namespace derived from the API title.
+  --version      Print the version of the installed package and exit.
   --help         Show this help.`;
 
 /** Filesystems without hard links (`EXDEV`, `EPERM`, ...) fall back to an exclusive copy. */
@@ -36,15 +38,27 @@ async function publish(staged: string, target: string): Promise<void> {
   }
 }
 
+function ownPackageVersion(): string {
+  const manifest = createRequire(import.meta.url)("../../../package.json") as {
+    version: string;
+  };
+  return manifest.version;
+}
+
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       help: { type: "boolean" },
+      version: { type: "boolean" },
       "output-dir": { type: "string" },
       namespace: { type: "string" },
     },
   });
+  if (values.version) {
+    console.log(ownPackageVersion());
+    return;
+  }
   if (values.help) {
     console.log(usage);
     return;

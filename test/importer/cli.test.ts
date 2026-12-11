@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import pkg from "../../package.json" with { type: "json" };
 import { importerBin as bin, runBin } from "./cli-test-utils.js";
 
 function run(...args: string[]) {
@@ -20,6 +21,14 @@ function run(...args: string[]) {
 }
 
 describe("published importer command", () => {
+  it("prints the version of its package", () => {
+    expect(run("--version")).toMatchObject({
+      status: 0,
+      stdout: `${pkg.version}\n`,
+      stderr: "",
+    });
+  }, 35_000);
+
   it("implements help and rejects invalid arguments", () => {
     expect(run("--help")).toMatchObject({
       status: 0,

@@ -45,6 +45,7 @@ pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 | `<path>`       | yes      | One local AsyncAPI 3.1 YAML or JSON file.                                                 |
 | `--output-dir` | yes      | Directory for the generated file. It is created when missing.                             |
 | `--namespace`  | no       | Name of the generated namespace. Defaults to an identifier derived from the `info.title`. |
+| `--version`    | no       | Print the version of the installed package and exit successfully.                         |
 | `--help`       | no       | Print the usage text and exit successfully.                                               |
 
 A namespace name must start with an ASCII letter and use only ASCII letters, digits, and `_`. Other characters become `_`. A name that starts with anything else, is a reserved word, or would shadow a built-in type such as `string` gets a `Service_` prefix: `My API` becomes `My_API`, `2API` becomes `Service_2API`, and `string` becomes `Service_string`.
@@ -237,10 +238,10 @@ YAML that does not parse, a missing `@typespec/openapi3` when schemas need it, a
 
 ## Exit status
 
-| Status | Cause                                               |
-| ------ | --------------------------------------------------- |
-| 0      | The file was written, or `--help` was given         |
-| 1      | Invalid arguments, rejected input, or a write error |
+| Status | Cause                                                      |
+| ------ | ---------------------------------------------------------- |
+| 0      | The file was written, or `--help` or `--version` was given |
+| 1      | Invalid arguments, rejected input, or a write error        |
 
 ## Limits of the result
 
