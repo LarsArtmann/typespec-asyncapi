@@ -22,6 +22,11 @@ overrides:
   # cross-spawn 7.0.x Windows batch-file command injection (dev-only
   # eslint chain); 7.1.x is the in-major patch
   "cross-spawn@^7": "^7.1.2"
+  # css-what 3.0.0 to 8.0.x: three selector-parsing advisories (GHSA-4x64-245j-54h4,
+  # GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). 8.1.0 is the first patched
+  # version; svgo 4 and css-select 6 (website only) still declare ^7, and
+  # css-select 7 already depends on ^8 with no AST change.
+  "css-what": "^8.1.0"
 
 auditConfig:
   ignoreGhsas:
