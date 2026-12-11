@@ -109,10 +109,14 @@ const MAPPED_LIFECYCLE_VALUES: ReadonlySet<string> = new Set([
   "Update",
 ]);
 
-/** Stdlib decorators whose enum-member arguments are visibility values. */
-const VISIBILITY_VALUE_DECORATORS: ReadonlySet<string> = new Set([
+/**
+ * Stdlib decorators that set visibility on a property. None of them has a
+ * complete JSON Schema mapping.
+ */
+const VISIBILITY_DECORATORS: ReadonlySet<string> = new Set([
   "@visibility",
   "@removeVisibility",
+  "@invisible",
 ]);
 
 /** Visibility decorator applications already reported, per program. */
@@ -139,6 +143,60 @@ function markReported(
   return true;
 }
 
+/** One visibility decorator argument that the emitted schema cannot carry. */
+interface UnmappedVisibility {
+  messageId: "default" | "invisible";
+  format: { decorator: string; value: string; property: string };
+}
+
+/**
+ * List the arguments of one visibility decorator application that the emitted
+ * schema cannot carry: the visibility class of `@invisible`, and every
+ * `@visibility` or `@removeVisibility` member that sets no JSON Schema keyword.
+ */
+function unmappedVisibilityOf(
+  application: DecoratorApplication,
+  decorator: string,
+  lifecycle: Enum,
+  prop: ModelProperty,
+): UnmappedVisibility[] {
+  if (decorator === "@invisible") {
+    const visibilityClass = application.args[0]?.value;
+    return visibilityClass?.entityKind === "Type" &&
+      visibilityClass.kind === "Enum"
+      ? [
+          {
+            messageId: "invisible",
+            format: {
+              decorator,
+              value: visibilityClass.name,
+              property: prop.name,
+            },
+          },
+        ]
+      : [];
+  }
+  const unmapped: UnmappedVisibility[] = [];
+  for (const { value } of application.args) {
+    if (value.entityKind !== "Value" || value.valueKind !== "EnumValue") {
+      continue;
+    }
+    const member = value.value;
+    if (member.enum === lifecycle && MAPPED_LIFECYCLE_VALUES.has(member.name)) {
+      continue;
+    }
+    unmapped.push({
+      messageId: "default",
+      format: {
+        decorator,
+        value: `${member.enum.name}.${member.name}`,
+        property: prop.name,
+      },
+    });
+  }
+  return unmapped;
+}
+
 /**
  * Report the stdlib visibility decorators of a property that the emitted schema
  * cannot carry: `@visibility` and `@removeVisibility` values without a JSON
@@ -150,51 +208,31 @@ function reportUnmappedVisibility(program: Program, prop: ModelProperty): void {
   const stdlib = program.getGlobalNamespaceType().namespaces.get("TypeSpec");
   const lifecycle = getLifecycleVisibilityEnum(program);
   for (const application of prop.decorators) {
-    const { args, definition } = application;
+    const { definition } = application;
     const decorator =
       definition !== undefined && definition.namespace === stdlib
         ? definition.name
         : undefined;
-    if (decorator === "@invisible") {
-      const visibilityClass = args[0]?.value;
-      if (
-        visibilityClass?.entityKind === "Type" &&
-        visibilityClass.kind === "Enum" &&
-        markReported(program, application)
-      ) {
-        reportProgramDiagnostic(program, {
-          code: "unmapped-visibility",
-          target: application.node ?? prop,
-          format: { value: visibilityClass.name, property: prop.name },
-          messageId: "invisible",
-        });
-      }
-    } else if (
-      decorator !== undefined &&
-      VISIBILITY_VALUE_DECORATORS.has(decorator) &&
-      markReported(program, application)
+    if (
+      decorator === undefined ||
+      !VISIBILITY_DECORATORS.has(decorator) ||
+      !markReported(program, application)
     ) {
-      for (const { value } of args) {
-        if (value.entityKind !== "Value" || value.valueKind !== "EnumValue") {
-          continue;
-        }
-        const member = value.value;
-        if (
-          member.enum === lifecycle &&
-          MAPPED_LIFECYCLE_VALUES.has(member.name)
-        ) {
-          continue;
-        }
-        reportProgramDiagnostic(program, {
-          code: "unmapped-visibility",
-          target: application.node ?? prop,
-          format: {
-            decorator,
-            value: `${member.enum.name}.${member.name}`,
-            property: prop.name,
-          },
-        });
-      }
+      continue;
+    }
+    const reports = unmappedVisibilityOf(
+      application,
+      decorator,
+      lifecycle,
+      prop,
+    );
+    for (const { messageId, format } of reports) {
+      reportProgramDiagnostic(program, {
+        code: "unmapped-visibility",
+        target: application.node ?? prop,
+        messageId,
+        format,
+      });
     }
   }
 }
