@@ -28,8 +28,8 @@ overrides:
   # css-select 7 already depends on ^8 with no AST change.
   "css-what": "^8.1.0"
 
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     # minimatch <11.0.1 glob-DoS (dev-only consumers: spectral-core via
     # @asyncapi/parser). spectral-core is CJS and pins minimatch 3.x, which
     # cannot cross majors without breaking the parser tests; 3.x sits below
