@@ -45,7 +45,6 @@ function ownPackageVersion(): string {
   return manifest.version;
 }
 
-/** The ` #<pointer>` suffix of a message, empty for the whole document. */
 function locationOf(pointer: string): string {
   return pointer === "" ? "" : ` #${pointer}`;
 }

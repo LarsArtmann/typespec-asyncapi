@@ -50,7 +50,6 @@ const inferredObject = (pointer: string) => ({
   message: "Schema declares no type; imported as an object from its keywords.",
 });
 
-/** The one warning of a root document whose title becomes its namespace. */
 const titleNamespace = {
   code: "normalized-value",
   pointer: "/info/title",

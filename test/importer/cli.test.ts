@@ -21,7 +21,6 @@ function run(...args: string[]) {
   return runBin(bin, ...args);
 }
 
-/** The output of a run that fails with one message about the whole file. */
 function failure(message: string) {
   return {
     status: 1,
@@ -30,7 +29,6 @@ function failure(message: string) {
   };
 }
 
-/** Run a check inside a fresh temporary directory and remove it afterwards. */
 async function inScratchDir(
   check: (dir: string) => Promise<void>,
 ): Promise<void> {
