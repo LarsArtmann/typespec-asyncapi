@@ -173,9 +173,7 @@ describe("operation with a message parameter", () => {
       { $ref: "#/channels/orders~1%7BorderId%7D/messages/Order" },
     ]);
     expect(doc.operations.placeOrder.reply).toStrictEqual({
-      messages: [
-        { $ref: "#/channels/orders~1%7BorderId%7D/messages/Receipt" },
-      ],
+      messages: [{ $ref: "#/channels/orders~1%7BorderId%7D/messages/Receipt" }],
     });
     expect(
       Object.keys(doc.channels["orders/{orderId}"].parameters ?? {}),
@@ -234,7 +232,9 @@ describe("operation with a message parameter", () => {
       { $ref: "#/channels/events/messages/Created" },
       { $ref: "#/channels/events/messages/Deleted" },
     ]);
-    expect(inlineObject(doc.components.messages.Created, "Created").payload).toStrictEqual({
+    expect(
+      inlineObject(doc.components.messages.Created, "Created").payload,
+    ).toStrictEqual({
       $ref: "#/components/schemas/Created",
     });
   });
@@ -255,7 +255,10 @@ describe("operation with a message parameter", () => {
     expect(doc.operations.placeOrder.messages).toStrictEqual([
       { $ref: "#/channels/orders/messages/order_request" },
     ]);
-    expect(inlineObject(doc.components.messages.order_request, "order_request").payload).toStrictEqual({
+    expect(
+      inlineObject(doc.components.messages.order_request, "order_request")
+        .payload,
+    ).toStrictEqual({
       $ref: "#/components/schemas/Order",
     });
   });
@@ -371,8 +374,7 @@ describe("inline parameter payloads", () => {
       "publishData",
     ]);
     expect(
-      inlineObject(doc.components.messages.publishData, "publishData")
-        .payload,
+      inlineObject(doc.components.messages.publishData, "publishData").payload,
     ).toStrictEqual({ items: { type: "string" }, type: "array" });
     expect(
       inlineObject(doc.components.messages.emitData, "emitData").payload,

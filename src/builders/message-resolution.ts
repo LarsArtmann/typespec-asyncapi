@@ -10,10 +10,7 @@ import {
 } from "./_imports.js";
 import { namedModelTypes, resolveMessageKey } from "./shared-utils.js";
 import { schemaNameForType } from "../schema-ref.js";
-import type {
-  DiscoveredMessage,
-  MessagePayload,
-} from "./types.js";
+import type { DiscoveredMessage, MessagePayload } from "./types.js";
 
 /**
  * The messages a type carries: one per model it names (a discriminated

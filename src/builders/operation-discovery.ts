@@ -77,7 +77,10 @@ function discoveredOp(
 function explicitMessages(messageType: string): OperationMessages {
   return {
     messages: [
-      { key: messageType, payload: { kind: "schema", schemaName: messageType } },
+      {
+        key: messageType,
+        payload: { kind: "schema", schemaName: messageType },
+      },
     ],
     reply: [],
   };
@@ -121,7 +124,7 @@ function discoverDecoratedOps(
     const opId = state.operationIds.get(type);
     const opName = opId ?? name;
     const channelKey = ctx.opToChannel.get(name) ?? name;
-
+    const action = operationAction(data.type);
     const messages = data.messageType
       ? explicitMessages(data.messageType)
       : operationMessages(ctx, state, type, opName, channelKey);
@@ -132,13 +135,7 @@ function discoverDecoratedOps(
     }
 
     ctx.discoveredOps.push(
-      discoveredOp(
-        operationAction(data.type),
-        type,
-        opName,
-        channelKey,
-        messages,
-      ),
+      discoveredOp(action, type, opName, channelKey, messages),
     );
   }
 }
@@ -162,9 +159,14 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
     const messages = operationMessages(ctx, state, type, opName, channelKey);
-    ctx.discoveredOps.push(
-      discoveredOp(inferActionFromName(name), type, opName, channelKey, messages),
+    const discovered = discoveredOp(
+      inferActionFromName(name),
+      type,
+      opName,
+      channelKey,
+      messages,
     );
+    ctx.discoveredOps.push(discovered);
   }
 };
 
@@ -210,13 +212,7 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
         continue;
       }
       const effectiveName = resolveOpName(state, op, opName);
-      const messages = operationMessages(
-        ctx,
-        state,
-        op,
-        effectiveName,
-        opName,
-      );
+      const messages = operationMessages(ctx, state, op, effectiveName, opName);
       const bareDoc = getDoc(ctx.program, op);
       if (bareDoc) {
         ctx.opDocs.set(effectiveName, bareDoc);
