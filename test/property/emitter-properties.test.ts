@@ -11,6 +11,9 @@
  *  P6 determinism — the same source compiles byte-identically twice
  *  P7 the channel key is exactly `id ?? address` and every ref agrees
  *  P8 a discriminated base return expands to one message per variant
+ *  P12 a discriminated base parameter expands to the same messages as the
+ *     same return type, which then becomes the reply (P9–P11 live in
+ *     payload-shapes.test.ts)
  *
  * Reproduction: seeds are pinned via SEED below; override with FC_SEED
  * env var, then set `numRuns` higher locally to hunt. A failing seed is
@@ -248,8 +251,9 @@ function renderDiscriminatedFamily(
   return `${baseModel}\n\n${variants}`;
 }
 
-function renderSpec(spec: GeneratedSpec): string {
+function renderSpec(spec: GeneratedSpec, withParameter = false): string {
   const payload = spec.models[0]!;
+  const parameter = withParameter ? `data: ${payload.name}` : "";
   const rest = spec.models.slice(1);
   const refTarget = rest.length > 0 ? rest[0]!.name : null;
   // The payload model references the next model when one exists.
@@ -270,7 +274,7 @@ function renderSpec(spec: GeneratedSpec): string {
     namespace Test;
     ${body}
     @channel(${channelArg})
-    op ${spec.opName}(): ${payload.name};
+    op ${spec.opName}(${parameter}): ${payload.name};
   `;
 }
 
@@ -491,6 +495,24 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
         expect(result.document.components!.schemas![variant]).toBeDefined();
       }
       expect(result.document.components!.messages![base]).toBeUndefined();
+    });
+  });
+
+  it("property 12: a parameter resolves like the same return type, which becomes the reply", async () => {
+    await property("variant spec", variantSpecArbitrary, async (spec) => {
+      const result = await compileAndValidate(renderSpec(spec, true));
+      expect(result.valid).toBe(true);
+      expect(danglingRefs(result.document)).toStrictEqual([]);
+
+      const base = spec.models[0]!.name;
+      const token = channelPointerToken(spec.channelId ?? spec.channelName);
+      const refs = Array.from(
+        { length: spec.variantCount! },
+        (_, index) => `#/channels/${token}/messages/${base}V${index + 1}`,
+      );
+      const op = result.document.operations![spec.opName]!;
+      expect(op.messages!.map((ref) => ref.$ref)).toStrictEqual(refs);
+      expect(op.reply!.messages!.map((ref) => ref.$ref)).toStrictEqual(refs);
     });
   });
 });
