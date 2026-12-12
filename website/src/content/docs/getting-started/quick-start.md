@@ -55,6 +55,8 @@ What this declares:
 - `@channel("events")` — a channel with address `events`
 - `op publishEvent(): Event` — a send operation whose return type is the message payload
 - An operation may also return an array, scalar, record or tuple (`op publishBatch(): Event[]`): the payload is then emitted as an inline schema and the message is named after the operation; `void` gives a message without a payload
+- An operation parameter is a message too: `op publishEvent(event: Event): void` lists `Event` just as the return type above does. A parameter that names a `{placeholder}` of the channel address (`orderId` for `orders/{orderId}`) is a channel parameter instead and is not a message
+- With such a parameter, the return type becomes the reply: `op placeOrder(order: Order): OrderConfirmation` lists `Order` under `operations.placeOrder.messages` and `OrderConfirmation` under `operations.placeOrder.reply.messages`. This is a behaviour change: operations with parameters used to list only their return type
 
 ## 2. Compile
 

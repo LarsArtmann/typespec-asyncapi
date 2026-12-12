@@ -12,9 +12,11 @@ An addressable communication path (e.g., `user.events`, `orders/{orderId}`). Def
 
 A publish or subscribe action on a channel. Defined with `@publish` or `@subscribe` decorators on TypeSpec operations. Maps to an AsyncAPI [Operation Object](https://www.asyncapi.com/docs/reference/specification/v3.1.0#operationObject).
 
+A parameter whose name is a `{placeholder}` of the channel address (such as `orderId` for `orders/{orderId}`) is a channel parameter. Every other parameter is a message parameter: the operation's messages are those of its message parameters, and its return type becomes the reply. An operation without a message parameter takes its messages from its return type, as before.
+
 ### Message
 
-A unit of data exchanged over a channel. Derived from the return type of an operation; a discriminated base model expands to one message per derived variant. Maps to an AsyncAPI [Message Object](https://www.asyncapi.com/docs/reference/specification/v3.1.0#messageObject).
+A unit of data exchanged over a channel. Derived from the message parameters of an operation, or from its return type when the operation has none. A declared model is a message keyed by its name or `@messageId`; a discriminated base model expands to one message per derived variant; any other type (an array, scalar, record, tuple, anonymous model or union) is an inline payload keyed by the operation, or by the operation and parameter name. Maps to an AsyncAPI [Message Object](https://www.asyncapi.com/docs/reference/specification/v3.1.0#messageObject).
 
 ### Server
 

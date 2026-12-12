@@ -247,6 +247,8 @@ Every TypeSpec scalar maps to the correct JSON Schema type and format (int8-64, 
 
 When an operation returns a model with `@discriminator`, its derived variants become separate channel and operation messages, including variants below intermediate base models. Overlapping union members are deduplicated, and each variant keeps its `@messageId`. Models without a discriminator and discriminated models without variants keep their existing behavior. An explicit `@publish(MessageModel)` still overrides discovery.
 
+**Operation parameters are messages.** A parameter that names a `{placeholder}` of the operation's channel address (`orderId` for `orders/{orderId}`) is a channel parameter and stays one. Every other parameter is a message parameter: `operations.<op>.messages` lists one message per message parameter, in declaration order, each resolved like a return type — a declared model is a `$ref` keyed by its name or `@messageId`, a discriminated base model expands to one message per derived variant, and any other type (an array, scalar, record, tuple, anonymous model or union) is an inline payload keyed by the operation and parameter name (`op publish(data: string[]): void` gives the message `publishData`). The return type then becomes the reply (`operations.<op>.reply.messages`). This is a behaviour change: operations with parameters used to list only their return type.
+
 **Constraint decorators** are fully mapped: `@minValue`, `@maxValue`, `@minValueExclusive`, `@maxValueExclusive`, `@minLength`, `@maxLength`, `@pattern`, `@format`, `@minItems`, `@maxItems`, `#deprecated`, `@summary` (→`title`), `@example` (→`examples`), and `@visibility` (→`readOnly`/`writeOnly`) all produce the correct JSON Schema keywords.
 
 **`@jsonSchemaExtension(key, value)`** attaches arbitrary JSON Schema keywords (`x-` extensions, `multipleOf`, vendor keywords) to any Model, ModelProperty, Union, Enum, or Scalar — inline and as `$ref` siblings. Repeatable; the outermost same-key application wins; object/array values use `#{}` / `#[]` literals.
@@ -411,6 +413,8 @@ namespace SecureAPI;
 @reply(OrderConfirmation, "orders/replies")
 op placeOrder(order: Order): OrderConfirmation;
 ```
+
+The `order` parameter is the request and the return type is the response: `operations.placeOrder.messages` lists `Order`, and `operations.placeOrder.reply.messages` lists `OrderConfirmation` once — the `@reply` model comes first, and a message that the return type names again is not repeated. `reply.address` carries the address `@reply` gives. Without `@reply` the return type alone is the reply; an operation that returns `void` and has no `@reply` has no `reply` object.
 
 ## Development
 
