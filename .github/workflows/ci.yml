@@ -70,7 +70,7 @@ jobs:
           version: latest
 
       # pnpm audit reads pnpm-lock.yaml only, so no install is needed. The
-      # documented dismissals live in auditConfig.ignoreGhsas.
+      # documented dismissals live in audit.ignore.
       - name: Dependency audit (undocumented advisories fail the build)
         run: pnpm audit
 

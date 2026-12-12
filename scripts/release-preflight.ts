@@ -255,7 +255,7 @@ function checkAudit(): string | null {
   return runChecked(
     "pnpm",
     ["audit"],
-    "upgrade or override every package pnpm flagged above, then rerun. Dismissals need a documented auditConfig.ignoreGhsas entry in pnpm-workspace.yaml",
+    "upgrade or override every package pnpm flagged above, then rerun. Dismissals need a documented audit.ignore entry in pnpm-workspace.yaml",
   );
 }
 
