@@ -6,6 +6,95 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Import CLI infers `type: object` (#316): a schema that declares
+  `properties`, `required` or `additionalProperties` but no `type` is
+  imported as an object that keeps those keywords, whether it is a named
+  entry under `components.schemas`, a nested property schema, or the inline
+  payload of a message. Before, a named schema without `type` stopped the
+  whole import with the error
+  `A named schema requires a supported, explicit non-null type.`, and a
+  nested one became `unknown` with a warning for each dropped keyword. Each
+  inferred schema now reports one `normalized-value` warning with its JSON
+  pointer:
+  `Schema declares no type; imported as an object from its keywords.` A named
+  schema with neither a supported type nor object keywords is still rejected,
+  and an unsupported `type` such as `unset` is rejected even next to object
+  keywords.
+- `info.description` falls back to the `@doc` of the service namespace when
+  no `description` emitter option is given (#315). Before, a `@doc` on the
+  namespace was never emitted and the option was the only way to set the
+  document description. The option still wins when both are present, and
+  `info` carries no `description` when neither is given. The emitter options
+  reference page documents the precedence.
+- `pnpm run release:preflight`, run inside `nix develop` on the pushed commit
+  that carries a new version: the checks a tree must pass before it is
+  tagged, stopping at the first failure with the problem and its fix. It
+  verifies a clean working tree, a checkout on `master` that equals
+  `origin/master`, TypeScript 6.0.3 pinned in both manifests, a release tag
+  that does not exist yet, a lockfile in sync with the manifests, a clean
+  `pnpm audit`, an install of the npm-managed `website/video` package with
+  `npm ci`, and the `verify`, examples and website gates. It then warns about
+  open dependency pull requests that would not be in the release. It never
+  tags or publishes.
+- Three more CI jobs: `pnpm audit` fails the build on an advisory without a
+  documented dismissal, a treefmt check fails the build on an unformatted
+  file, and the `website/video` package is installed from its lockfile, which
+  no job exercised before (#321).
+
+### Fixed
+
+- `@visibility(Lifecycle.Delete)` and `@visibility(Lifecycle.Query)` are no
+  longer silently ignored (#314). A `@visibility` or `@removeVisibility` value
+  other than `Lifecycle.Read`, `Lifecycle.Create` and `Lifecycle.Update`,
+  including any value of a custom visibility class, reports the new warning
+  `unmapped-visibility`: one per unmapped value, and only once per decorator
+  when the property is emitted more than once, for example through a spread
+  or a shared alias. `@invisible(<class>)` reports the same code with a
+  message of its own, and the property stays in the schema without a
+  `readOnly` or `writeOnly` marker. Only decorators you wrote are reported:
+  visibility that another library sets programmatically (such as `@query`
+  from `@typespec/http`) and properties that are not emitted stay silent.
+  The mapping itself is unchanged: `Lifecycle.Read` still gives
+  `readOnly: true` and `Lifecycle.Create` or `Lifecycle.Update` still gives
+  `writeOnly: true`. It is now documented as a table in the schema guide, and
+  an expected case can be silenced with
+  `#suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility"`. The
+  registry now holds 43 diagnostic codes (25 error + 18 warning).
+- The emitter options reference page (`/reference/emitter-options`) listed 7
+  of its 12 options: `contact`, `description`, `externalDocs`, `license` and
+  `termsOfService` were missing. It lists every option now, and its drift
+  test fails when a row is missing.
+
+### Changed
+
+- Emitted documents no longer contain text nobody wrote (#317). A server
+  without a `description` (`@server` or `@reusableServer`) was emitted with
+  `description: "Server for <namespace>"`; it now has no `description`. A
+  message whose `@message` config has no `description` was emitted with
+  `summary: "Message <name>"`; it now has no `summary` unless you wrote one.
+  The `description` of `@message` still becomes the `summary`, and a `@doc`
+  on the `@message` model becomes the `summary` as well, where the fabricated
+  text used to hide it. This changes the emitted document for every spec
+  that showed one of these placeholders.
+- The TypeSpec family moves to 1.18. The peer range of `@typespec/compiler`
+  is `^1.18.0` (was `^1.17.0`), that of the optional `@typespec/openapi3`
+  peer is `^1.18.0` (was `^1.17.0`) and that of `@typespec/versioning` is
+  `^0.88.0` (was `^0.87.0`), so a project that stays on `@typespec/compiler`
+  1.17 no longer satisfies the peer range. `@typespec/http`,
+  `@typespec/json-schema` and `@typespec/openapi3` are at `^1.18.0` for
+  development, `@typespec/rest` and `@typespec/versioning` at `^0.88.0`, and
+  the examples use the same versions. The Import CLI now asks for
+  `@typespec/openapi3@^1.18.0` when its schema converter is missing, and the
+  README says the same.
+- The `minimatch` override floor rises from `^11.0.9` to `^11.0.10`
+  (GHSA-3924-r96c-gp9w, dev-only ESLint chain), and the `tar` override and
+  its 17 audit dismissals are removed: `@typespec/compiler` 1.18 depends on
+  `tar` 8 (#320).
+- Dependabot updates the `@typespec/*` packages in one grouped pull request,
+  so the family is no longer bumped halfway.
+
 ## [1.4.1] - 2026-12-08
 
 ### Added
