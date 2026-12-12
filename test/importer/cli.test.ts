@@ -42,6 +42,19 @@ describe("published importer command", () => {
     });
   }, 35_000);
 
+  it("prints the version even when --help is given too", () => {
+    for (const args of [
+      ["--version", "--help"],
+      ["--help", "--version"],
+    ]) {
+      expect(run(...args)).toMatchObject({
+        status: 0,
+        stdout: `${pkg.version}\n`,
+        stderr: "",
+      });
+    }
+  }, 35_000);
+
   it("implements help and rejects invalid arguments", () => {
     expect(run("--help")).toMatchObject({
       status: 0,
