@@ -21,6 +21,15 @@ function run(...args: string[]) {
   return runBin(bin, ...args);
 }
 
+/** The output of a run that fails with one message about the whole file. */
+function failure(message: string) {
+  return {
+    status: 1,
+    stdout: "",
+    stderr: `typespec-asyncapi-import: ${message}\n`,
+  };
+}
+
 /** Run a check inside a fresh temporary directory and remove it afterwards. */
 async function inScratchDir(
   check: (dir: string) => Promise<void>,
@@ -400,19 +409,12 @@ describe("namespace warnings", () => {
 });
 
 describe("input file errors", () => {
-  const failure = (input: string, reason: string) => ({
-    status: 1,
-    stdout: "",
-    stderr: `typespec-asyncapi-import: Cannot read '${input}': ${reason}\n`,
-  });
-
   it("names the missing file and what to pass instead", async () => {
     await inScratchDir(async (dir) => {
       const input = join(dir, "missing.yaml");
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
         failure(
-          input,
-          "no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file",
+          `Cannot read '${input}': no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file.`,
         ),
       );
       await expect(readdir(dir)).resolves.toStrictEqual([]);
@@ -424,24 +426,27 @@ describe("input file errors", () => {
       const input = join(dir, "input");
       await mkdir(input);
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-        failure(input, "it is a directory; pass the path of a file"),
+        failure(
+          `Cannot read '${input}': it is a directory; pass the path of a file.`,
+        ),
       );
     });
   }, 35_000);
 
-  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
-    "names the unreadable file and how to make it readable",
-    async () => {
-      await inScratchDir(async (dir) => {
-        const input = join(dir, "input.yaml");
-        await writeFile(input, "asyncapi: 3.1.0\n", { mode: 0o000 });
-        expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-          failure(input, "permission denied; make the file readable"),
-        );
-      });
-    },
-    35_000,
-  );
+  it("names the unreadable file and how to make it readable", async (context) => {
+    if (process.platform === "win32" || process.getuid?.() === 0) {
+      context.skip();
+    }
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(input, "asyncapi: 3.1.0\n", { mode: 0o000 });
+      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+        failure(
+          `Cannot read '${input}': permission denied; make the file readable.`,
+        ),
+      );
+    });
+  }, 35_000);
 
   it("keeps the message of Node for any other read error", async () => {
     await inScratchDir(async (dir) => {
@@ -496,19 +501,15 @@ describe("fileErrorMessage", () => {
   });
 });
 
-describe("YAML errors", () => {
-  const rejection = (detail: string) => ({
-    status: 1,
-    stdout: "",
-    stderr: `typespec-asyncapi-import: The input is not valid YAML or JSON: ${detail}\n`,
-  });
-
+describe("input that does not parse", () => {
   it("reports the code and position of a tab indentation without its line", async () => {
     await inScratchDir(async (dir) => {
       const input = join(dir, "input.yaml");
       await writeFile(input, "asyncapi: 3.1.0\ninfo:\n\ttitle: Events\n");
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-        rejection("TAB_AS_INDENT at line 3, column 1"),
+        failure(
+          "The input is not valid YAML or JSON: TAB_AS_INDENT at line 3, column 1",
+        ),
       );
       await expect(readdir(dir)).resolves.toStrictEqual(["input.yaml"]);
     });
@@ -525,7 +526,9 @@ describe("YAML errors", () => {
         ),
       );
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-        rejection("MISSING_CHAR at line 1, column 61"),
+        failure(
+          "The input is not valid YAML or JSON: MISSING_CHAR at line 1, column 61",
+        ),
       );
     });
   }, 35_000);
