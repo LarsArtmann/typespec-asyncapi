@@ -59,7 +59,8 @@ extern dec operationSecurity(target: Operation, config: {} | valueof Record<unkn
  * @param name Server name (used as key in AsyncAPI servers object)
  * @param config Server configuration: `url`, `protocol`, optional `protocolVersion`,
  *               `pathname`, `description`, `variables` (map of var name to
- *               `{enum?, default?, description?, examples?}`), and `security`
+ *               `{enum?, default?, description?, examples?}` or to the string
+ *               or number that is its default), and `security`
  *               (array of Security Requirement Objects)
  *
  * Escape hatch: a server with the `http` or `https` protocol marks the

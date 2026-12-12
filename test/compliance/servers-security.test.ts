@@ -76,8 +76,26 @@ describe("spec Compliance: Servers", () => {
       op publish(): Event;
     `);
 
-    expect(doc.servers!.prod.variables).toBeDefined();
-    expect(doc.servers!.prod.variables!.region).toBeDefined();
+    expect(doc.servers!.prod.variables).toStrictEqual({ region: {} });
+  });
+
+  it("takes a variable value that is not an object as its default", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      @server("prod", #{
+        url: "{region}.example.com:{port}",
+        protocol: "https",
+        variables: #{ port: "443" }
+      })
+      namespace Test;
+      model Event { id: string; }
+      @channel("events")
+      op publish(): Event;
+    `);
+
+    expect(doc.servers!.prod.variables).toStrictEqual({
+      port: { default: "443" },
+      region: {},
+    });
   });
 });
 

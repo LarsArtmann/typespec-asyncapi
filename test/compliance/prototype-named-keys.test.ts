@@ -71,9 +71,7 @@ describe("spec compliance: keys named like Object.prototype members", () => {
       "constructor",
       "port",
     ]);
-    expect(variables.constructor).toStrictEqual({
-      description: "Server variable: constructor",
-    });
+    expect(variables.constructor).toStrictEqual({});
     expect(variables.port).toStrictEqual({ default: "1883" });
   });
 
