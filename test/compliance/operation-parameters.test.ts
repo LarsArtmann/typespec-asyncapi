@@ -17,7 +17,6 @@ import {
 } from "../utils/test-helpers.js";
 import { inlineObject } from "../utils/type-guards.js";
 
-/** Compile a spec and prove that it validates and has no dangling `$ref`. */
 async function compile(source: string): Promise<ParsedAsyncAPIDocument> {
   const doc = await compileAndValidateOrThrow(source);
   expect(danglingRefs(doc)).toStrictEqual([]);

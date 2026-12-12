@@ -7,10 +7,10 @@
 
 import {
   escapeRefToken,
-  ref,
   refChannel,
   type OperationObject,
   type OperationReply,
+  type Ref,
   type SecurityRequirement,
 } from "../domain/models/asyncapi-document.js";
 import { reportProgramDiagnostic } from "../decorator-helpers.js";
@@ -20,7 +20,7 @@ import type {
   BuilderFn,
   DocumentBuildContext,
 } from "./_imports.js";
-import type { DiscoveredOp } from "./types.js";
+import type { DiscoveredMessage, DiscoveredOp } from "./types.js";
 import {
   buildOperationMessageRef,
   registerMessage,
@@ -29,22 +29,13 @@ import {
 /** Build all operations from discovered ops, applying decorators and replies. */
 export const buildOperations: BuilderFn = (state, ctx) => {
   for (const op of ctx.discoveredOps) {
-    for (const message of op.messages) {
-      registerMessage(
-        ctx,
-        message.key,
-        op.channelKey,
-        undefined,
-        message.payload,
-      );
-    }
+    const messages = uniqueMessages(op.messages);
+    registerMessages(ctx, op.channelKey, messages);
 
     const operationObj: OperationObject = {
       action: op.action,
       channel: refChannel(op.channelKey),
-      messages: op.messages.map((message) =>
-        buildOperationMessageRef(op.channelKey, message.key),
-      ),
+      messages: messageRefs(op.channelKey, messages),
     };
 
     const opType = op.operation;
@@ -74,29 +65,8 @@ export const buildOperations: BuilderFn = (state, ctx) => {
     }
 
     applyOperationSecurity(state, ctx, op, operationObj);
-
-    const replyData = state.operationReplies.get(opType);
-    if (replyData) {
-      const { replyKey, schemaName } = resolveReplyKey(
-        state,
-        replyData.messageName,
-      );
-      registerMessage(ctx, replyKey, op.channelKey, undefined, {
-        kind: "schema",
-        schemaName,
-      });
-      const reply: OperationReply = {
-        messages: [
-          ref(
-            `#/channels/${escapeRefToken(op.channelKey)}/messages/${escapeRefToken(replyKey)}`,
-          ),
-        ],
-      };
-      if (replyData.address) {
-        reply.address = {
-          location: replyData.address,
-        };
-      }
+    const reply = buildOperationReply(state, ctx, op);
+    if (reply) {
       operationObj.reply = reply;
     }
 
@@ -105,6 +75,33 @@ export const buildOperations: BuilderFn = (state, ctx) => {
 
   applyOperationDocs(ctx);
 };
+
+function registerMessages(
+  ctx: DocumentBuildContext,
+  channelKey: string,
+  messages: DiscoveredMessage[],
+): void {
+  for (const message of messages) {
+    registerMessage(ctx, message.key, channelKey, undefined, message.payload);
+  }
+}
+
+function messageRefs(channelKey: string, messages: DiscoveredMessage[]): Ref[] {
+  return messages.map((message) =>
+    buildOperationMessageRef(channelKey, message.key),
+  );
+}
+
+function uniqueMessages(messages: DiscoveredMessage[]): DiscoveredMessage[] {
+  const seen = new Set<string>();
+  return messages.filter((message) => {
+    if (seen.has(message.key)) {
+      return false;
+    }
+    seen.add(message.key);
+    return true;
+  });
+}
 
 /** The names of every scheme that a `@security` decorator defines. */
 function definedSecuritySchemeNames(
@@ -163,15 +160,42 @@ function applyOperationDocs(ctx: DocumentBuildContext): void {
   }
 }
 
-/** Resolve the effective reply message key, checking @messageId overrides. */
-function resolveReplyKey(
+function buildOperationReply(
+  state: AsyncAPIConsolidatedState,
+  ctx: DocumentBuildContext,
+  op: DiscoveredOp,
+): OperationReply | undefined {
+  const replyData = state.operationReplies.get(op.operation);
+  const messages = uniqueMessages([
+    ...(replyData ? [declaredReplyMessage(state, replyData.messageName)] : []),
+    ...op.reply,
+  ]);
+  if (messages.length === 0) {
+    return undefined;
+  }
+  registerMessages(ctx, op.channelKey, messages);
+  const reply: OperationReply = {
+    messages: messageRefs(op.channelKey, messages),
+  };
+  if (replyData?.address) {
+    reply.address = {
+      location: replyData.address,
+    };
+  }
+  return reply;
+}
+
+/** The message an `@reply` names, keyed by its `@messageId` when it has one. */
+function declaredReplyMessage(
   state: AsyncAPIConsolidatedState,
   modelName: string,
-): { replyKey: string; schemaName: string } {
-  for (const [modelType, msgData] of state.messages) {
-    if (nameOfType(modelType) === modelName && msgData.messageId) {
-      return { replyKey: msgData.messageId, schemaName: modelName };
-    }
-  }
-  return { replyKey: modelName, schemaName: modelName };
+): DiscoveredMessage {
+  const messageId = [...state.messages].find(
+    ([modelType, msgData]) =>
+      nameOfType(modelType) === modelName && msgData.messageId,
+  )?.[1].messageId;
+  return {
+    key: messageId ?? modelName,
+    payload: { kind: "schema", schemaName: modelName },
+  };
 }

@@ -60,6 +60,13 @@ export function ensureChannel(
   return channel;
 }
 
+export function channelAddressOf(
+  ctx: DocumentBuildContext,
+  channelKey: string,
+): string {
+  return getOwn(ctx.channels, channelKey)?.address ?? channelKey;
+}
+
 /**
  * Register a message in both the global messages map and the channel. A
  * message registered earlier is kept as it is.

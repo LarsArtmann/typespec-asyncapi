@@ -31,6 +31,7 @@ export interface DiscoveredOp {
   messages: DiscoveredMessage[];
   opName: string;
   operation: Type;
+  reply: DiscoveredMessage[];
 }
 
 /** A message's payload: a declared schema by name, or an inline JSON Schema. */
@@ -42,7 +43,7 @@ export type MessagePayload =
 export interface DiscoveredMessage {
   /** Key of the message in `components.messages` and on its channel. */
   key: string;
-  /** The payload; absent when the operation returns nothing (`void`). */
+  /** The payload; absent when the type that names the message is `void`. */
   payload?: MessagePayload;
 }
 
@@ -74,7 +75,10 @@ export interface DocumentBuildContext {
   program: Program;
   /** Resolved `@typespec/http` route table, when the program provides one. */
   httpRouteFacts?: HttpRouteFacts;
-  /** Inline JSON Schema of a return type that is not declared as a named schema. */
+  /**
+   * Inline JSON Schema of a type that is not declared as a named schema,
+   * such as an operation's return type or a parameter.
+   */
   inlineSchemaOf: InlineSchemaOf;
 }
 

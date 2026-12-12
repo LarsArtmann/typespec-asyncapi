@@ -13,7 +13,8 @@ import { extractValue } from "./extract-value.js";
 /**
  * The inline JSON Schema of a type that is not declared as a named schema,
  * such as an array, tuple, scalar or record used as an operation's return
- * type. An unconstrained schema when the emitter yields nothing for the type.
+ * type or parameter. An unconstrained schema when the emitter yields nothing
+ * for the type.
  */
 export type InlineSchemaOf = (type: Type) => JsonSchema;
 

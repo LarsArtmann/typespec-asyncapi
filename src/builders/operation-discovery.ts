@@ -25,7 +25,7 @@ import {
   type BuilderFn,
   type DocumentBuildContext,
 } from "./_imports.js";
-import type { DiscoveredMessage, DiscoveredOp } from "./types.js";
+import type { DiscoveredOp } from "./types.js";
 import type { OperationAction } from "../domain/models/asyncapi-document.js";
 import { ensureChannel } from "./channel-builder.js";
 import { findEnclosingServiceNamespace } from "./cross-emitter-validation.js";
@@ -37,7 +37,10 @@ import {
   type ProgramDiagnostic,
   reportProgramDiagnostic,
 } from "../decorator-helpers.js";
-import { resolveMessagesOf, returnTypeOf } from "./message-resolution.js";
+import {
+  operationMessages,
+  type OperationMessages,
+} from "./operation-parameters.js";
 
 /**
  * Discover all operations from three sources:
@@ -59,9 +62,25 @@ function discoveredOp(
   operation: Type,
   opName: string,
   channelKey: string,
-  messages: DiscoveredMessage[],
+  messages: OperationMessages,
 ): DiscoveredOp {
-  return { action, channelKey, messages, opName, operation };
+  return {
+    action,
+    channelKey,
+    messages: messages.messages,
+    opName,
+    operation,
+    reply: messages.reply,
+  };
+}
+
+function explicitMessages(messageType: string): OperationMessages {
+  return {
+    messages: [
+      { key: messageType, payload: { kind: "schema", schemaName: messageType } },
+    ],
+    reply: [],
+  };
 }
 
 /** 1a. Operations from @publish/@subscribe + @channel decorators. */
@@ -103,15 +122,9 @@ function discoverDecoratedOps(
     const opName = opId ?? name;
     const channelKey = ctx.opToChannel.get(name) ?? name;
 
-    let messages = resolveMessagesOf(ctx, state, returnTypeOf(type), opName);
-    if (data.messageType) {
-      messages = [
-        {
-          key: data.messageType,
-          payload: { kind: "schema", schemaName: data.messageType },
-        },
-      ];
-    }
+    const messages = data.messageType
+      ? explicitMessages(data.messageType)
+      : operationMessages(ctx, state, type, opName, channelKey);
 
     const doc = getDoc(ctx.program, type);
     if (doc) {
@@ -148,7 +161,7 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     }
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
-    const messages = resolveMessagesOf(ctx, state, returnTypeOf(type), opName);
+    const messages = operationMessages(ctx, state, type, opName, channelKey);
     ctx.discoveredOps.push(
       discoveredOp(inferActionFromName(name), type, opName, channelKey, messages),
     );
@@ -197,7 +210,13 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
         continue;
       }
       const effectiveName = resolveOpName(state, op, opName);
-      const messages = resolveMessagesOf(ctx, state, returnTypeOf(op), effectiveName);
+      const messages = operationMessages(
+        ctx,
+        state,
+        op,
+        effectiveName,
+        opName,
+      );
       const bareDoc = getDoc(ctx.program, op);
       if (bareDoc) {
         ctx.opDocs.set(effectiveName, bareDoc);
