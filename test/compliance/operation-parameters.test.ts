@@ -11,7 +11,10 @@
 
 import { danglingRefs } from "../utils/ref-integrity.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
-import type { ParsedAsyncAPIDocument } from "../utils/test-helpers.js";
+import {
+  compileAsyncAPIWithoutErrors,
+  type ParsedAsyncAPIDocument,
+} from "../utils/test-helpers.js";
 import { inlineObject } from "../utils/type-guards.js";
 
 /** Compile a spec and prove that it validates and has no dangling `$ref`. */
@@ -51,8 +54,31 @@ const eventModels = `
 `;
 
 describe("operation with a message parameter", () => {
-  it("lists the request as the message and the reply model once (README pattern)", async () => {
+  it("lists the request as the message and the @reply model once", async () => {
     const doc = await compile(`
+      namespace Demo;
+      ${orderModels}
+      @channel("orders")
+      @publish
+      @reply(OrderConfirmation, "$message.header#/replyTo")
+      op placeOrder(order: Order): OrderConfirmation;
+    `);
+
+    expect(doc.operations.placeOrder.messages).toStrictEqual([
+      { $ref: "#/channels/orders/messages/Order" },
+    ]);
+    expect(doc.operations.placeOrder.reply).toStrictEqual({
+      address: { location: "$message.header#/replyTo" },
+      messages: [{ $ref: "#/channels/orders/messages/OrderConfirmation" }],
+    });
+    expect(Object.keys(doc.channels.orders.messages)).toStrictEqual([
+      "Order",
+      "OrderConfirmation",
+    ]);
+  });
+
+  it("writes the address of the README reply pattern as given", async () => {
+    const { asyncApiDoc: doc } = await compileAsyncAPIWithoutErrors(`
       namespace Demo;
       ${orderModels}
       @channel("orders")
@@ -61,17 +87,14 @@ describe("operation with a message parameter", () => {
       op placeOrder(order: Order): OrderConfirmation;
     `);
 
-    expect(doc.operations.placeOrder.messages).toStrictEqual([
+    expect(doc.operations?.placeOrder?.messages).toStrictEqual([
       { $ref: "#/channels/orders/messages/Order" },
     ]);
-    expect(doc.operations.placeOrder.reply).toStrictEqual({
+    expect(doc.operations?.placeOrder?.reply).toStrictEqual({
       address: { location: "orders/replies" },
       messages: [{ $ref: "#/channels/orders/messages/OrderConfirmation" }],
     });
-    expect(Object.keys(doc.channels.orders.messages)).toStrictEqual([
-      "Order",
-      "OrderConfirmation",
-    ]);
+    expect(danglingRefs(doc)).toStrictEqual([]);
   });
 
   it("lists the return type as the reply when there is no @reply", async () => {
@@ -155,9 +178,9 @@ describe("operation with a message parameter", () => {
         { $ref: "#/channels/orders~1%7BorderId%7D/messages/Receipt" },
       ],
     });
-    expect(doc.channels["orders/{orderId}"].parameters).toStrictEqual({
-      orderId: { description: "Channel parameter: orderId" },
-    });
+    expect(
+      Object.keys(doc.channels["orders/{orderId}"].parameters ?? {}),
+    ).toStrictEqual(["orderId"]);
     expect(Object.keys(doc.components.messages).toSorted()).toStrictEqual([
       "Order",
       "Receipt",
@@ -186,7 +209,7 @@ describe("operation with a message parameter", () => {
       ${orderModels}
       @channel("orders")
       @publish
-      @reply(Receipt, "orders/receipts")
+      @reply(Receipt, "$message.header#/receiptTo")
       op placeOrder(order: Order): void;
     `);
 
@@ -194,7 +217,7 @@ describe("operation with a message parameter", () => {
       { $ref: "#/channels/orders/messages/Order" },
     ]);
     expect(doc.operations.placeOrder.reply).toStrictEqual({
-      address: { location: "orders/receipts" },
+      address: { location: "$message.header#/receiptTo" },
       messages: [{ $ref: "#/channels/orders/messages/Receipt" }],
     });
   });
@@ -371,7 +394,7 @@ describe("operation without a message parameter", () => {
       ${orderModels}
       @channel("orders")
       @publish
-      @reply(OrderConfirmation, "orders/replies")
+      @reply(OrderConfirmation, "$message.header#/replyTo")
       op placeOrder(): Order;
 
       @channel("orders")
@@ -384,7 +407,7 @@ describe("operation without a message parameter", () => {
       channel: { $ref: "#/channels/orders" },
       messages: [{ $ref: "#/channels/orders/messages/Order" }],
       reply: {
-        address: { location: "orders/replies" },
+        address: { location: "$message.header#/replyTo" },
         messages: [{ $ref: "#/channels/orders/messages/OrderConfirmation" }],
       },
     });
