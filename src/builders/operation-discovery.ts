@@ -62,15 +62,15 @@ function discoveredOp(
   operation: Type,
   opName: string,
   channelKey: string,
-  messages: OperationMessages,
+  resolved: OperationMessages,
 ): DiscoveredOp {
   return {
     action,
     channelKey,
-    messages: messages.messages,
+    messages: resolved.messages,
     opName,
     operation,
-    reply: messages.reply,
+    reply: resolved.reply,
   };
 }
 
