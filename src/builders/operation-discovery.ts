@@ -6,8 +6,6 @@
  */
 
 import {
-  getDiscriminator,
-  getDiscriminatedUnionFromInheritance,
   isStdNamespace,
   type Namespace,
   type Operation,
@@ -19,23 +17,15 @@ import {
   iterNamedTypes,
   namesOfTypes,
   operationAction,
-  resolveMessageKey,
-  returnModelTypes,
 } from "./shared-utils.js";
 import {
   getDoc,
   type AsyncAPIConsolidatedState,
   getSummary,
   type BuilderFn,
-  nameOfType,
   type DocumentBuildContext,
 } from "./_imports.js";
-import { schemaNameForType } from "../schema-ref.js";
-import type {
-  DiscoveredMessage,
-  DiscoveredOp,
-  MessagePayload,
-} from "./types.js";
+import type { DiscoveredMessage, DiscoveredOp } from "./types.js";
 import type { OperationAction } from "../domain/models/asyncapi-document.js";
 import { ensureChannel } from "./channel-builder.js";
 import { findEnclosingServiceNamespace } from "./cross-emitter-validation.js";
@@ -47,6 +37,7 @@ import {
   type ProgramDiagnostic,
   reportProgramDiagnostic,
 } from "../decorator-helpers.js";
+import { resolveMessagesOf, returnTypeOf } from "./message-resolution.js";
 
 /**
  * Discover all operations from three sources:
@@ -62,77 +53,6 @@ export const discoverOperations: BuilderFn = (state, ctx) => {
   discoverChannelOnlyOps(state, ctx);
   discoverBareOps(state, ctx);
 };
-
-/**
- * The messages an operation carries: one per model its return type names (a
- * discriminated base expands to one per derived model). A payload is the
- * declared schema of that model, or an inline schema for a return type that
- * is not declared (an array, scalar or record); `void` carries no payload.
- * A declared model keeps its name as the message key; any other message is
- * named after its operation, with the type name appended when one operation
- * carries several such messages.
- */
-function resolveMessages(
-  ctx: DocumentBuildContext,
-  state: AsyncAPIConsolidatedState,
-  operation: Type,
-  fallbackName: string,
-): DiscoveredMessage[] {
-  const variants = [
-    ...new Set(
-      returnModelTypes(operation).flatMap<Type>((model) => {
-        if (model.kind !== "Model") {
-          return [model];
-        }
-        const discriminator = getDiscriminator(ctx.program, model);
-        if (!discriminator) {
-          return [model];
-        }
-        const [union] = getDiscriminatedUnionFromInheritance(
-          ctx.program,
-          model,
-          discriminator,
-        );
-        return union.variants.size > 0 ? [...union.variants.values()] : [model];
-      }),
-    ),
-  ];
-  if (variants.length === 0) {
-    const returnType =
-      operation.kind === "Operation" ? operation.returnType : undefined;
-    const payload: MessagePayload | undefined =
-      returnType && !isVoid(returnType)
-        ? { kind: "inline", schema: ctx.inlineSchemaOf(returnType) }
-        : undefined;
-    return [{ key: fallbackName, ...(payload ? { payload } : {}) }];
-  }
-  const inlineKeyOf = (variant: Type): string =>
-    variants.length === 1
-      ? fallbackName
-      : `${fallbackName}${capitalized(nameOfType(variant) ?? "payload")}`;
-  return variants.map((variant) => {
-    const schemaName = schemaNameForType(variant);
-    const payload: MessagePayload | undefined = schemaName
-      ? { kind: "schema", schemaName }
-      : isVoid(variant)
-        ? undefined
-        : { kind: "inline", schema: ctx.inlineSchemaOf(variant) };
-    return {
-      key: schemaName
-        ? resolveMessageKey(variant, state.messages)
-        : inlineKeyOf(variant),
-      payload,
-    };
-  });
-}
-
-function capitalized(name: string): string {
-  return name.replace(/^./u, (first) => first.toUpperCase());
-}
-
-function isVoid(type: Type): boolean {
-  return type.kind === "Intrinsic" && type.name === "void";
-}
 
 function discoveredOp(
   action: OperationAction,
@@ -183,7 +103,7 @@ function discoverDecoratedOps(
     const opName = opId ?? name;
     const channelKey = ctx.opToChannel.get(name) ?? name;
 
-    let messages = resolveMessages(ctx, state, type, opName);
+    let messages = resolveMessagesOf(ctx, state, returnTypeOf(type), opName);
     if (data.messageType) {
       messages = [
         {
@@ -228,14 +148,9 @@ const discoverChannelOnlyOps: BuilderFn = (state, ctx) => {
     }
     const opName = resolveOpName(state, type, name);
     const channelKey = data.id ?? data.path;
+    const messages = resolveMessagesOf(ctx, state, returnTypeOf(type), opName);
     ctx.discoveredOps.push(
-      discoveredOp(
-        inferActionFromName(name),
-        type,
-        opName,
-        channelKey,
-        resolveMessages(ctx, state, type, opName),
-      ),
+      discoveredOp(inferActionFromName(name), type, opName, channelKey, messages),
     );
   }
 };
@@ -282,7 +197,7 @@ const discoverBareOps: BuilderFn = (state, ctx) => {
         continue;
       }
       const effectiveName = resolveOpName(state, op, opName);
-      const messages = resolveMessages(ctx, state, op, effectiveName);
+      const messages = resolveMessagesOf(ctx, state, returnTypeOf(op), effectiveName);
       const bareDoc = getDoc(ctx.program, op);
       if (bareDoc) {
         ctx.opDocs.set(effectiveName, bareDoc);

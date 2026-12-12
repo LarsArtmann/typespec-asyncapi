@@ -155,40 +155,33 @@ export function operationAction(
 }
 
 /**
- * Extract message model `selector(type)` values from an Operation's return type.
- *
- * Supports single model returns (`op foo(): Bar`) and union returns
- * (`op foo(): Bar | Baz`) for multi-message operations. The `selector` is
- * applied to each named model type; use `t => t.name` for string names or
- * `t => t` to collect the Type objects themselves.
+ * The declared models a type names: each named member of a union (`Bar | Baz`)
+ * or the type itself when it is declared (`Bar`). An array, scalar, record,
+ * anonymous model or union of unnamed members names none.
  */
-export function returnModels<T>(type: Type, selector: (t: Type) => T): T[] {
-  if (type.kind !== "Operation") {
+export function namedModelTypes(type: Type | undefined): Type[] {
+  if (!type) {
     return [];
   }
-  const rt = type.returnType;
-
-  if (rt.kind === "Union") {
-    const out: T[] = [];
-    for (const variant of rt.variants.values()) {
-      const v = variant.type;
-      if ("name" in v && typeof v.name === "string" && v.name) {
-        out.push(selector(v));
-      }
+  if (type.kind !== "Union") {
+    return isNamedModel(type) ? [type] : [];
+  }
+  const named: Type[] = [];
+  for (const variant of type.variants.values()) {
+    if (isNamedModel(variant.type)) {
+      named.push(variant.type);
     }
-    return out;
   }
+  return named;
+}
 
-  if (
-    "name" in rt &&
-    typeof rt.name === "string" &&
-    rt.name &&
-    rt.kind !== "Operation"
-  ) {
-    return [selector(rt)];
-  }
-
-  return [];
+function isNamedModel(type: Type): boolean {
+  return (
+    "name" in type &&
+    typeof type.name === "string" &&
+    type.name !== "" &&
+    type.kind !== "Operation"
+  );
 }
 
 /**
@@ -200,16 +193,6 @@ export function channelForName(
   name: string,
 ): ChannelObject | undefined {
   return getOwn(ctx.channels, ctx.opToChannel.get(name) ?? name);
-}
-
-/** Extract message model names from an Operation type's return type. */
-export function returnModelNames(type: Type): string[] {
-  return returnModels(type, (t) => (t as { name: string }).name);
-}
-
-/** Extract message model Type objects from an Operation type's return type. */
-export function returnModelTypes(type: Type): Type[] {
-  return returnModels(type, (t) => t);
 }
 
 /** Resolve the effective message key for a model type, checking @messageId overrides. */
