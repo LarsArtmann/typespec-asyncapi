@@ -221,11 +221,34 @@ describe("where unmapped visibility is reported", () => {
 
       @channel("events")
       @publish
-      op send(data: { @visibility(Lifecycle.Delete) doomed: string }): void;
+      op send(): Event;
+
+      model Event {
+        id: string;
+      }
+
+      model Unused<T> {
+        @visibility(Lifecycle.Delete) doomed: string;
+      }
     `);
 
     expect(unmapped(diagnostics)).toStrictEqual([]);
     expect(JSON.stringify(asyncApiDoc)).not.toContain("doomed");
+  });
+
+  it("reports the property of an operation parameter, which is its message", async () => {
+    const { diagnostics, asyncApiDoc } = await compileAsyncAPI(`
+      namespace Demo;
+
+      @channel("events")
+      @publish
+      op send(data: { @visibility(Lifecycle.Delete) doomed: string }): void;
+    `);
+
+    expect(unmapped(diagnostics)).toStrictEqual([
+      noMapping("@visibility(Lifecycle.Delete)", "doomed"),
+    ]);
+    expect(JSON.stringify(asyncApiDoc)).toContain("doomed");
   });
 
   it("is suppressed on the property with the library-prefixed code", async () => {
