@@ -80,8 +80,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   still becomes the `summary`, and a `@doc` on the model becomes the
   `summary` as well, where the fabricated text used to hide it. This changes
   the emitted document for every spec that showed one of these placeholders.
-  Other defaults, such as the description of a server variable or of a
-  channel parameter, are unchanged.
+- Two more texts that nobody wrote are gone from emitted documents (#340,
+  #341). A channel address placeholder without a matching `@parameter` was
+  emitted with `description: "Channel parameter: <name>"`; it is now listed
+  with no fields. A host variable that the `variables` of `@server` or
+  `@reusableServer` does not declare was emitted with
+  `description: "Server variable: <name>"`; it now has no `description`. A
+  server variable configured as a string or a number is now taken as its
+  `default` (`variables: #{ port: "1883" }` gives `default: "1883"`);
+  before, that value was dropped.
 - The TypeSpec family moves to 1.18. The peer range of `@typespec/compiler`
   is `^1.18.0` (was `^1.17.0`), that of the optional `@typespec/openapi3`
   peer is `^1.18.0` (was `^1.17.0`) and that of `@typespec/versioning` is
@@ -101,6 +108,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `tar` 8 (#320).
 - Dependabot updates the `@typespec/*` packages in one grouped pull request,
   so the family is no longer bumped halfway.
+- The audit dismissal of the dormant `minimatch` advisory
+  (GHSA-g3hv-75wg-m249) moves from the deprecated `auditConfig.ignoreGhsas`
+  key, which pnpm 12 flags on every install, to `audit.ignore` in
+  `pnpm-workspace.yaml`; the reason stays as a comment next to it.
 
 ## [1.4.1] - 2026-12-08
 
