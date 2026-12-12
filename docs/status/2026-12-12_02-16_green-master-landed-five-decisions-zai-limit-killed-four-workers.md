@@ -1,0 +1,174 @@
+# Status Report: master is green again (four gated commits landed), the owner decided five open questions, and the Z.ai usage limit killed four of five worker items
+
+**Written:** 2026-12-12 02:16 CET · Crush (glm-5.4), manager session of 2026-12-11 03:20 to 2026-12-12 02:16
+**HEAD:** origin/master `f4baf6f6`, pushed at about 02:10 CET. Four real commits on top of the daemon history (which stays, see decision 1)
+**Origin CI at `f4baf6f6`:** GREEN, run 48911175407. `format`, `build-and-test`, `audit` and `video-install` all passed. Alert issue #338 closed itself at 02:14 CET. Master had been red since 2026-12-09 17:39 UTC except for `48f4a99a`
+**Plan:** `docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`
+
+## Scope line
+
+This report covers one manager session. It reports what the session did, what it left behind and what it noticed on the way. Nothing else was re-researched. The docs-gates battery was run once, read-only, and not acted upon.
+
+## Owner decisions of 2026-12-11 (given through the question tool; binding until changed)
+
+| # | Question | Decision |
+| - | -------- | -------- |
+| 1 | Replace the red daemon commits on origin with clean commits? | **Keep the split history.** No force push |
+| 2 | What do operation parameters mean? (#332) | **Parameters are messages.** Model-typed parameters are the operation's messages in order; the return type is the reply; a scalar parameter that names an address placeholder stays a channel parameter |
+| 3 | How does a channel get its own documentation? (#313) | **Keep the implicit copy** of an operation's doc, summary and tags onto its channel, and keep a Discussion open so that anyone who wants explicit channel decorators can plead the case |
+| 4 | When may 1.5.0 ship? | **When code and CHANGELOG are green**, before the docs-gates battery is green |
+| 5 | Fallback provider when Z.ai workers fail? | **Z.ai only.** The manager runs on Z.ai too; by the time a failure is noticed the limit is usually back |
+
+## Session timeline (CET, 2026-12-11 unless noted)
+
+| Time | Event |
+| ---- | ----- |
+| 03:20 | Session start. origin `6192c7f3`, CI red. `flake.lock` (nixpkgs and treefmt-nix bumps) sits uncommitted in the main tree; the daemon commits it at 03:21 as `02c1eef8` |
+| 03:20 to 03:57 | Integration worktree `~/.cache/worktrees/tsa-int` created. The jscpd clone in `src/constraint-mapper.ts` fixed there: the reports of one decorator application are computed first and emitted from one call. 0 clones, build clean, 73 targeted tests pass |
+| 04:00 to 04:15 | Four worker worktrees created and four Z.ai workers dispatched: css-what override (flash), `--version` (#324), AGENTS.md corrections, CHANGELOG entries (glm-5.4) |
+| 04:15 | Five questions put to the owner; answers above |
+| 04:20 to 04:40 | docs-gates battery run on master, read-only: four gates red (numbers in b) |
+| 07:08 | `--version` worker done: commit `df32743b`, 55 importer tests, lint and typecheck clean |
+| 07:20 | #332 worker dispatched with the decided rule (glm-5.4, max reasoning) |
+| 07:27 | css-what worker done: commit `2e5e6b40`, audit clean, svgo output byte-identical, website gate green. Follow-up item (the `audit.ignore` move) sent to the same worker |
+| 07:55 to 08:01 | Full gate in the integration worktree: verify, examples, website check, format, audit, all green |
+| after 08:00 | The Z.ai five-hour usage limit (reset 2026-12-11 17:30:02) ends the four running workers: the `audit.ignore` follow-up, AGENTS.md, CHANGELOG and #332. None left a commit or an uncommitted edit |
+| 12-12 02:09 | Status report requested. The gated state is landed first: master fast-forwarded to `f4baf6f6` and pushed |
+| 12-12 02:14 | CI green on `f4baf6f6`; #338 closed itself |
+
+## a) FULLY DONE
+
+| Item | Evidence |
+| ---- | -------- |
+| **Green master** | origin/master `f4baf6f6`, CI run 48911175407 green in all four jobs, #338 closed. Commits: `3c913605` (clone fix), `baad475a` (`--version`), `8fb99306` (css-what 8.1.0), `f4baf6f6` (regenerated `stats.ts`) |
+| **C15 clone** | `pnpm run duplicate` prints `Found 0 clones.`; the 15 visibility tests and the diagnostic count test pass |
+| **css-what advisories** | `pnpm audit` prints `No known vulnerabilities found`. Lockfile has css-what 8.1.0 only. The worker proved svgo output byte-identical before and after (svgo 4.1.0, css-select 6.0.0) and the website gate passed |
+| **Full gate before landing** | In the integration worktree: 1501 tests in 135 files, coverage gate passed (59 files, 95.9 percent average), 0 clones, lint clean, 15 examples compiled and validated, website check passed (24 pages, 911 links, CSP valid), `nix fmt` 0 changed |
+| **#324 `--version`** | On master. Prints the package version and exits 0; works from `dist/` and from the packed layout (the worker extracted the tarball and ran it). Reference page and drift test updated. Issue still open |
+| **Landing protocol** | Everything was built and gated in a worktree under `~/.cache/worktrees/`; master moved by one fast-forward; the daemon had nothing to commit. No red state was pushed by this session |
+| **Five owner decisions** | Recorded above |
+| **docs-gates matrix (read-only)** | freshness FAIL (8 unharvested items of the 21-10 report), audit-all FAIL (178 unharvested items across 118 reports against the pinned `audit_max: 0`), annotate FAIL (2 spacing findings in the 12-02 09-22 and 12-04 17-46 reports), cadence FAIL (25 unarchived reports, oldest 37 days). routing, stub, citations, stamps, vocabulary, agents PASS. Log: `.cache/probes/gate/docs-gates-2026-12-11.log` in the main tree |
+
+## b) PARTIALLY DONE
+
+| Item | State | What is missing |
+| ---- | ----- | --------------- |
+| **C15 · #314** | Code, 15 tests and docs are on a green master | Issue open. CHANGELOG entry missing |
+| **C09 · #317, C16 · #315** | Fixed and on a green master | Issues open. CHANGELOG entries missing |
+| **C12 · #324 and #329** | #324 done and on master | #329 not started (the follow-up was never sent because no worker slot freed up before the limit hit). CHANGELOG entry for #324 missing |
+| **audit config** | css-what override landed | The move from `auditConfig.ignoreGhsas` to `audit.ignore` died with the worker. pnpm 12.9.0 still warns in every CI run |
+| **AGENTS.md** | Unchanged this session | The correction pass (nine stale claims, preflight script, daemon rule, css-what and `audit.ignore` notes) died with the worker |
+| **CHANGELOG.md** | Unchanged this session | `[Unreleased]` entries for ten changes: the eight of the 21-10 report plus `--version` and the css-what override. The worker died before committing |
+| **#332** | Rule decided by the owner; a full worker prompt was written | No code, no tests. The worker died. Not started in the tree |
+| **C14 · #313** | Decision taken (keep the copy) | Nothing executed: the behaviour is already locked by `test/compliance/doc-propagation.test.ts`; the docs do not state the copy, the issue is open, and no Discussion exists because Discussions are switched off on the repository (`hasDiscussionsEnabled: false`) |
+
+## c) NOT STARTED
+
+- Closing #314, #317, #315, #324 with comments.
+- #329: a `normalized-value` warning for a rewritten `--namespace`, one sentence each for `ENOENT`, `EISDIR` and `EACCES`, no raw bytes in the YAML error.
+- C10 · #326 (seven documentation gaps), C11 harvest, the annotation of the 02-27 report, C13 · #322 (docs-gates and the archive loop, 25 reports).
+- Release 1.5.0 (allowed as soon as code and CHANGELOG are green, decision 4).
+- C17 to C37. The #332 follow-up found below (fabricated channel parameter descriptions).
+
+## d) TOTALLY FUCKED UP!
+
+1. **Four of five worker items died with the Z.ai usage limit and left nothing behind.** AGENTS.md, CHANGELOG, #332 and the `audit.ignore` move have to be dispatched again from zero.
+2. **I burned the shared quota on purpose.** Four GLM-5.4 workers at high or max reasoning ran in parallel on one five-hour quota, together with this manager session. The quota lasted about four hours.
+3. **`website/src/data/stats.ts` was stale for days** (42 instead of 43 diagnostic codes, 349 instead of 368 compliance tests) and no gate saw it: CI regenerates the file in its runner and never commits it. A worker found it by accident. Fixed in `f4baf6f6`; the rule "run the website check before landing" is not written down anywhere.
+4. **`--version` landed on master without a CHANGELOG line** because it was gated together with the green-master batch and the changelog worker died.
+5. **CI stayed red for about two and a half days.** The fixes were small: one refactor, one override, one format run.
+6. **I did not read the failing jobs of the CI runs on `e6d20d32` to `02c1eef8`.** I assumed the causes of `72335dc1` still held. The green run on `f4baf6f6` proves the assumption, after the fact.
+
+## e) WHAT WE SHOULD IMPROVE!
+
+### What I forgot
+
+- That the website build rewrites `stats.ts`: every landing must include the website check, and a regenerated `stats.ts` must be committed.
+- To tell each worker to commit after every green sub-step, so a killed worker leaves its finished part behind.
+- To send #329 to the `--version` worker while it was idle; I gave the free slot to #332 and then the limit hit.
+- That Discussions are disabled on the repository; I only found it while preparing decision 3.
+
+### What I could have done better
+
+- Run the green-master batch with at most one cheap worker (the css-what item was flash and took 90 minutes of wall-clock time) and keep the heavy quota for the items that need it.
+- Land the green state before dispatching the other workers. CI would have been green by 08:00 instead of 02:14 the next day.
+- Write the CHANGELOG line for `--version` myself before landing it.
+
+### What I kept, on purpose
+
+- The worktree protocol: build, gate and fast-forward. It produced four real commits and no red push, which is the first session since 2026-12-09 that can say so.
+- Doing the clone fix myself. It was a 30-line refactor with the design already worked out; a worker prompt would have been longer than the diff.
+- Asking the owner before deciding #332, #313, the history and the release moment. All four answers changed the plan.
+
+### What could still be improved
+
+- **Worker settings under a shared quota:** one heavy worker at a time, `glm-5.3-flash` for mechanical items, commit per green sub-step (question 2).
+- **A gate for `stats.ts`:** `pnpm run verify` could compare the generated file with the committed one, or `sync-stats.mjs` could run inside `verify`.
+- **Channel parameter descriptions are fabricated too:** `extractChannelParameters` in `src/builders/shared-utils.ts` writes `Channel parameter: <name>` for every address placeholder. That is the same class as #317 and nobody filed it. The AsyncAPI 3.1 parameter object does not require a description (and has no `schema` field any more; 3.0 had one).
+- **`--version` beats `--help`** (like `node`, `pnpm` and `tsc`), and the combination has no test.
+- **`pnpm exec typespec-asyncapi-import` fails at the workspace root** because the root package's own bin is not linked into `node_modules/.bin` (true before and after #324).
+- **`docs/adr/0003-asyncapi-importer-architecture.md` line 94** lists the CLI options without `--version` (C10 covers that ADR).
+- The release-preflight script has no "CI on origin is green" step (carried over).
+
+## f) Things to get done next (ranked by impact)
+
+| # | Task | Size | Tier | Value |
+| - | ---- | ---- | ---- | ----- |
+| 1 | Close #314, #317, #315 and #324 with voice-checked comments | XS | High | Hygiene |
+| 2 | CHANGELOG.md `[Unreleased]` entries for the ten changes since 1.4.1 | S | High | Release |
+| 3 | AGENTS.md correction pass: the nine stale claims, the preflight script, the daemon and worktree rule, the `stats.ts` rule, css-what, `audit.ignore` | S | High | Memory |
+| 4 | Move the audit dismissal from `auditConfig.ignoreGhsas` to `audit.ignore` (pnpm 12.9.0 deprecation) | XS | High | Toolchain |
+| 5 | #332 per decision 2: parameters are messages, the return type is the reply; tests, README reply pattern, quick start, domain language, FEATURES.md | M | High | Correctness |
+| 6 | #329: rewritten `--namespace` warning, file error sentences, YAML error without raw bytes | S | Medium | CLI |
+| 7 | C14 per decision 3: state the copy in the decorators guide, close #313, open the Discussion (needs question 1) | S | Medium | Docs |
+| 8 | Fabricated channel parameter descriptions: file it, then take the description from the parameter's `@doc` and write none otherwise | S | Medium | Honesty |
+| 9 | `--version` against `--help` precedence test | XS | Low | CLI |
+| 10 | C10 · #326: FAQ converter sentence and comparison answer | S | Medium | Docs |
+| 11 | C10 · #326: importer terms in `docs/DOMAIN_LANGUAGE.md` | S | Medium | Docs |
+| 12 | C10 · #326: ADR 0003 status, wording and option list | S | Medium | Docs |
+| 13 | C10 · #326: schema guide nullable `@encode`; FEATURES.md indexer rule | S | Medium | Docs |
+| 14 | C10 · #326: README heading "30 Decorators" to 32; date-stamp both comparison tables | S | Medium | Docs |
+| 15 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: the plan's C-tasks and section f of the 01-03, 21-10 and this report | S | Medium | Docs |
+| 16 | Annotate the "17 tar dismissals" count error in the 02-27 report | XS | Low | Docs |
+| 17 | Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (43) | XS | Low | Docs |
+| 18 | Release 1.5.0 once 1 to 6 are green: bump, website changelog and FAQ, tag, stage, approval, finalize, deploy | M | High | Release |
+| 19 | One real `pnpm run release:preflight` on a synced tree before the tag | XS | Medium | Release |
+| 20 | C13 · #322: fix the two spacing findings, then one report per sitting (annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table), 25 reports | M × 25 | Medium | Docs |
+| 21 | Remove the six scratch worktrees under `~/.cache/worktrees/` once their commits are landed (`tsa-int`, `tsa-csswhat`, `tsa-c12` are landed; `tsa-agents`, `tsa-changelog`, `tsa-332` are empty) | XS | Low | Hygiene |
+| 22 | C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts` | M | Medium | Importer |
+| 23 | C18 · #327: `examples/imported-spec/` wired into `check-examples` | S | Low | Adoption |
+| 24 | C19 · #318: RFC for messages that share one payload model | M | Low | Modelling |
+| 25 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` | S | Low | Website |
+| 26 | `stats.ts` drift guard inside `pnpm run verify` | S | Low | Toolchain |
+| 27 | Dependabot: confirm a grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp | S | Low | Toolchain |
+| 28 | C21 website QA A: `.ico` fallback, manifest `id` and scope, `og.png` compression, llms anchor noise | S × 7 | Low | Site |
+| 29 | C22 website QA B: package-manager tabs, copy page, JSON-LD, visual QA | S × 8 | Low | Site |
+| 30 | C23 Lighthouse budgets to measured scores | S | Low | Site |
+| 31 | C24 `scripts/check-live-headers.mjs` as the last deploy step | S | Low | Deploy |
+| 32 | C25 hero contract tests | S | Low | Landing |
+| 33 | C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions | S × 6 | Low | Tests |
+| 34 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators | S × 9 | Low | Tests |
+| 35 | C28 mutation audit, exit-zero flake, numeric `info.version` probe | S × 3 | Low | Tests |
+| 36 | C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire | S × 5 | Low | Toolchain |
+| 37 | C30 deliberate bump pass | S | Low | Toolchain |
+| 38 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts | S × 6 | Low | Contributors |
+| 39 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint | S × 4 | Low | Repo |
+| 40 | C33 cross-repository items | S × 6 | Low | Fleet |
+| 41 | C34 baseline evidence against `tsp-asyncapi` | M | Low | Ecosystem |
+| 42 | C35 proposal on microsoft/typespec#2463 | S | Low | Ecosystem |
+| 43 | C36 response watch, demo spec, typespec.io listing | M | Low | Ecosystem |
+| 44 | C37 owner decisions in one sitting | S | Direction | Owner |
+
+## g) Questions I can not answer myself
+
+1. **Discussions are switched off on the repository** (`hasDiscussionsEnabled` is false, checked through the GraphQL API). Decision 3 needs one. May I switch them on through the GitHub API, or do you do it in the repository settings?
+2. **Worker settings under the shared Z.ai quota.** Four GLM-5.4 workers at high or max reasoning exhausted the five-hour quota in about four hours and all four died mid-item. Which do you prefer: one or two heavy workers at a time, `glm-5.3-flash` wherever the item is mechanical, or a lower reasoning level?
+
+## State to hand over
+
+- **origin/master `f4baf6f6`:** green, run 48911175407, all four jobs passed. #338 closed. No open pull requests.
+- **Open issues:** #313, #314 (fixed), #315 (fixed), #317 (fixed), #318, #319, #322, #323, #324 (fixed), #326, #327, #328, #329, #332 (rule decided, not built).
+- **Landing protocol that works:** edit in a worktree under `~/.cache/worktrees/`; `pnpm install --frozen-lockfile` there takes about 20 seconds; gate with `bash <worktree>/.cache/probes/full-gate.sh <worktree>` (verify, examples, website check, `nix fmt`, audit; about 6 minutes when the box is idle); commit with `--no-verify`; in the main checkout `git merge --ff-only <sha>` and `git push origin master`. The daemon then has nothing to commit. Always include the website check so `website/src/data/stats.ts` is regenerated, and commit that file.
+- **Scratch:** worktrees `~/.cache/worktrees/tsa-int` (at `f4baf6f6`, holds the gate script), `tsa-csswhat` (landed, holds `.cache/probes/svgo-smoke.mjs`), `tsa-c12` (landed), `tsa-agents`, `tsa-changelog`, `tsa-332` (empty, installed). Older, unrelated worktrees `tc-ci`, `tc-css-companion`, `tc-html-valid`, `tc-search`, `tc-signal-chip-repair` were there before this session and were not touched.
+- **Z.ai:** the five-hour limit ended four workers on 2026-12-11; the reset time it reported (17:30:02) has passed. Z.ai only (decision 5).
+- **Exact next steps:** f) 1 to 8, in that order, then the release (f) 18).
