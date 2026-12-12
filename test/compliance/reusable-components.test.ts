@@ -153,7 +153,7 @@ describe("components.parameters compliance", () => {
     });
   });
 
-  it("keeps inline parameters when no reusable parameter matches", async () => {
+  it("lists a parameter without a description when no reusable parameter matches", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
       model Event { id: string; }
@@ -162,9 +162,7 @@ describe("components.parameters compliance", () => {
     `);
 
     const channel = doc.channels!["users/{userId}/events"];
-    expect(channel.parameters!.userId).toStrictEqual({
-      description: "Channel parameter: userId",
-    });
+    expect(channel.parameters!.userId).toStrictEqual({});
     expect(doc.components?.parameters).toBeUndefined();
   });
 

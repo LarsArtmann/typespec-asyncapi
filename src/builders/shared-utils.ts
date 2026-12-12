@@ -15,12 +15,12 @@ import {
   type SecurityScheme,
   type SecuritySchemeInput,
 } from "../domain/models/asyncapi-document.js";
-import { getOwn } from "../domain/name-map.js";
 import type {
   MessageConfigData,
   OperationTypeData,
   ProtocolConfigData,
 } from "../state.js";
+import { getOwn, setOwn } from "../domain/name-map.js";
 import {
   getLatestBindingVersion,
   hasProtocolBindings,
@@ -234,8 +234,7 @@ export function extractChannelParameters(
   }
   const params: Record<string, ParameterObject> = {};
   for (const match of matches) {
-    const paramName = match.slice(1, -1);
-    params[paramName] = { description: `Channel parameter: ${paramName}` };
+    setOwn(params, match.slice(1, -1), {});
   }
   return params;
 }

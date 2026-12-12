@@ -61,7 +61,7 @@ op placeOrder(): Order;
 op onEvent(): Event;
 ```
 
-A channel address parameter (`{tenantId}`) auto-upgrades to a `$ref` under `channels.address` when a matching `@parameter` exists. The `location`, when present, must start with `$message.` and contain a `#` JSON-pointer separator.
+A channel address parameter (`{tenantId}`) auto-upgrades to a `$ref` under `channels.address` when a matching `@parameter` exists. A placeholder without a matching `@parameter` is listed with no fields. The `location`, when present, must start with `$message.` and contain a `#` JSON-pointer separator.
 
 ## Correlation IDs
 

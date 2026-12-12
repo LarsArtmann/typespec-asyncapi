@@ -1,4 +1,5 @@
 import { compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
+import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
 describe("spec compliance: keys named like Object.prototype members", () => {
   it("emits a channel, message, server and operation under their names", async () => {
@@ -36,6 +37,21 @@ describe("spec compliance: keys named like Object.prototype members", () => {
         (channel) => channel.address,
       ),
     ).toStrictEqual(["valueOf"]);
+  });
+
+  it("lists an address parameter named __proto__ without a description", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      @channel("events/{__proto__}")
+      @publish
+      op send(): Event;
+
+      model Event { id: string; }
+    `);
+
+    const parameters = doc.channels?.["events/{__proto__}"]?.parameters ?? {};
+    expect(Object.keys(parameters)).toStrictEqual(["__proto__"]);
+    expect(Object.hasOwn(parameters, "__proto__")).toBe(true);
+    expect(Reflect.get(parameters, "__proto__")).toStrictEqual({});
   });
 
   it("synthesizes an undeclared host variable named constructor", async () => {

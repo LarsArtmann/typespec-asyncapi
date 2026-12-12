@@ -18,8 +18,7 @@ channels:
       Order:
         $ref: "#/components/messages/Order"
     parameters:
-      orderId:
-        description: "Channel parameter: orderId"
+      orderId: {}
     tags:
       - name: realtime
       - name: urgent

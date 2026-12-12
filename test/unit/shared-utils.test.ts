@@ -77,11 +77,15 @@ describe("extractChannelParameters", () => {
     expect(extractChannelParameters("events/orders")).toBeUndefined();
   });
 
-  it("extracts single parameter", () => {
+  it("extracts single parameter without a description", () => {
     const params = extractChannelParameters("users/{userId}");
     expect(params).toBeDefined();
-    expect(params!["userId"]).toBeDefined();
-    expect(params!["userId"].description).toContain("userId");
+    expect(params!["userId"]).toStrictEqual({});
+  });
+
+  it("keeps a parameter named like an Object.prototype member", () => {
+    const params = extractChannelParameters("events/{__proto__}");
+    expect(Object.keys(params ?? {})).toStrictEqual(["__proto__"]);
   });
 
   it("extracts multiple parameters", () => {
