@@ -59,10 +59,15 @@ export async function importAsyncAPI(
   const version = text(info.version, "/info/version");
   doc.fields(info, "/info", ["title", "version"]);
   const names = new Names();
-  const namespaceName = names.allocate(
-    namespace === undefined ? title : text(namespace, ""),
-    "Service",
-  );
+  const requested = namespace === undefined ? title : text(namespace, "");
+  const namespaceName = names.allocate(requested, "Service");
+  if (namespaceName !== requested) {
+    doc.warn(
+      namespace === undefined ? "/info/title" : "",
+      `Namespace ${JSON.stringify(requested)} is emitted as ${JSON.stringify(namespaceName)}.`,
+      "normalized-value",
+    );
+  }
   const adapter = new SchemaAdapter(doc, names);
   let contentType: string | undefined;
   if (root.defaultContentType !== undefined) {

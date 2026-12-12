@@ -135,11 +135,20 @@ describe("import CLI reference page", () => {
     expect(result.warnings).toStrictEqual([
       {
         code: "normalized-value",
+        message:
+          'Namespace "Account Notifications" is emitted as "Account_Notifications".',
+        pointer: "/info/title",
+      },
+      {
+        code: "normalized-value",
         message: "Channel key becomes its address.",
         pointer: "/channels/registrations",
       },
     ]);
     expect(result.source).toBe(block("typespec"));
+    expect(page).toContain(
+      'warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".',
+    );
     expect(page).toContain(
       "warning normalized-value #/channels/registrations: Channel key becomes its address.",
     );

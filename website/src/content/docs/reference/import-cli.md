@@ -48,7 +48,7 @@ pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 | `--version`    | no       | Print the version of the installed package and exit successfully.                         |
 | `--help`       | no       | Print the usage text and exit successfully.                                               |
 
-A namespace name must start with an ASCII letter and use only ASCII letters, digits, and `_`. Other characters become `_`. A name that starts with anything else, is a reserved word, or would shadow a built-in type such as `string` gets a `Service_` prefix: `My API` becomes `My_API`, `2API` becomes `Service_2API`, and `string` becomes `Service_string`.
+A namespace name must start with an ASCII letter and use only ASCII letters, digits, and `_`. Other characters become `_`. A name that starts with anything else, is a reserved word, or would shadow a built-in type such as `string` gets a `Service_` prefix: `My API` becomes `My_API`, `2API` becomes `Service_2API`, and `string` becomes `Service_string`. Each rewritten name is reported with one `normalized-value` warning that names the original name and the name that is written, whether the name came from `--namespace` or from the `info.title`.
 
 ## Requirements
 
@@ -125,9 +125,10 @@ components:
           $ref: "#/components/schemas/AccountRegistration"
 ```
 
-Output of `typespec-asyncapi-import asyncapi.yaml --output-dir imported`. The channel key `registrations` differs from its address, so the command prints one warning and uses the address as the channel identity:
+Output of `typespec-asyncapi-import asyncapi.yaml --output-dir imported`. The title `Account Notifications` is written as the namespace `Account_Notifications`, and the channel key `registrations` differs from its address, so the command prints two warnings and uses the address as the channel identity:
 
 ```text
+warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".
 warning normalized-value #/channels/registrations: Channel key becomes its address.
 ```
 
@@ -190,7 +191,7 @@ Warnings report what was skipped or rewritten. They go to standard error, one pe
 warning <code> #<pointer>: <message>
 ```
 
-The pointer is a JSON Pointer into the source document, for example `#/channels/registrations`.
+The pointer is a JSON Pointer into the source document, for example `#/channels/registrations`. A warning that concerns the whole document or a command-line option carries no pointer.
 
 | Code                | Meaning                                                                                  |
 | ------------------- | ---------------------------------------------------------------------------------------- |
@@ -199,6 +200,7 @@ The pointer is a JSON Pointer into the source document, for example `#/channels/
 
 Typical warnings:
 
+- A namespace name that was rewritten, for example `My API` as `My_API`.
 - Root, `info`, server, channel, message, or schema fields that have no TypeSpec equivalent, such as `tags` or bindings.
 - A channel with no operations, or a message that no imported operation uses.
 - A reusable definition under `components` that nothing references.

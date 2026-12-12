@@ -50,6 +50,34 @@ const inferredObject = (pointer: string) => ({
   message: "Schema declares no type; imported as an object from its keywords.",
 });
 
+/** The one warning of a root document whose title becomes its namespace. */
+const titleNamespace = {
+  code: "normalized-value",
+  pointer: "/info/title",
+  message: 'Namespace "Test Events" is emitted as "Test_Events".',
+};
+
+describe("namespace warnings", () => {
+  it("reports a rewritten namespace once and names both names", async () => {
+    const override = await importAsyncAPI(JSON.stringify(root), "My API");
+    expect(override.warnings).toStrictEqual([
+      {
+        code: "normalized-value",
+        pointer: "",
+        message: 'Namespace "My API" is emitted as "My_API".',
+      },
+    ]);
+    expect(override.source).toContain("namespace My_API;");
+
+    const fromTitle = await importAsyncAPI(JSON.stringify(root));
+    expect(fromTitle.warnings).toStrictEqual([titleNamespace]);
+    expect(fromTitle.source).toContain("namespace Test_Events;");
+
+    const kept = await importAsyncAPI(JSON.stringify(root), "Kept");
+    expect(kept.warnings).toStrictEqual([]);
+  });
+});
+
 describe("import graph and schema adapter", () => {
   it("resolves URI escapes and pointers without looking up inherited keys", () => {
     const doc = new ImportDocument(
@@ -135,6 +163,7 @@ describe("import graph and schema adapter", () => {
     const result = await importAsyncAPI(JSON.stringify(input));
     expect(result.warnings.map((warning) => warning.pointer)).toStrictEqual([
       "/id",
+      "/info/title",
       "/channels/test~1~0event/messages/message/payload/not",
     ]);
     expect(result.source).toContain('@operationId("send-event")');
@@ -192,6 +221,7 @@ describe("import graph and schema adapter", () => {
     const result = await importAsyncAPI(JSON.stringify(input));
     expect(result.source).not.toContain("Unused");
     expect(result.warnings).toStrictEqual([
+      titleNamespace,
       expect.objectContaining({ pointer: "/components/messages/Unused" }),
     ]);
   });
@@ -223,6 +253,7 @@ describe("import graph and schema adapter", () => {
       }),
     );
     expect(result.warnings).toStrictEqual([
+      titleNamespace,
       inferredObject("/components/schemas/User"),
     ]);
     expect(result.source).toContain(
@@ -248,9 +279,11 @@ describe("import graph and schema adapter", () => {
     });
     const result = await importAsyncAPI(JSON.stringify(input));
     const nested = `${payloadPointer}/properties/nested`;
-    expect(result.warnings).toStrictEqual(
-      [nested, `${nested}/properties/deeper`].map(inferredObject),
-    );
+    expect(result.warnings).toStrictEqual([
+      titleNamespace,
+      inferredObject(nested),
+      inferredObject(`${nested}/properties/deeper`),
+    ]);
     expect(result.source).toContain(
       [
         "  nested?: {",
@@ -274,6 +307,7 @@ describe("import graph and schema adapter", () => {
       }),
     );
     expect(result.warnings).toStrictEqual([
+      titleNamespace,
       inferredObject("/components/schemas/Labels"),
     ]);
     expect(result.source).toContain(
@@ -284,7 +318,10 @@ describe("import graph and schema adapter", () => {
   it("imports an inline payload schema that declares no type", async () => {
     const input = document({ properties: { id: { type: "string" } } });
     const result = await importAsyncAPI(JSON.stringify(input));
-    expect(result.warnings).toStrictEqual([inferredObject(payloadPointer)]);
+    expect(result.warnings).toStrictEqual([
+      titleNamespace,
+      inferredObject(payloadPointer),
+    ]);
     expect(result.source).toContain(
       ["model message {", "  id?: string;", "}"].join("\n"),
     );
@@ -367,8 +404,9 @@ describe("import graph and schema adapter", () => {
       },
     };
     const result = await importAsyncAPI(JSON.stringify(input));
-    expect(result.warnings).toStrictEqual(
-      [
+    expect(result.warnings).toStrictEqual([
+      titleNamespace,
+      ...[
         ["/servers/production", "Reusable server is inlined."],
         ["/operations/sendEvent", "Reusable operation is inlined."],
         ["/channels/events", "Reusable channel is inlined."],
@@ -389,7 +427,7 @@ describe("import graph and schema adapter", () => {
         pointer,
         message,
       })),
-    );
+    ]);
     expect(result.source).toContain('@server("production"');
   });
 
@@ -401,7 +439,7 @@ describe("import graph and schema adapter", () => {
       additionalProperties: false,
     });
     const result = await importAsyncAPI(JSON.stringify(input));
-    expect(result.warnings).toStrictEqual([]);
+    expect(result.warnings).toStrictEqual([titleNamespace]);
     expect(result.source).toContain(
       '@jsonSchemaExtension("additionalProperties", false)',
     );

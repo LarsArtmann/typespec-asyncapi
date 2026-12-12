@@ -45,6 +45,11 @@ function ownPackageVersion(): string {
   return manifest.version;
 }
 
+/** The ` #<pointer>` suffix of a message, empty for the whole document. */
+function locationOf(pointer: string): string {
+  return pointer === "" ? "" : ` #${pointer}`;
+}
+
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -74,7 +79,7 @@ async function main(): Promise<void> {
   );
   for (const warning of result.warnings) {
     console.error(
-      `warning ${warning.code} #${warning.pointer}: ${warning.message}`,
+      `warning ${warning.code}${locationOf(warning.pointer)}: ${warning.message}`,
     );
   }
   await mkdir(outputDir, { recursive: true });
@@ -100,9 +105,7 @@ async function main(): Promise<void> {
 // oxlint-disable-next-line node/no-top-level-await -- The executable is not a library entry point.
 await main().catch((error: unknown) => {
   const location =
-    error instanceof ImportInputError && error.pointer
-      ? ` #${error.pointer}`
-      : "";
+    error instanceof ImportInputError ? locationOf(error.pointer) : "";
   console.error(
     `typespec-asyncapi-import${location}: ${error instanceof Error ? error.message : String(error)}`,
   );

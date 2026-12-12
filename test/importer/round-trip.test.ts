@@ -203,6 +203,12 @@ operations:
     const result = await importAsyncAPI(input);
     await expectSnapshot(result.source, "account-events");
     expect(result.warnings).toStrictEqual([
+      {
+        code: "normalized-value",
+        message:
+          'Namespace "Account Notifications" is emitted as "Account_Notifications".',
+        pointer: "/info/title",
+      },
       expect.objectContaining({
         code: "normalized-value",
         pointer: "/channels/registrations",
