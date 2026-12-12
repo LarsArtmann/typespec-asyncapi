@@ -119,7 +119,7 @@ Tests use **vitest** with the TypeSpec compiler testing API (`createTester`). Al
 ### Key Tests
 
 - `test/golden/` — golden-file locks (livesession-xyd, channel-bindings, polymorphism, reusable-components, server-security, plus `lock-fixtures.test.ts` byte-locking named-union `oneOf`, template-instantiation `PageUser` output, and `@protocol` kafka/http/ws bindings). Regenerate via `bun run scripts/regenerate-golden.ts` after intentional fixture/output changes
-- `test/compliance/` — AsyncAPI 3.1.0 spec compliance suite (~270 tests, 18+ files), all AJV-validated via `compileAndValidateOrThrow()`
+- `test/compliance/` — AsyncAPI 3.1.0 spec compliance suite (35 files; the test count is derived, never typed — `stats.complianceTests` in `website/src/data/stats.ts` counts the `it(`/`test(` declarations here, 368 on 2026-12-12), all AJV-validated via `compileAndValidateOrThrow()`
 - `test/property/emitter-properties.test.ts` (P1–P8: AJV validity, own-property `$ref` integrity, determinism, split-schemas graph, channel keys, discriminated families) and `test/property/payload-shapes.test.ts` (P9: non-object return types, P10: keys named like `Object.prototype` members, P11: indexed generics) — fast-check invariants over randomly generated specs
 - `test/realworld/` — external repo patterns + canonical AsyncAPI spec ports + golden regression guard
 - `test/integration/`, `test/e2e/`, `test/external/`, `test/bdd/`, `test/benchmark/`, `test/domain/`, `test/unit/`, `test/decorators/` — see FEATURES.md for the inventory
