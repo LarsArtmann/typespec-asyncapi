@@ -14,10 +14,23 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import pkg from "../../package.json" with { type: "json" };
+import { fileErrorMessage } from "../../src/importer/diagnostics.js";
 import { importerBin as bin, runBin } from "./cli-test-utils.js";
 
 function run(...args: string[]) {
   return runBin(bin, ...args);
+}
+
+/** Run a check inside a fresh temporary directory and remove it afterwards. */
+async function inScratchDir(
+  check: (dir: string) => Promise<void>,
+): Promise<void> {
+  const dir = await mkdtemp(join(tmpdir(), "asyncapi-import-"));
+  try {
+    await check(dir);
+  } finally {
+    await rm(dir, { force: true, recursive: true });
+  }
 }
 
 describe("published importer command", () => {
@@ -326,5 +339,181 @@ syncBuiltinESMExports();
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
+  }, 35_000);
+});
+
+describe("namespace warnings", () => {
+  it("warns about a rewritten --namespace and still writes the file", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(
+        input,
+        "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }",
+      );
+      const output = join(dir, "output");
+      expect(
+        run(input, "--output-dir", output, "--namespace", "1abc"),
+      ).toMatchObject({
+        status: 0,
+        stdout: "",
+        stderr:
+          'warning normalized-value: Namespace "1abc" is emitted as "Service_1abc".\n',
+      });
+      await expect(
+        readFile(join(output, "main.tsp"), "utf8"),
+      ).resolves.toContain("namespace Service_1abc;");
+    });
+  }, 35_000);
+
+  it("names the title as the source of a rewritten namespace", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(
+        input,
+        "asyncapi: 3.1.0\ninfo: { title: Account Notifications, version: '1' }",
+      );
+      const output = join(dir, "output");
+      expect(run(input, "--output-dir", output)).toMatchObject({
+        status: 0,
+        stdout: "",
+        stderr:
+          'warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".\n',
+      });
+      await expect(
+        readFile(join(output, "main.tsp"), "utf8"),
+      ).resolves.toContain("namespace Account_Notifications;");
+    });
+  }, 35_000);
+});
+
+describe("input file errors", () => {
+  const failure = (input: string, reason: string) => ({
+    status: 1,
+    stdout: "",
+    stderr: `typespec-asyncapi-import: Cannot read '${input}': ${reason}\n`,
+  });
+
+  it("names the missing file and what to pass instead", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "missing.yaml");
+      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+        failure(
+          input,
+          "no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file",
+        ),
+      );
+      await expect(readdir(dir)).resolves.toStrictEqual([]);
+    });
+  }, 35_000);
+
+  it("names the directory and that a file is required", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input");
+      await mkdir(input);
+      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+        failure(input, "it is a directory; pass the path of a file"),
+      );
+    });
+  }, 35_000);
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "names the unreadable file and how to make it readable",
+    async () => {
+      await inScratchDir(async (dir) => {
+        const input = join(dir, "input.yaml");
+        await writeFile(input, "asyncapi: 3.1.0\n", { mode: 0o000 });
+        expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+          failure(input, "permission denied; make the file readable"),
+        );
+      });
+    },
+    35_000,
+  );
+
+  it("keeps the message of Node for any other read error", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(input, "asyncapi: 3.1.0\n");
+      const preload = `
+        import fs from "node:fs/promises";
+        import { syncBuiltinESMExports } from "node:module";
+        fs.readFile = async () => {
+          throw Object.assign(new Error("Simulated I/O error"), { code: "EIO" });
+        };
+        syncBuiltinESMExports();
+      `;
+      expect(
+        spawnSync(
+          process.execPath,
+          [
+            "--import",
+            `data:text/javascript,${encodeURIComponent(preload)}`,
+            bin,
+            input,
+            "--output-dir",
+            join(dir, "output"),
+          ],
+          { encoding: "utf8", timeout: 15_000 },
+        ),
+      ).toMatchObject({
+        status: 1,
+        stderr: "typespec-asyncapi-import: Simulated I/O error\n",
+      });
+    });
+  }, 35_000);
+});
+
+describe("fileErrorMessage", () => {
+  it.each([
+    [
+      "ENOENT",
+      "no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file",
+    ],
+    ["EISDIR", "it is a directory; pass the path of a file"],
+    ["EACCES", "permission denied; make the file readable"],
+  ])("maps %s to one sentence", (code, reason) => {
+    expect(fileErrorMessage(code, "/x/api.yaml")).toBe(
+      `Cannot read '/x/api.yaml': ${reason}.`,
+    );
+  });
+
+  it("leaves every other error to its own message", () => {
+    expect(fileErrorMessage("EIO", "/x/api.yaml")).toBeUndefined();
+    expect(fileErrorMessage(undefined, "/x/api.yaml")).toBeUndefined();
+  });
+});
+
+describe("YAML errors", () => {
+  const rejection = (detail: string) => ({
+    status: 1,
+    stdout: "",
+    stderr: `typespec-asyncapi-import: The input is not valid YAML or JSON: ${detail}\n`,
+  });
+
+  it("reports the code and position of a tab indentation without its line", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(input, "asyncapi: 3.1.0\ninfo:\n\ttitle: Events\n");
+      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+        rejection("TAB_AS_INDENT at line 3, column 1"),
+      );
+      await expect(readdir(dir)).resolves.toStrictEqual(["input.yaml"]);
+    });
+  }, 35_000);
+
+  it("does not echo 64 binary bytes", async () => {
+    await inScratchDir(async (dir) => {
+      const input = join(dir, "input.yaml");
+      await writeFile(
+        input,
+        Buffer.from(
+          "2749193b9fa877c2822633801f13303c6cf9808e95d3434f4b968d408a481eee051e4102e6822adf2b879f2e7d48d48b120b8ce82cf4eeac34361e33336508d3",
+          "hex",
+        ),
+      );
+      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+        rejection("MISSING_CHAR at line 1, column 61"),
+      );
+    });
   }, 35_000);
 });
