@@ -22,15 +22,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   schema with neither a supported type nor object keywords is still rejected,
   and an unsupported `type` such as `unset` is rejected even next to object
   keywords.
+- Import CLI: `--version` prints the version of the installed package and
+  exits successfully (#324). It also wins over `--help` when both are given.
 - `info.description` falls back to the `@doc` of the service namespace when
   no `description` emitter option is given (#315). Before, a `@doc` on the
   namespace was never emitted and the option was the only way to set the
   document description. The option still wins when both are present, and
   `info` carries no `description` when neither is given. The emitter options
   reference page documents the precedence.
-- `pnpm run release:preflight`, run inside `nix develop` on the pushed commit
-  that carries a new version: the checks a tree must pass before it is
-  tagged, stopping at the first failure with the problem and its fix. It
+- `pnpm run release:preflight`, run inside `nix develop` once the new version
+  is pushed: the checks a tree must pass before it is tagged, stopping at the
+  first failure with the problem and its fix. It
   verifies a clean working tree, a checkout on `master` that equals
   `origin/master`, TypeScript 6.0.3 pinned in both manifests, a release tag
   that does not exist yet, a lockfile in sync with the manifests, a clean
@@ -69,15 +71,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Emitted documents no longer contain text nobody wrote (#317). A server
-  without a `description` (`@server` or `@reusableServer`) was emitted with
-  `description: "Server for <namespace>"`; it now has no `description`. A
-  message whose `@message` config has no `description` was emitted with
-  `summary: "Message <name>"`; it now has no `summary` unless you wrote one.
-  The `description` of `@message` still becomes the `summary`, and a `@doc`
-  on the `@message` model becomes the `summary` as well, where the fabricated
-  text used to hide it. This changes the emitted document for every spec
-  that showed one of these placeholders.
+- Two texts that nobody wrote are gone from emitted documents (#317). A
+  server without a `description` (`@server` or `@reusableServer`) was emitted
+  with `description: "Server for <namespace>"`; it now has no `description`.
+  A model that `@message` or `@messageId` registers as a message was emitted
+  with `summary: "Message <name>"` unless its config had a `description`; it
+  now has no `summary` unless you wrote one. The `description` of `@message`
+  still becomes the `summary`, and a `@doc` on the model becomes the
+  `summary` as well, where the fabricated text used to hide it. This changes
+  the emitted document for every spec that showed one of these placeholders.
+  Other defaults, such as the description of a server variable or of a
+  channel parameter, are unchanged.
 - The TypeSpec family moves to 1.18. The peer range of `@typespec/compiler`
   is `^1.18.0` (was `^1.17.0`), that of the optional `@typespec/openapi3`
   peer is `^1.18.0` (was `^1.17.0`) and that of `@typespec/versioning` is
@@ -88,6 +92,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the examples use the same versions. The Import CLI now asks for
   `@typespec/openapi3@^1.18.0` when its schema converter is missing, and the
   README says the same.
+- `css-what` is overridden to `^8.1.0` (website build only), the first
+  version patched against three selector-parsing advisories; the svgo and
+  css-select chain still asks for 7.x.
 - The `minimatch` override floor rises from `^11.0.9` to `^11.0.10`
   (GHSA-3924-r96c-gp9w, dev-only ESLint chain), and the `tar` override and
   its 17 audit dismissals are removed: `@typespec/compiler` 1.18 depends on
