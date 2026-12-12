@@ -219,6 +219,29 @@ describe("operation with a message parameter", () => {
     });
   });
 
+  it("keys an inline reply payload by the operation", async () => {
+    const doc = await compile(`
+      namespace Demo;
+      ${orderModels}
+      @channel("orders")
+      @publish
+      op placeOrder(order: Order): Receipt[];
+    `);
+
+    expect(doc.operations.placeOrder.messages).toStrictEqual([
+      { $ref: "#/channels/orders/messages/Order" },
+    ]);
+    expect(doc.operations.placeOrder.reply).toStrictEqual({
+      messages: [{ $ref: "#/channels/orders/messages/placeOrder" }],
+    });
+    expect(
+      inlineObject(doc.components.messages.placeOrder, "placeOrder").payload,
+    ).toStrictEqual({
+      items: { $ref: "#/components/schemas/Receipt" },
+      type: "array",
+    });
+  });
+
   it("expands a discriminated base model parameter to one message per variant", async () => {
     const doc = await compile(`
       namespace Demo;
