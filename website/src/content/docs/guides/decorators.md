@@ -38,6 +38,8 @@ Reserved words cannot be keys in `#{}` literals (`model`, `enum`, `default`, ...
 | `@publish` / `@subscribe`      | Operation | Marks operation as send / receive                 |
 | `@reply(replyModel, address?)` | Operation | Operation reply with message reference            |
 
+An operation also documents its channel: the `@doc`, `@summary` and `@tags` of a `@channel` operation become the channel's `description`, `summary` and `tags`, and when several operations share a channel the last one that carries them wins. This copy is deliberate: no decorator targets a channel on its own, so a channel is documented through one of its operations.
+
 ## Servers
 
 | Decorator                       | Target    | Purpose                                                                    |
