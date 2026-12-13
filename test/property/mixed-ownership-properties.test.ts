@@ -17,13 +17,29 @@
  */
 
 import fc from "fast-check";
+import { NodeHost } from "@typespec/compiler";
+import type { Diagnostic, Program } from "@typespec/compiler";
+import { findTestPackageRoot } from "@typespec/compiler/testing";
+import { existsSync } from "node:fs";
+import { realpath } from "node:fs/promises";
+import { join } from "node:path";
 import { compileAsyncAPI } from "../utils/test-helpers.js";
+import type { buildAsyncAPIDocument as buildDocument } from "../../src/document-builder.js";
+import type {
+  HttpRouteFacts,
+  loadHttpRouteFacts as loadRouteFacts,
+} from "../../src/builders/http-route-facts.js";
+import type { consolidateAsyncAPIState as consolidateState } from "../../src/state.js";
 
 const SEED = Number(
   // eslint-disable-next-line node/no-process-env -- FC_SEED is the documented reproduction override
   process.env["FC_SEED"] ?? 20_261_003,
 );
 const RUNS = 20;
+
+const isBuilt = existsSync(
+  new URL("../../dist/src/document-builder.js", import.meta.url),
+);
 
 interface MixedSpec {
   readonly httpLoaded: boolean;
@@ -158,6 +174,87 @@ function expectedChannels(spec: MixedSpec): string[] {
   return channels.toSorted();
 }
 
+function excludedBareOps(spec: MixedSpec): number {
+  const eventsExist = spec.eventsInside + spec.eventsOutside > 0;
+  return spec.httpLoaded && eventsExist ? spec.bareInside + spec.restOps : 0;
+}
+
+interface BuiltEmitter {
+  readonly consolidateAsyncAPIState: typeof consolidateState;
+  readonly buildAsyncAPIDocument: typeof buildDocument;
+  readonly loadHttpRouteFacts: typeof loadRouteFacts;
+}
+
+async function loadBuiltEmitter(): Promise<BuiltEmitter> {
+  const packageRoot = await findTestPackageRoot(import.meta.url);
+  const importBuilt = async (path: string): Promise<unknown> =>
+    NodeHost.getJsImport(
+      await realpath(join(packageRoot, "dist", "src", path)),
+    );
+  const [state, builder, facts] = await Promise.all([
+    importBuilt("state.js"),
+    importBuilt("document-builder.js"),
+    importBuilt("builders/http-route-facts.js"),
+  ]);
+  return {
+    ...(state as Pick<BuiltEmitter, "consolidateAsyncAPIState">),
+    ...(builder as Pick<BuiltEmitter, "buildAsyncAPIDocument">),
+    ...(facts as Pick<BuiltEmitter, "loadHttpRouteFacts">),
+  };
+}
+
+interface OwnershipRun {
+  readonly channels: string[];
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+function assembleDocument(
+  emitter: BuiltEmitter,
+  program: Program,
+  httpRouteFacts?: HttpRouteFacts,
+): OwnershipRun {
+  const reported = program.diagnostics.length;
+  const document = emitter.buildAsyncAPIDocument({
+    state: emitter.consolidateAsyncAPIState(program),
+    options: {},
+    program,
+    schemas: {},
+    ...(httpRouteFacts === undefined ? {} : { httpRouteFacts }),
+    inlineSchemaOf: () => ({}),
+  });
+  return {
+    channels: Object.keys(document.channels ?? {}).toSorted(),
+    diagnostics: program.diagnostics.slice(reported),
+  };
+}
+
+function reportedWith(run: OwnershipRun, code: string): readonly Diagnostic[] {
+  return run.diagnostics.filter((d) => d.code?.endsWith(code));
+}
+
+const geometrySpec = `
+  import "@typespec/http";
+  import "@lars-artmann/typespec-asyncapi";
+
+  using TypeSpec.Http;
+  using TypeSpec.AsyncAPI;
+
+  @service(#{title: "Mixed"})
+  @route("/api")
+  namespace Svc {
+    @route("/rest")
+    @get
+    op restOp(): string;
+
+    op bareIn(): string;
+  }
+
+  namespace Evt {
+    @subscribe
+    op evOut(): string;
+  }
+`;
+
 describe("property: mixed-emitter ownership invariants", () => {
   it("random mixed specs: channels == decorated events + unclaimed bare ops", async () => {
     await fc.assert(
@@ -172,16 +269,7 @@ describe("property: mixed-emitter ownership invariants", () => {
           diagnostics.filter((d) => d.code?.endsWith(code)).length;
 
         // O1 complement: every excluded bare op is signaled.
-        const excludedCount =
-          spec.bareInside *
-            (spec.httpLoaded && spec.eventsInside + spec.eventsOutside > 0
-              ? 1
-              : 0) +
-          spec.restOps *
-            (spec.httpLoaded && spec.eventsInside + spec.eventsOutside > 0
-              ? 1
-              : 0);
-        expect(countByCode("bare-op-assumed-rest")).toBe(excludedCount);
+        expect(countByCode("bare-op-assumed-rest")).toBe(excludedBareOps(spec));
 
         // Event-op warning: one per affected namespace.
         const eventWarningExpected =
@@ -194,3 +282,110 @@ describe("property: mixed-emitter ownership invariants", () => {
     );
   }, 120_000);
 });
+
+describe.skipIf(!isBuilt)(
+  "property: ownership without a readable http route table (skipped when dist/ is not built)",
+  () => {
+    describe("namespace geometry in place of the route table", () => {
+      it("one mixed spec: keeps the channels and reports the inference", async () => {
+        const emitter = await loadBuiltEmitter();
+        const { program } = await compileAsyncAPI(geometrySpec);
+        const byRouteTable = assembleDocument(
+          emitter,
+          program,
+          await emitter.loadHttpRouteFacts(program),
+        );
+        const byGeometry = assembleDocument(emitter, program);
+
+        expect(byRouteTable.channels).toStrictEqual(["evOut"]);
+        expect(byGeometry.channels).toStrictEqual(["evOut"]);
+        expect(
+          reportedWith(byRouteTable, "bare-op-assumed-rest").map(
+            (d) => d.message,
+          ),
+        ).toStrictEqual([
+          "Operation 'restOp' was routed by @typespec/http as GET /api/rest and is therefore excluded from the AsyncAPI document. Rename it or add @publish/@subscribe if it is meant to be an event operation.",
+          "Operation 'bareIn' was routed by @typespec/http as GET /api and is therefore excluded from the AsyncAPI document. Rename it or add @publish/@subscribe if it is meant to be an event operation.",
+        ]);
+        expect(
+          reportedWith(byGeometry, "bare-op-assumed-rest").map(
+            (d) => d.message,
+          ),
+        ).toStrictEqual([
+          "Operation 'restOp' is assumed to be a REST operation because it is declared under the @service namespace 'Svc' and therefore excluded from the AsyncAPI document. Add @publish/@subscribe if it is meant to be an event operation.",
+          "Operation 'bareIn' is assumed to be a REST operation because it is declared under the @service namespace 'Svc' and therefore excluded from the AsyncAPI document. Add @publish/@subscribe if it is meant to be an event operation.",
+        ]);
+        expect(
+          reportedWith(byGeometry, "bare-op-inference-deprecated").map(
+            (d) => d.message,
+          ),
+        ).toStrictEqual([
+          "Bare operation ownership in mixed programs is inferred from namespace geometry because the @typespec/http route table was not readable. This inference is deprecated and will be removed in 2.0; operation 'restOp' was excluded based on containment in @service namespace 'Svc'.",
+        ]);
+        expect(
+          reportedWith(byRouteTable, "bare-op-inference-deprecated"),
+        ).toStrictEqual([]);
+        expect(byRouteTable.diagnostics).toHaveLength(2);
+        expect(byGeometry.diagnostics).toHaveLength(3);
+      }, 60_000);
+
+      it("random mixed specs: geometry ownership equals route-table ownership", async () => {
+        const emitter = await loadBuiltEmitter();
+        await fc.assert(
+          fc.asyncProperty(mixedSpecArbitrary, async (spec) => {
+            const source = renderSpec(spec);
+            const { asyncApiDoc, program } = await compileAsyncAPI(source);
+            const byRouteTable = assembleDocument(
+              emitter,
+              program,
+              await emitter.loadHttpRouteFacts(program),
+            );
+            const byGeometry = assembleDocument(emitter, program);
+
+            expect(byRouteTable.channels, `${source}`).toStrictEqual(
+              Object.keys(asyncApiDoc?.channels ?? {}).toSorted(),
+            );
+            expect(byGeometry.channels, `${source}`).toStrictEqual(
+              expectedChannels(spec),
+            );
+            expect(byGeometry.channels, `${source}`).toStrictEqual(
+              byRouteTable.channels,
+            );
+
+            const excluded = excludedBareOps(spec);
+            const inferred = reportedWith(byGeometry, "bare-op-assumed-rest");
+            expect(inferred, `${source}`).toHaveLength(excluded);
+            for (const diagnostic of inferred) {
+              expect(diagnostic.message, `${source}`).toContain(
+                "is assumed to be a REST operation",
+              );
+            }
+            expect(
+              reportedWith(byGeometry, "bare-op-inference-deprecated"),
+              `${source}`,
+            ).toHaveLength(excluded > 0 ? 1 : 0);
+            expect(byGeometry.diagnostics, `${source}`).toHaveLength(
+              excluded + (excluded > 0 ? 1 : 0),
+            );
+
+            const routed = reportedWith(byRouteTable, "bare-op-assumed-rest");
+            expect(routed, `${source}`).toHaveLength(excluded);
+            for (const diagnostic of routed) {
+              expect(diagnostic.message, `${source}`).toContain(
+                "was routed by @typespec/http as",
+              );
+            }
+            expect(
+              reportedWith(byRouteTable, "bare-op-inference-deprecated"),
+              `${source}`,
+            ).toStrictEqual([]);
+            expect(byRouteTable.diagnostics, `${source}`).toHaveLength(
+              excluded,
+            );
+          }),
+          { seed: SEED, numRuns: RUNS },
+        );
+      }, 120_000);
+    });
+  },
+);
