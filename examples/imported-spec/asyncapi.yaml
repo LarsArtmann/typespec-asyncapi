@@ -1,0 +1,103 @@
+asyncapi: 3.1.0
+info:
+  title: Order Events
+  version: 1.0.0
+defaultContentType: application/json
+servers:
+  broker:
+    description: The MQTT broker that hosts all order topics.
+    host: "{tenant}.broker.example.com:{port}"
+    protocol: mqtt
+    variables:
+      tenant:
+        default: acme
+        description: Tenant namespace of the broker account.
+      port:
+        enum:
+          - "1883"
+          - "8883"
+        default: "1883"
+        description: Secure connection (TLS) is available on port 8883.
+    protocolVersion: "5.0"
+channels:
+  orders.created:
+    address: orders.created
+    messages:
+      OrderCreated:
+        $ref: "#/components/messages/OrderCreated"
+    servers:
+      - $ref: "#/servers/broker"
+  orders/{orderId}/status:
+    address: orders/{orderId}/status
+    messages:
+      OrderStatusChanged:
+        name: OrderStatusChanged
+        contentType: application/json
+        summary: The status of an order changed.
+        payload:
+          $ref: "#/components/schemas/OrderStatusChanged"
+    servers:
+      - $ref: "#/servers/broker"
+operations:
+  publishOrderCreated:
+    action: send
+    channel:
+      $ref: "#/channels/orders.created"
+  subscribeOrderStatus:
+    action: receive
+    channel:
+      $ref: "#/channels/orders~1{orderId}~1status"
+components:
+  messages:
+    OrderCreated:
+      name: OrderCreated
+      contentType: application/json
+      summary: A customer placed an order.
+      payload:
+        $ref: "#/components/schemas/OrderCreated"
+  schemas:
+    OrderCreated:
+      properties:
+        orderId:
+          type: string
+        lines:
+          items:
+            $ref: "#/components/schemas/OrderLine"
+          type: array
+        placedAt:
+          type: string
+          format: date-time
+        note:
+          type: string
+      type: object
+      required:
+        - orderId
+        - lines
+        - placedAt
+    OrderLine:
+      properties:
+        sku:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+      type: object
+      required:
+        - sku
+        - quantity
+      description: One article of an order.
+    OrderStatusChanged:
+      properties:
+        status:
+          type: string
+          enum:
+            - pending
+            - shipped
+            - delivered
+        changedAt:
+          type: string
+          format: date-time
+      type: object
+      required:
+        - status
+        - changedAt

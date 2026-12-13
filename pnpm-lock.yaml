@@ -95,6 +95,15 @@ importers:
         specifier: ^5.0.5
         version: 5.1.0(@types/node@26.6.6)(jsdom@31.0.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  examples/imported-spec:
+    dependencies:
+      '@lars-artmann/typespec-asyncapi':
+        specifier: workspace:*
+        version: link:../..
+      '@typespec/compiler':
+        specifier: ^1.18.1
+        version: 1.18.1(@types/node@26.6.6)
+
   examples/kafka-orders:
     dependencies:
       '@lars-artmann/typespec-asyncapi':
