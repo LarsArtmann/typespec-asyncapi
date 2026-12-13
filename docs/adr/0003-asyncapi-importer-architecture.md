@@ -1,6 +1,6 @@
 # ADR 0003: Import AsyncAPI into TypeSpec through a separate conversion pipeline
 
-**Status:** Proposed
+**Status:** Accepted and implemented in 1.4.0 (PR #295); the outcome is recorded at the end of this record (2026-12-13)
 
 **Date:** 2026-11-18
 
@@ -132,6 +132,18 @@ Local evidence: [decorator definitions](../../lib/main.tsp), [operation discover
 - **Round-trip completeness before release:** not required to provide useful migration output. A supported subset plus actionable loss diagnostics is a smaller contract. The cost is a maintained support matrix and tests for both fidelity and deliberate omissions.
 
 Before implementation settles the CLI contract, decide which unmappable constructs are fatal versus warnings, whether to expose a strict mode, and whether non-3.1 inputs should get an explicit upgrade path. Independent channel IDs, message/payload separation, and additional metadata should be evaluated as emitter changes separately from the initial import scope.
+
+## Outcome (2026-12-13)
+
+The decision above was implemented in 1.4.0 (PR #295, merged 2026-12-05). The earlier sections are the proposal as written on 2026-11-18; this section records what shipped.
+
+- **CLI:** `typespec-asyncapi-import <path> --output-dir <directory> [--namespace <name>]`, plus `--version` and `--help`. It writes one formatted `main.tsp` and never overwrites an existing file. A rejection exits with status 1 and writes nothing.
+- **Pipeline (`src/importer/`):** `input.ts` parses YAML 1.2 or JSON and resolves document-local `$ref`; `graph.ts` and `servers.ts` map the AsyncAPI graph; `schema-source.ts` and `schema-adapter.ts` project payload schemas into a minimal OpenAPI 3.1 document and convert them with `convertOpenAPI3Document` of the optional peer `@typespec/openapi3`, which is the first option of the reuse list above; `source.ts` allocates identifiers and renders values; `cli.ts` is the executable.
+- **Diagnostics:** two warning codes, `unsupported-field` and `normalized-value`, each printed with a JSON Pointer when it has one; a rejected input is an `ImportInputError`. They are CLI lines, not compiler diagnostics.
+- **Mapped:** root `info`, `defaultContentType`, servers with their variables, channels, send and receive operations, and named object payloads. Reusable definitions are inlined where they are used, with a warning. A named schema without a supported `type` is imported as an object when it carries object keywords (#316).
+- **Messages:** a namespace the importer rewrites is reported with one warning that names both names, a file it cannot read is one sentence with the path and the fix, and a document that is not valid YAML or JSON reports the parser's code and position instead of echoing the input (#329).
+- **Not shipped:** independent channel IDs (#319) and the split of `schema-adapter.ts` and `graph.ts` (#328).
+- **Verification:** in-process tests under `test/importer/` (mapping, round trip, diagnostics), subprocess tests of the built executable in `test/importer/cli.test.ts`, and `test/importer/cli-reference.test.ts`, which locks the reference page to `--help`, the warning codes and the quoted rejection messages.
 
 [upstream]: https://github.com/microsoft/typespec/tree/3b98b20aef4f9765d74eb637a1b0cc3688800e37/packages/openapi3
 [revision]: https://github.com/microsoft/typespec/commit/3b98b20aef4f9765d74eb637a1b0cc3688800e37
