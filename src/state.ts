@@ -181,12 +181,16 @@ export interface DefaultContentTypeData {
   contentType: string;
 }
 
+export type ReplyAddress =
+  | { readonly kind: "runtime"; readonly location: string }
+  | { readonly kind: "channel"; readonly address: string };
+
 /**
  * Operation Reply State Data
  */
 export interface OperationReplyData {
   messageName: string;
-  address?: string;
+  address?: ReplyAddress;
 }
 
 // === REUSABLE COMPONENT STATE DATA ===

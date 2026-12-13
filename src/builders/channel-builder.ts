@@ -67,6 +67,20 @@ export function channelAddressOf(
   return getOwn(ctx.channels, channelKey)?.address ?? channelKey;
 }
 
+export function ensureChannelWithAddress(
+  ctx: DocumentBuildContext,
+  address: string,
+): string {
+  const existing = Object.keys(ctx.channels).find(
+    (key) => getOwn(ctx.channels, key)?.address === address,
+  );
+  if (existing !== undefined) {
+    return existing;
+  }
+  ensureChannel(ctx, address);
+  return address;
+}
+
 /**
  * Register a message in both the global messages map and the channel. A
  * message registered earlier is kept as it is.

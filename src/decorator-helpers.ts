@@ -13,7 +13,7 @@ import type {
 import { $lib } from "./lib.js";
 import { PROTOCOL_LIST } from "./constants/protocols.js";
 import type { JsonSchema, Tag } from "./domain/models/asyncapi-document.js";
-import type { MessageConfigData } from "./state.js";
+import type { MessageConfigData, ReplyAddress } from "./state.js";
 
 // === DIAGNOSTIC HELPERS ===
 
@@ -167,6 +167,18 @@ export function validateNameAndRun(opts: {
     return;
   }
   opts.onValid(opts.name);
+}
+
+const REPLY_RUNTIME_EXPRESSION =
+  /^\$message\.(?:header|payload)#(?:\/(?:[^/~]|~[01])*)*/u;
+
+export function classifyReplyAddress(
+  address: string,
+): ReplyAddress | undefined {
+  if (REPLY_RUNTIME_EXPRESSION.test(address)) {
+    return { kind: "runtime", location: address };
+  }
+  return address.startsWith("$") ? undefined : { kind: "channel", address };
 }
 
 // === URL VALIDATION ===

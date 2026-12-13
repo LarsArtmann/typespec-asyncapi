@@ -34,7 +34,9 @@ import {
   storeTags,
 } from "./state-writers.js";
 import type { Tag } from "./domain/models/asyncapi-document.js";
+import type { ReplyAddress } from "./state.js";
 import {
+  classifyReplyAddress,
   extractConfigRecord,
   extractMessageConfig,
   normalizeTagItem,
@@ -253,9 +255,24 @@ export function $reply(
     return;
   }
   storeOperationReply(context.program, target, {
-    address: typeof address === "string" ? address : undefined,
+    address: replyAddressOf(context, target, address),
     messageName: replyModel.name,
   });
+}
+
+function replyAddressOf(
+  context: DecoratorContext,
+  target: Operation,
+  address: unknown,
+): ReplyAddress | undefined {
+  if (typeof address !== "string" || address === "") {
+    return undefined;
+  }
+  const classified = classifyReplyAddress(address);
+  if (classified === undefined) {
+    reportDiagnostic(context, "invalid-reply-address", target, { address });
+  }
+  return classified;
 }
 
 export const $operationId = makeStringIdDecorator<Operation>(

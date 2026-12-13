@@ -23,6 +23,7 @@ import type {
 import type { DiscoveredMessage, DiscoveredOp } from "./types.js";
 import {
   buildOperationMessageRef,
+  ensureChannelWithAddress,
   registerMessage,
 } from "./channel-builder.js";
 
@@ -173,14 +174,22 @@ function buildOperationReply(
   if (messages.length === 0) {
     return undefined;
   }
-  registerMessages(ctx, op.channelKey, messages);
+  const target = replyData?.address;
+  const channelKey =
+    target?.kind === "channel"
+      ? ensureChannelWithAddress(ctx, target.address)
+      : op.channelKey;
+  registerMessages(ctx, channelKey, messages);
   const reply: OperationReply = {
-    messages: messageRefs(op.channelKey, messages),
+    messages: messageRefs(channelKey, messages),
   };
-  if (replyData?.address) {
+  if (target?.kind === "runtime") {
     reply.address = {
-      location: replyData.address,
+      location: target.location,
     };
+  }
+  if (target?.kind === "channel") {
+    reply.channel = refChannel(channelKey);
   }
   return reply;
 }

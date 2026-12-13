@@ -266,6 +266,12 @@ export const $lib = createTypeSpecLibrary({
       },
       severity: "warning",
     },
+    "invalid-reply-address": {
+      messages: {
+        default: paramMessage`@reply address '${"address"}' starts with '$' but is not a runtime expression. Use a runtime expression such as '$message.header#/replyTo', or the address of the channel the reply goes to.`,
+      },
+      severity: "error",
+    },
   },
   name: "@lars-artmann/typespec-asyncapi",
   state: {

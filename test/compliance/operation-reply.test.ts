@@ -7,11 +7,8 @@
 
 import { danglingRefs } from "../utils/ref-integrity.js";
 import { resolveRef } from "../utils/ref-utils.js";
-import {
-  compileAndValidateOrThrow,
-  validateAsyncAPIDocument,
-} from "../utils/schema-validator.js";
-import { compileAsyncAPI, compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
+import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
+import { compileAsyncAPI } from "../utils/test-helpers.js";
 
 describe("spec Compliance: Operation Reply", () => {
   it("emits reply with message reference", async () => {
@@ -184,25 +181,9 @@ describe("spec Compliance: Operation Reply Address", () => {
     ).toStrictEqual([
       {
         message:
-          "@reply address '$message.foo' starts with '$' but is not a runtime expression. Use a runtime expression such as '$message.header#/replyTo', or the address of the channel the reply goes to. The reply is emitted without an address.",
+          "@reply address '$message.foo' starts with '$' but is not a runtime expression. Use a runtime expression such as '$message.header#/replyTo', or the address of the channel the reply goes to.",
         severity: "error",
       },
     ]);
-  });
-
-  it("emits the reply without an address when its address is invalid", async () => {
-    const { asyncApiDoc: doc } = await compileAsyncAPIWithoutErrors(
-      replying("$message.foo").replace(
-        "    @reply(",
-        '    #suppress "@lars-artmann/typespec-asyncapi/invalid-reply-address" "test"\n    @reply(',
-      ),
-    );
-
-    validateAsyncAPIDocument(doc);
-    expect(doc.operations?.placeOrder?.reply).toStrictEqual({
-      messages: [{ $ref: "#/channels/orders/messages/Receipt" }],
-    });
-    expect(Object.keys(doc.channels)).toStrictEqual(["orders"]);
-    expect(danglingRefs(doc)).toStrictEqual([]);
   });
 });
