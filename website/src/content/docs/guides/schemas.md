@@ -89,6 +89,22 @@ model OrderEvent extends BaseEvent { amount: decimal; }
 
 `OrderEvent` emits `allOf: [{ $ref: "#/components/schemas/BaseEvent" }]` with only its own properties. `@discriminator` adds the `discriminator` keyword and auto-adds the property to `required`.
 
+### Messages that share a payload model
+
+A message is a model. Two messages with the same payload and different metadata are therefore two models that extend the payload model and add no property:
+
+```typespec
+model User { id: string; name: string; }
+
+@message(#{ contentType: "application/json" })
+model UserCreated extends User {}
+
+@message(#{ contentType: "application/avro" })
+model UserDeleted extends User {}
+```
+
+`components.messages` gains `UserCreated` and `UserDeleted`, each with its own content type and a payload that references its own schema. Both schemas are `allOf: [{ $ref: "#/components/schemas/User" }]`, so `User` is declared once. A tool that does not compose `allOf` reads such a payload as an object without properties.
+
 ## Unions
 
 - All-model variants emit `oneOf` (exclusive); mixed variants (`string | int32`) emit `anyOf`
