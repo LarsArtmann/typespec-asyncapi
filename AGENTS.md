@@ -124,7 +124,7 @@ Tests use **vitest** with the TypeSpec compiler testing API (`createTester`). Al
 - `test/property/emitter-properties.test.ts` (P1–P8: AJV validity, own-property `$ref` integrity, determinism, split-schemas graph, channel keys, discriminated families) and `test/property/payload-shapes.test.ts` (P9: non-object return types, P10: keys named like `Object.prototype` members, P11: indexed generics) — fast-check invariants over randomly generated specs
 - `test/realworld/` — external repo patterns + canonical AsyncAPI spec ports + golden regression guard
 - `test/integration/`, `test/e2e/`, `test/external/`, `test/bdd/`, `test/benchmark/`, `test/domain/`, `test/unit/`, `test/decorators/` — see FEATURES.md for the inventory
-- `examples/` — 16 runnable pnpm-workspace examples; `pnpm run check-examples` compiles all with 0 diagnostics and AJV-validates each (enforced in CI)
+- `examples/` — 16 runnable pnpm-workspace examples (a new one is linked by `pnpm install --frozen-lockfile --offline` only: before that its compile fails with a bare `× Compiling` and no diagnostic, which is how `check-examples` reports it); `pnpm run check-examples` compiles all with 0 diagnostics and AJV-validates each (enforced in CI)
 
 ## Decorator Signatures
 
