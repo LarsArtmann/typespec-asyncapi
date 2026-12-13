@@ -46,7 +46,7 @@ operations:
   subscribeOrderStatus:
     action: receive
     channel:
-      $ref: "#/channels/orders~1{orderId}~1status"
+      $ref: "#/channels/orders~1%7BorderId%7D~1status"
 components:
   messages:
     OrderCreated:

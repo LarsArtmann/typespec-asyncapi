@@ -29,7 +29,7 @@ Output: `tsp-output/@lars-artmann/typespec-asyncapi/asyncapi.yaml`
 
 ## What the diff shows
 
-`asyncapi.yaml` is laid out the way the emitter writes its output, so the diff shows contract differences and no formatting noise. For a document of your own, expect key order and quoting to differ as well; compare the parsed documents instead of the bytes.
+`asyncapi.yaml` is laid out the way the emitter writes its output, so the diff shows contract differences and no formatting noise. For a document of your own, expect more: key order and quoting differ, and a `$ref` that spells `{` and `}` unencoded comes back as `%7B` and `%7D`. Compare the parsed documents instead of the bytes.
 
 What differs after the round trip, and why:
 
@@ -37,7 +37,6 @@ What differs after the round trip, and why:
 - **A channel message becomes reusable.** `OrderStatusChanged` is declared on its channel in the original. The emitter stores every message under `components.messages` and leaves a `$ref` in the channel.
 - **Each message gains a `title`.** It equals the `name`. The importer turns `name` into the `title` of `@message`, and the emitter writes that title to both fields.
 - **Operations list their messages.** The original operations have no `messages`, which means all messages of the channel. The emitter always writes the list.
-- **One `$ref` is spelled differently.** The reference to `orders/{orderId}/status` encodes `{` and `}` as `%7B` and `%7D`. Both pointers resolve to the same channel.
 
 Everything else is equal: `info`, `defaultContentType`, the server with its variables, the three schemas, and the `name`, `summary`, `contentType`, and `payload` of both messages.
 
