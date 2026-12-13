@@ -68,6 +68,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   of its 12 options: `contact`, `description`, `externalDocs`, `license` and
   `termsOfService` were missing. It lists every option now, and its drift
   test fails when a row is missing.
+- The Import CLI says what it rewrote and why it failed (#329). A namespace
+  it cannot emit as written, given with `--namespace` or derived from the
+  API title, is reported with one `normalized-value` warning that names both
+  names: `Namespace "1abc" is emitted as "Service_1abc".` A file it cannot
+  read prints one sentence with the path and the fix for a missing file, a
+  directory and an unreadable file, instead of Node's errno text. A document
+  that is not valid YAML or JSON reports the parser's code and position
+  (`MISSING_CHAR at line 1, column 61.`) instead of echoing the input, and
+  so does an alias that names no anchor. A warning without a location now
+  prints no `#`: `warning normalized-value: <message>`.
 
 ### Changed
 
