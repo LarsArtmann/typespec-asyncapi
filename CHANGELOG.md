@@ -27,6 +27,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   trip and lists the four contract differences to the re-emitted document
   (#327). A test locks `main.tsp` to the exact output of the Import CLI and
   the README to the one warning the import prints.
+- Messages that share one payload model are two models that extend it (#318).
+  The schemas guide and the domain language state the rule, a decision record
+  compares it with a payload decorator, and a compliance test locks the output:
+  two messages with their own content type and one declaration of the payload
+  schema. The Import CLI still rejects such a document.
+- Test locks for five gaps of the suite: enum arrays and the
+  standard collection templates, ids with spaces and special characters, the
+  ownership fallback of a mixed program without a route table, the `./shared`
+  export resolved from the published files, and both emitters of one program
+  validated together.
 - Import CLI: `--version` prints the version of the installed package and
   exits successfully (#324). It also wins over `--help` when both are given.
 - `info.description` falls back to the `@doc` of the service namespace when
