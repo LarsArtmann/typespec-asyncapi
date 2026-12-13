@@ -310,7 +310,7 @@ syncBuiltinESMExports();
       const file = join(dir, "input.yaml");
       const output = join(dir, "output");
       for (const [source, error] of [
-        ["asyncapi: [", /flow sequence/iu],
+        ["asyncapi: [", /BAD_INDENT at line 1, column 12/u],
         [
           "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }\nservers:\n  server:\n    $ref: https://example.test/server.yaml",
           /External references/u,
@@ -506,7 +506,7 @@ describe("input that does not parse", () => {
       await writeFile(input, "asyncapi: 3.1.0\ninfo:\n\ttitle: Events\n");
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
         failure(
-          "The input is not valid YAML or JSON: TAB_AS_INDENT at line 3, column 1",
+          "The input is not valid YAML or JSON: TAB_AS_INDENT at line 3, column 1.",
         ),
       );
       await expect(readdir(dir)).resolves.toStrictEqual(["input.yaml"]);
@@ -525,7 +525,7 @@ describe("input that does not parse", () => {
       );
       expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
         failure(
-          "The input is not valid YAML or JSON: MISSING_CHAR at line 1, column 61",
+          "The input is not valid YAML or JSON: MISSING_CHAR at line 1, column 61.",
         ),
       );
     });

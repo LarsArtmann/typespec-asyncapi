@@ -1,5 +1,7 @@
+import { YAMLParseError } from "yaml";
+
 import { importAsyncAPI } from "../../src/importer/convert.js";
-import { ImportDocument } from "../../src/importer/input.js";
+import { ImportDocument, yamlIssueMessage } from "../../src/importer/input.js";
 import { errorCodeOf } from "../../src/importer/diagnostics.js";
 import { extractSchemaDeclarations } from "../../src/importer/schema-source.js";
 
@@ -14,6 +16,39 @@ describe("errorCodeOf", () => {
     expect(errorCodeOf(nonString)).toBeUndefined();
     expect(errorCodeOf(new Error("x"))).toBeUndefined();
     expect(errorCodeOf("EEXIST")).toBeUndefined();
+  });
+});
+
+describe("input that does not parse", () => {
+  it("reports the code and position of an issue and nothing of the input", async () => {
+    await expect(importAsyncAPI("asyncapi: [")).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "The input is not valid YAML or JSON: BAD_INDENT at line 1, column 12.",
+    });
+    await expect(
+      importAsyncAPI("asyncapi: 3.1.0\ninfo:\n\ttitle: secret\n"),
+    ).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "The input is not valid YAML or JSON: TAB_AS_INDENT at line 3, column 1.",
+    });
+  });
+
+  it("reports a warning of the parser the same way", async () => {
+    await expect(
+      importAsyncAPI("%YAML 9.9\n---\nasyncapi: 3.1.0\n"),
+    ).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "The input is not valid YAML or JSON: BAD_DIRECTIVE at line 1, column 7.",
+    });
+  });
+
+  it("omits the position of an issue that has none", () => {
+    expect(
+      yamlIssueMessage(new YAMLParseError([0, 1], "BAD_INDENT", "x")),
+    ).toBe("The input is not valid YAML or JSON: BAD_INDENT.");
   });
 });
 

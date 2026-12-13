@@ -238,8 +238,9 @@ typespec-asyncapi-import #<pointer>: <message>
 | A path that does not exist                                                                                                      | `Cannot read '<path>': no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file.` |
 | A directory instead of a file                                                                                                   | `Cannot read '<path>': it is a directory; pass the path of a file.`                                |
 | A file the command is not allowed to read                                                                                       | `Cannot read '<path>': permission denied; make the file readable.`                                 |
+| YAML or JSON that does not parse                                                                                                | `The input is not valid YAML or JSON: <code> at line <line>, column <column>.`                     |
 
-YAML that does not parse, a missing `@typespec/openapi3` when schemas need it, and an existing `main.tsp` are reported the same way. A read error with another cause keeps the message of the operating system. Errors that concern the whole file carry no pointer.
+A missing `@typespec/openapi3` when schemas need it and an existing `main.tsp` are reported the same way. A read error with another cause keeps the message of the operating system. Errors that concern the whole file carry no pointer. A parse error names the code of the YAML parser, such as `BAD_INDENT` or `TAB_AS_INDENT`, and where the parser found it, never the text of the line.
 
 ## Exit status
 

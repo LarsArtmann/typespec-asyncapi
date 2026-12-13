@@ -1,4 +1,4 @@
-import { parseDocument } from "yaml";
+import { parseDocument, type YAMLError } from "yaml";
 import { escapePointerToken } from "../domain/json-pointer.js";
 import { fail, type ImportWarning } from "./diagnostics.js";
 
@@ -57,6 +57,17 @@ function decodeRef(ref: string, pointer: string): string[] {
     });
 }
 
+export function yamlIssueMessage(issue: YAMLError): string {
+  const { code } = issue;
+  const at = issue.linePos?.[0];
+  if (at === undefined) {
+    return `The input is not valid YAML or JSON: ${code}.`;
+  }
+  const line = String(at.line);
+  const column = String(at.col);
+  return `The input is not valid YAML or JSON: ${code} at line ${line}, column ${column}.`;
+}
+
 export class ImportDocument {
   readonly root: RecordValue;
   readonly warnings: ImportWarning[] = [];
@@ -66,7 +77,7 @@ export class ImportDocument {
     const yaml = parseDocument(source, { version: "1.2", stringKeys: true });
     const yamlIssue = yaml.errors[0] ?? yaml.warnings[0];
     if (yamlIssue) {
-      fail("", yamlIssue.message);
+      fail("", yamlIssueMessage(yamlIssue));
     }
     let data: unknown;
     try {
