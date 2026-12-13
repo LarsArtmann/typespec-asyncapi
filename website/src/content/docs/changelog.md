@@ -77,9 +77,9 @@ The full changelog lives in the repository:
 | Test suite  | vitest, property-based tests, and an AsyncAPI 3.1.0 compliance suite |
 | Coverage    | Gated at 75% per file                                                |
 | Decorators  | 32                                                                   |
-| Diagnostics | 40 codes                                                             |
+| Diagnostics | 44 codes (26 error + 18 warning)                                      |
 | Protocols   | 22 (bindings auto-generated from `@asyncapi/specs`)                  |
-| Examples    | 15 runnable projects, all CI-validated                               |
+| Examples    | 16 runnable projects, all CI-validated                               |
 | Output      | Validates against official AsyncAPI 3.1.0 JSON Schema                |
 
 ## Where to go next

@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   schema with neither a supported type nor object keywords is still rejected,
   and an unsupported `type` such as `unset` is rejected even next to object
   keywords.
+- `examples/imported-spec`: a hand-written AsyncAPI 3.1 document, the
+  TypeSpec the Import CLI writes for it, and a README that walks the round
+  trip and lists the four contract differences to the re-emitted document
+  (#327).
 - Import CLI: `--version` prints the version of the installed package and
   exits successfully (#324). It also wins over `--help` when both are given.
 - `info.description` falls back to the `@doc` of the service namespace when
@@ -63,7 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `writeOnly: true`. It is now documented as a table in the schema guide, and
   an expected case can be silenced with
   `#suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility"`. The
-  registry now holds 43 diagnostic codes (25 error + 18 warning).
+  registry now holds 44 diagnostic codes (26 error + 18 warning).
 - The emitter options reference page (`/reference/emitter-options`) listed 7
   of its 12 options: `contact`, `description`, `externalDocs`, `license` and
   `termsOfService` were missing. It lists every option now, and its drift
@@ -93,6 +97,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   least one such parameter, a non-`void` return type becomes
   `reply.messages`; without one the output is unchanged. An explicit
   `@publish(Message)` still decides the messages.
+- A reply names the channel it goes to (#332). The second argument of
+  `@reply` is either a runtime expression (`"$message.header#/replyTo"`,
+  emitted as `reply.address.location`) or the address of the channel the
+  reply goes to (`"orders/replies"`): the emitter then references that
+  channel in `reply.channel` and registers the reply messages on it, reusing
+  a channel with that address when one exists. Before, every second argument
+  was written as `reply.address.location`, so the README's own
+  `@reply(OrderConfirmation, "orders/replies")` produced a document that
+  failed the AsyncAPI 3.1 schema. A second argument that starts with `$` and
+  is not a runtime expression is a compile error, `invalid-reply-address`,
+  whose message shows both allowed forms.
 - Two texts that nobody wrote are gone from emitted documents (#317). A
   server without a `description` (`@server` or `@reusableServer`) was emitted
   with `description: "Server for <namespace>"`; it now has no `description`.
