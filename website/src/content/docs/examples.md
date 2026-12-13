@@ -1,6 +1,6 @@
 ---
 title: Examples
-description: 15 runnable TypeSpec projects covering Kafka, MQTT, WebSocket, reusable components, split schemas, and mixed REST/event systems.
+description: 16 runnable TypeSpec projects covering Kafka, MQTT, WebSocket, reusable components, split schemas, mixed REST/event systems, and an imported AsyncAPI document.
 head:
   - tag: meta
     attrs:
@@ -35,6 +35,7 @@ Every example is a self-contained TypeSpec project. CI compiles all of them with
 | [`websocket-chat`](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples/websocket-chat)           | WebSocket bindings (`method`/`query`), `@header`, `@correlationId`, `@reply` with a runtime-expression address, and generic `Page<T>` schema naming.                               |
 | [`reusable-components`](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples/reusable-components) | The `components.*` showcase: `@operationTrait`, `@messageTrait`, `@parameter`, `@reusableCorrelationId`, `@reusableBinding`, and `@useChannelServer`.                              |
 | [`split-schemas`](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples/split-schemas)             | Multi-file output: one file per schema, with every `$ref` rewritten to an external path.                                                                                           |
+| [`imported-spec`](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples/imported-spec)             | The adoption path of the import command: a hand-written AsyncAPI 3.1 document, the `main.tsp` generated from it, and the diff of the re-emitted document against the original.     |
 
 ## More examples
 
