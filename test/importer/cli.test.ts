@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import pkg from "../../package.json" with { type: "json" };
 import { fileErrorMessage } from "../../src/importer/diagnostics.js";
-import { importerBin as bin, runBin } from "./cli-test-utils.js";
+import { importerBin as bin, runBin, spawnCli } from "./cli-test-utils.js";
 
 function run(...args: string[]) {
   return runBin(bin, ...args);
@@ -230,9 +230,7 @@ syncBuiltinESMExports();
 `,
       );
       const runWithoutLinks = (...args: string[]) =>
-        spawnSync(process.execPath, ["--import", preload, bin, ...args], {
-          encoding: "utf8",
-        });
+        spawnCli(["--import", preload, bin, ...args]);
       const input = join(dir, "input.yaml");
       await writeFile(
         input,
@@ -429,21 +427,6 @@ describe("input file errors", () => {
     });
   }, 35_000);
 
-  it("names the unreadable file and how to make it readable", async (context) => {
-    if (process.platform === "win32" || process.getuid?.() === 0) {
-      context.skip();
-    }
-    await inScratchDir(async (dir) => {
-      const input = join(dir, "input.yaml");
-      await writeFile(input, "asyncapi: 3.1.0\n", { mode: 0o000 });
-      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-        failure(
-          `Cannot read '${input}': permission denied; make the file readable.`,
-        ),
-      );
-    });
-  }, 35_000);
-
   it("keeps the message of Node for any other read error", async () => {
     await inScratchDir(async (dir) => {
       const input = join(dir, "input.yaml");
@@ -457,24 +440,37 @@ describe("input file errors", () => {
         syncBuiltinESMExports();
       `;
       expect(
-        spawnSync(
-          process.execPath,
-          [
-            "--import",
-            `data:text/javascript,${encodeURIComponent(preload)}`,
-            bin,
-            input,
-            "--output-dir",
-            join(dir, "output"),
-          ],
-          { encoding: "utf8", timeout: 15_000 },
-        ),
+        spawnCli([
+          "--import",
+          `data:text/javascript,${encodeURIComponent(preload)}`,
+          bin,
+          input,
+          "--output-dir",
+          join(dir, "output"),
+        ]),
       ).toMatchObject({
         status: 1,
         stderr: "typespec-asyncapi-import: Simulated I/O error\n",
       });
     });
   }, 35_000);
+
+  describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "a file without read permission",
+    () => {
+      it("names the unreadable file and how to make it readable", async () => {
+        await inScratchDir(async (dir) => {
+          const input = join(dir, "input.yaml");
+          await writeFile(input, "asyncapi: 3.1.0\n", { mode: 0o000 });
+          expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+            failure(
+              `Cannot read '${input}': permission denied; make the file readable.`,
+            ),
+          );
+        });
+      }, 35_000);
+    },
+  );
 });
 
 describe("fileErrorMessage", () => {
