@@ -104,9 +104,7 @@ describe("spec Compliance: Operation Reply Address", () => {
 
     expect(doc.operations.placeOrder.reply).toStrictEqual({
       channel: { $ref: "#/channels/orders~1receipts" },
-      messages: [
-        { $ref: "#/channels/orders~1receipts/messages/Receipt" },
-      ],
+      messages: [{ $ref: "#/channels/orders~1receipts/messages/Receipt" }],
     });
     expect(doc.channels["orders/receipts"]).toStrictEqual({
       address: "orders/receipts",
