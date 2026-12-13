@@ -32,11 +32,11 @@ Reserved words cannot be keys in `#{}` literals (`model`, `enum`, `default`, ...
 
 ## Core messaging
 
-| Decorator                      | Target    | Purpose                                                                                                                          |
-| ------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `@channel(address, id?)`       | Operation | Defines a channel address and optional channel ID                                                                                |
-| `@publish` / `@subscribe`      | Operation | Marks operation as send / receive                                                                                                |
-| `@reply(replyModel, address?)` | Operation | Reply of a request-reply operation: its model first, then the return type's messages when a parameter is the operation's message |
+| Decorator                      | Target    | Purpose                                                                                                                                                                                                                                                   |
+| ------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@channel(address, id?)`       | Operation | Defines a channel address and optional channel ID                                                                                                                                                                                                         |
+| `@publish` / `@subscribe`      | Operation | Marks operation as send / receive                                                                                                                                                                                                                         |
+| `@reply(replyModel, address?)` | Operation | Reply of a request-reply operation: its model first, then the return type's messages when a parameter is the operation's message; its address is a runtime expression (`reply.address`) or the address of the channel the reply goes to (`reply.channel`) |
 
 An operation also documents its channel: the `@doc`, `@summary` and `@tags` of a `@channel` operation become the channel's `description`, `summary` and `tags`, and when several operations share a channel the last one that carries them wins. This copy is deliberate: no decorator targets a channel on its own, so a channel is documented through one of its operations.
 

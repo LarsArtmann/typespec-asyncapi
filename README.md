@@ -414,7 +414,7 @@ namespace SecureAPI;
 op placeOrder(order: Order): OrderConfirmation;
 ```
 
-The `order` parameter is the request and the return type is the response: `operations.placeOrder.messages` lists `Order`, and `operations.placeOrder.reply.messages` lists `OrderConfirmation` once — the `@reply` model comes first, and a message that the return type names again is not repeated. `reply.address` carries the address `@reply` gives. Without `@reply` the return type alone is the reply; an operation that returns `void` and has no `@reply` has no `reply` object.
+The `order` parameter is the request and the return type is the response: `operations.placeOrder.messages` lists `Order`, and `operations.placeOrder.reply.messages` lists `OrderConfirmation` once — the `@reply` model comes first, and a message that the return type names again is not repeated. The second argument of `@reply` says where the reply goes: a runtime expression such as `$message.header#/replyTo` becomes `reply.address.location`, and any other value is the address of the channel the reply goes to — `orders/replies` becomes `reply.channel`, a `$ref` to a channel of that address that carries the reply message. A value that starts with `$` but is no runtime expression is an error (`invalid-reply-address`). Without `@reply` the return type alone is the reply; an operation that returns `void` and has no `@reply` has no `reply` object.
 
 ## Development
 

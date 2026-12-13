@@ -57,6 +57,7 @@ What this declares:
 - An operation may also return an array, scalar, record or tuple (`op publishBatch(): Event[]`): the payload is then emitted as an inline schema and the message is named after the operation; `void` gives a message without a payload
 - An operation parameter is a message too: `op publishEvent(event: Event): void` lists `Event` just as the return type above does. A parameter that names a `{placeholder}` of the channel address (`orderId` for `orders/{orderId}`) is a channel parameter instead and is not a message
 - With such a parameter, the return type becomes the reply: `op placeOrder(order: Order): OrderConfirmation` lists `Order` under `operations.placeOrder.messages` and `OrderConfirmation` under `operations.placeOrder.reply.messages`. This is a behaviour change: operations with parameters used to list only their return type
+- The second argument of `@reply` says where the reply goes: a runtime expression such as `$message.header#/replyTo` becomes `reply.address`, and any other value is the address of the channel the reply goes to (`reply.channel`)
 
 ## 2. Compile
 

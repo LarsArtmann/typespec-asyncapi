@@ -124,9 +124,9 @@ extern dec bindings(target: Operation | Model | Namespace, value: {} | valueof R
 extern dec defaultContentType(target: Namespace, contentType: valueof string);
 
 /**
- * Define the reply for a request-reply operation: its model is the first reply message, and the messages of the return type follow when an operation parameter is the message
+ * Define the reply for a request-reply operation: its model is the first reply message and the messages of the return type follow when an operation parameter is the message; the address is a runtime expression such as "$message.header#/replyTo" or the address of the channel the reply goes to
  * @param replyModel The model representing the reply message payload
- * @param address Optional address location for the reply (e.g., "$message.header#/replyTo")
+ * @param address Where the reply goes: a runtime expression (e.g., "$message.header#/replyTo") that becomes the reply address, or the address of the channel the reply goes to
  */
 extern dec reply(target: Operation, replyModel: Model, address?: valueof string);
 
