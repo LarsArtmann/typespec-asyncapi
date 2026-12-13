@@ -6,8 +6,8 @@ export const stats = {
   "protocols": 22,
   "bindings": 19,
   "diagnostics": 44,
-  "examples": 15,
-  "complianceTests": 391
+  "examples": 16,
+  "complianceTests": 393
 } as const;
 
 export type Stats = typeof stats;
