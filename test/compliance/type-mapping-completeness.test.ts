@@ -6,7 +6,7 @@
  * Also covers tuple types, literal types, and all-optional models.
  */
 
-import { asJsonSchema } from "../utils/type-guards.js";
+import { asJsonSchema, inlineObject } from "../utils/type-guards.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 import type {
   ParsedAsyncAPIDocument,
@@ -427,6 +427,181 @@ describe("comprehensive type mapping through compilation", () => {
       `);
       const s = getProp(doc, "Event", "status");
       expect(s.enum).toStrictEqual(["pending", "active", "closed"]);
+    });
+  });
+
+  describe("array of enum types", () => {
+    it("maps Status[] to an array whose items $ref the enum schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed, pending }
+        model Event {
+          statuses: Status[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "statuses")).toStrictEqual({
+        type: "array",
+        items: { $ref: "#/components/schemas/Status" },
+      });
+      expect(getSchema(doc, "Status")).toStrictEqual({
+        type: "string",
+        enum: ["active", "closed", "pending"],
+      });
+    });
+
+    it("keeps explicit member values in the schema an enum array refers to", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status {
+          active: "is-active",
+          closed: "is-closed",
+        }
+        model Event {
+          statuses: Status[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getSchema(doc, "Status").enum).toStrictEqual([
+        "is-active",
+        "is-closed",
+      ]);
+    });
+
+    it("lets a scalar and an array property share one enum schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        model Event {
+          current: Status;
+          history: Status[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "current")).toStrictEqual({
+        $ref: "#/components/schemas/Status",
+      });
+      expect(
+        asJsonSchema(getProp(doc, "Event", "history").items, "items"),
+      ).toStrictEqual({ $ref: "#/components/schemas/Status" });
+      expect(Object.keys(doc.components!.schemas!)).toStrictEqual([
+        "Event",
+        "Status",
+      ]);
+    });
+
+    it("maps an enum array return type to an inline array payload", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        @channel("events")
+        op publish(): Status[];
+      `);
+      const message = inlineObject(
+        doc.components?.messages?.publish,
+        "message",
+      );
+      expect(inlineObject(message.payload, "payload")).toStrictEqual({
+        type: "array",
+        items: { $ref: "#/components/schemas/Status" },
+      });
+    });
+
+    it("maps a nested enum array to an array of arrays", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        model Event {
+          batches: Status[][];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      const outer = getProp(doc, "Event", "batches");
+      expect(outer.type).toBe("array");
+      const inner = asJsonSchema(outer.items, "items");
+      expect(inner.type).toBe("array");
+      expect(asJsonSchema(inner.items, "items.items")).toStrictEqual({
+        $ref: "#/components/schemas/Status",
+      });
+    });
+
+    it("keeps @doc and array constraints on the array, off the enum items", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        model Event {
+          @doc("Every status seen so far")
+          @minItems(1)
+          @maxItems(3)
+          statuses: Status[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "statuses")).toStrictEqual({
+        type: "array",
+        description: "Every status seen so far",
+        minItems: 1,
+        maxItems: 3,
+        items: { $ref: "#/components/schemas/Status" },
+      });
+    });
+
+    it("maps an array of string literals to an inline enum per item", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Event {
+          statuses: ("active" | "closed")[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "statuses")).toStrictEqual({
+        type: "array",
+        items: { type: "string", enum: ["active", "closed"] },
+      });
+    });
+  });
+
+  describe("stdlib collection templates of an enum", () => {
+    it("maps Array<Status> exactly like Status[]", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        model Event {
+          templated: Array<Status>;
+          plain: Status[];
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "templated")).toStrictEqual({
+        type: "array",
+        items: { $ref: "#/components/schemas/Status" },
+      });
+      expect(getProp(doc, "Event", "templated")).toStrictEqual(
+        getProp(doc, "Event", "plain"),
+      );
+    });
+
+    it("maps Record<Status> to an object whose values $ref the enum schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, closed }
+        model Event {
+          byName: Record<Status>;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "byName")).toStrictEqual({
+        type: "object",
+        additionalProperties: { $ref: "#/components/schemas/Status" },
+      });
     });
   });
 });
