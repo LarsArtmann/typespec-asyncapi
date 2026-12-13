@@ -11,10 +11,7 @@
 
 import { danglingRefs } from "../utils/ref-integrity.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
-import {
-  compileAsyncAPIWithoutErrors,
-  type ParsedAsyncAPIDocument,
-} from "../utils/test-helpers.js";
+import type { ParsedAsyncAPIDocument } from "../utils/test-helpers.js";
 import { inlineObject } from "../utils/type-guards.js";
 
 async function compile(source: string): Promise<ParsedAsyncAPIDocument> {
@@ -76,8 +73,8 @@ describe("operation with a message parameter", () => {
     ]);
   });
 
-  it("writes the address of the README reply pattern as given", async () => {
-    const { asyncApiDoc: doc } = await compileAsyncAPIWithoutErrors(`
+  it("sends the reply of the README pattern to the channel its address names", async () => {
+    const doc = await compile(`
       namespace Demo;
       ${orderModels}
       @channel("orders")
@@ -86,14 +83,19 @@ describe("operation with a message parameter", () => {
       op placeOrder(order: Order): OrderConfirmation;
     `);
 
-    expect(doc.operations?.placeOrder?.messages).toStrictEqual([
+    expect(doc.operations.placeOrder.messages).toStrictEqual([
       { $ref: "#/channels/orders/messages/Order" },
     ]);
-    expect(doc.operations?.placeOrder?.reply).toStrictEqual({
-      address: { location: "orders/replies" },
-      messages: [{ $ref: "#/channels/orders/messages/OrderConfirmation" }],
+    expect(doc.operations.placeOrder.reply).toStrictEqual({
+      channel: { $ref: "#/channels/orders~1replies" },
+      messages: [
+        { $ref: "#/channels/orders~1replies/messages/OrderConfirmation" },
+      ],
     });
-    expect(danglingRefs(doc)).toStrictEqual([]);
+    expect(Object.keys(doc.channels)).toStrictEqual([
+      "orders",
+      "orders/replies",
+    ]);
   });
 
   it("lists the return type as the reply when there is no @reply", async () => {
