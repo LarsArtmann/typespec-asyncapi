@@ -72,6 +72,8 @@ The TypeSpec compiler itself runs on Node.js. The emitter is plain ESM and has n
 
 Yes. The `typespec-asyncapi-import` CLI generates TypeSpec from the supported parts of a local AsyncAPI 3.1 YAML or JSON file. Every skipped field is reported as a warning with its location. Review the warnings and compare the emitted document with the original. [Migration guide](/getting-started/migration/), [CLI reference](/reference/import-cli/).
 
+The schema conversion needs the optional peer `@typespec/openapi3`: every `components.schemas` entry and every operation payload goes through it. Install it next to the CLI (`pnpm add -D @typespec/openapi3@^1.18.0`); without it an import that has schemas stops with a message that names the package.
+
 ## How do I version the emitted document?
 
 Three sources, highest precedence first: the `version` emitter option, `@apiVersion`, then the latest value of a `@versioned` enum. See [Versioning](/guides/versioning/).
