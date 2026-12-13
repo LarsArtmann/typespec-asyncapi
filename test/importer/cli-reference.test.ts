@@ -2,8 +2,9 @@
  * The Import CLI reference page must not drift from the command it documents.
  *
  * Locks the page's option rows to the real `--help` output, its warning codes
- * to the importer's diagnostics, its quoted rejection messages to the source,
- * its "What is imported" table to the field lists the importer reads,
+ * to the importer's diagnostics, and its quoted rejection messages to the
+ * source (`<name>` in a quoted message stands for a template argument). It
+ * locks its "What is imported" table to the field lists the importer reads,
  * and its worked example to the importer's actual output.
  */
 
@@ -88,7 +89,7 @@ describe("import CLI reference page", () => {
     for (const message of messages) {
       const pattern = message
         .replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
-        .replaceAll("<pointer>", String.raw`\$\{pointer\}`);
+        .replaceAll(/<([a-z]+)>/gu, String.raw`\$\{$1\}`);
       expect(importerSource).toMatch(new RegExp(pattern, "u"));
     }
   });

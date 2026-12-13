@@ -24,3 +24,28 @@ export function errorCodeOf(error: unknown): string | undefined {
   }
   return typeof error.code === "string" ? error.code : undefined;
 }
+
+const fileErrors: ReadonlyMap<string, (path: string) => string> = new Map([
+  [
+    "ENOENT",
+    (path) =>
+      `Cannot read '${path}': no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file.`,
+  ],
+  [
+    "EISDIR",
+    (path) =>
+      `Cannot read '${path}': it is a directory; pass the path of a file.`,
+  ],
+  [
+    "EACCES",
+    (path) =>
+      `Cannot read '${path}': permission denied; make the file readable.`,
+  ],
+]);
+
+export function fileErrorMessage(
+  code: string | undefined,
+  path: string,
+): string | undefined {
+  return code === undefined ? undefined : fileErrors.get(code)?.(path);
+}

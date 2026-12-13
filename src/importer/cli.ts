@@ -13,7 +13,11 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { importAsyncAPI } from "./convert.js";
-import { errorCodeOf, ImportInputError } from "./diagnostics.js";
+import {
+  errorCodeOf,
+  fileErrorMessage,
+  ImportInputError,
+} from "./diagnostics.js";
 
 const usage = `Usage: typespec-asyncapi-import <path> --output-dir <directory> [--namespace <name>]
 
@@ -45,6 +49,18 @@ function ownPackageVersion(): string {
   return manifest.version;
 }
 
+async function readInput(input: string): Promise<string> {
+  try {
+    return await readFile(input, "utf8");
+  } catch (error) {
+    const message = fileErrorMessage(errorCodeOf(error), input);
+    if (message === undefined) {
+      throw error;
+    }
+    throw new Error(message, { cause: error });
+  }
+}
+
 function locationOf(pointer: string): string {
   return pointer === "" ? "" : ` #${pointer}`;
 }
@@ -72,10 +88,7 @@ async function main(): Promise<void> {
   if (!input || positionals.length !== 1 || !outputDir) {
     throw new Error(`Expected one input path and --output-dir.\n${usage}`);
   }
-  const result = await importAsyncAPI(
-    await readFile(input, "utf8"),
-    values.namespace,
-  );
+  const result = await importAsyncAPI(await readInput(input), values.namespace);
   for (const warning of result.warnings) {
     console.error(
       `warning ${warning.code}${locationOf(warning.pointer)}: ${warning.message}`,
