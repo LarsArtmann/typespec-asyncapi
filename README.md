@@ -156,7 +156,7 @@ The importer accepts local AsyncAPI 3.1 YAML or JSON and writes `imported/main.t
 
 ## Features
 
-### 30 Decorators
+### 32 Decorators
 
 **Core messaging**
 
