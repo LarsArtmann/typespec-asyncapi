@@ -5,7 +5,10 @@
  * while maintaining correct $ref chain integrity.
  */
 
+import { compileAsyncAPI } from "../utils/test-helpers.js";
+import { danglingRefs } from "../utils/ref-integrity.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
+import { inlineObject } from "../utils/type-guards.js";
 import type { MessageObject } from "../../src/domain/models/asyncapi-document.js";
 
 describe("integration: @operationId decorator", () => {
@@ -159,4 +162,100 @@ describe("integration: @operationId + @messageId together", () => {
       $ref: "#/components/schemas/UserCreated",
     });
   });
+});
+
+describe("integration: invalid @operationId and @messageId values", () => {
+  it.each([
+    {
+      decorator: "@operationId",
+      code: "invalid-operation-id",
+      message:
+        "@operationId on operation 'publishEvent' must be a non-empty string.",
+      source: `
+        namespace Test;
+        model Event { id: string; }
+        @channel("events")
+        @operationId("")
+        op publishEvent(): Event;
+      `,
+    },
+    {
+      decorator: "@messageId",
+      code: "invalid-message-id",
+      message: "@messageId on model 'UserEvent' must be a non-empty string.",
+      source: `
+        namespace Test;
+        @messageId("")
+        model UserEvent { id: string; }
+        @channel("users")
+        op publish(): UserEvent;
+      `,
+    },
+  ])(
+    "rejects an empty id on $decorator and emits no document",
+    async ({ code, message, source }) => {
+      const { asyncApiDoc, diagnostics } = await compileAsyncAPI(source);
+      expect(diagnostics).toHaveLength(1);
+      expect(diagnostics.filter((d) => d.code?.endsWith(code))).toMatchObject([
+        { severity: "error", message },
+      ]);
+      expect(asyncApiDoc).toBeNull();
+    },
+  );
+
+  it.each([
+    ["spaces", "has space"],
+    ["a slash", "a/b"],
+    ["a hash", "a#b"],
+    ["a tilde", "a~b"],
+    ["a colon", "a:b"],
+  ])(
+    "uses an @operationId containing %s verbatim as the operations key",
+    async (_characters, operationId) => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Event { id: string; }
+        @channel("events")
+        @operationId("${operationId}")
+        op publishEvent(): Event;
+      `);
+      expect(Object.keys(doc.operations ?? {})).toStrictEqual([operationId]);
+      expect(doc.operations?.[operationId]?.channel).toStrictEqual({
+        $ref: "#/channels/events",
+      });
+      expect(danglingRefs(doc)).toStrictEqual([]);
+    },
+  );
+
+  it.each([
+    ["a dot", "a.b", "a.b"],
+    ["a slash", "a/b", "a~1b"],
+    ["a tilde", "a~b", "a~0b"],
+    ["spaces", "has space", "has%20space"],
+    ["a hash", "a#b", "a%23b"],
+    ["non-ASCII letters", "ünïcode", "%C3%BCn%C3%AFcode"],
+  ])(
+    "uses a @messageId containing %s as the key and escapes its $ref token",
+    async (_characters, messageId, token) => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        @messageId("${messageId}")
+        model UserEvent { id: string; }
+        @channel("users")
+        op publish(): UserEvent;
+      `);
+      expect(Object.keys(doc.components?.messages ?? {})).toStrictEqual([
+        messageId,
+      ]);
+      const channel = inlineObject(doc.channels?.users, "channel");
+      expect(channel.messages).toStrictEqual({
+        [messageId]: { $ref: `#/components/messages/${token}` },
+      });
+      const operation = inlineObject(doc.operations?.publish, "operation");
+      expect(operation.messages).toStrictEqual([
+        { $ref: `#/channels/users/messages/${token}` },
+      ]);
+      expect(danglingRefs(doc)).toStrictEqual([]);
+    },
+  );
 });
