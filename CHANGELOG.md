@@ -71,6 +71,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Operation parameters are messages (#332). An operation's parameters that
+  do not name a `{placeholder}` of its channel address are the messages the
+  operation sends or expects, in declaration order, and the return type is
+  the reply. Before, parameters were ignored: `op publish(data: Event): void`
+  emitted a message without a payload, and the request of a request and
+  reply operation was missing from the document. A declared model keeps its
+  name as the message key (a discriminated base expands to one message per
+  derived model); any other type is an inline payload named after the
+  operation and the parameter (`publishData`). When an operation has at
+  least one such parameter, a non-`void` return type becomes
+  `reply.messages`; without one the output is unchanged. An explicit
+  `@publish(Message)` still decides the messages.
 - Two texts that nobody wrote are gone from emitted documents (#317). A
   server without a `description` (`@server` or `@reusableServer`) was emitted
   with `description: "Server for <namespace>"`; it now has no `description`.
