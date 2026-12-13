@@ -338,9 +338,7 @@ syncBuiltinESMExports();
       for (const [source, stderr] of [
         [
           "asyncapi: 3.1.0\ninfo: *missing\n",
-          expect.stringMatching(
-            /^typespec-asyncapi-import: YAML aliases could not be expanded/u,
-          ),
+          "typespec-asyncapi-import: YAML aliases could not be expanded: the alias at line 2, column 7 names no anchor that is set earlier in the document.\n",
         ],
         [
           "asyncapi: 3.1.0\ninfo: { title: Events, version: '1' }\nservers:\n  s:\n    host: h.example.test\n    protocol: carrier-pigeon\n",
@@ -513,21 +511,28 @@ describe("input that does not parse", () => {
     });
   }, 35_000);
 
-  it("does not echo 64 binary bytes", async () => {
-    await inScratchDir(async (dir) => {
-      const input = join(dir, "input.yaml");
-      await writeFile(
-        input,
-        Buffer.from(
-          "2749193b9fa877c2822633801f13303c6cf9808e95d3434f4b968d408a481eee051e4102e6822adf2b879f2e7d48d48b120b8ce82cf4eeac34361e33336508d3",
-          "hex",
-        ),
-      );
-      expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
-        failure(
-          "The input is not valid YAML or JSON: MISSING_CHAR at line 1, column 61.",
-        ),
-      );
-    });
-  }, 35_000);
+  it.each([
+    [
+      "a YAML parse error",
+      "2749193b9fa877c2822633801f13303c6cf9808e95d3434f4b968d408a481eee051e4102e6822adf2b879f2e7d48d48b120b8ce82cf4eeac34361e33336508d3",
+      "The input is not valid YAML or JSON: MISSING_CHAR at line 1, column 61.",
+    ],
+    [
+      "an alias without an anchor",
+      "2ab0d5fa9fc4e98eb3d8fda2c7ec91b6db80a5caef94b9de83a8cdf297bce186abd0f59abfe489aed3f89dc2e78cb1d6fba0c5ea8fb4d9fea3c8ed92b7dc81a6",
+      "YAML aliases could not be expanded: the alias at line 1, column 1 names no anchor that is set earlier in the document.",
+    ],
+  ])(
+    "does not echo 64 binary bytes in %s",
+    async (_case, bytes, message) => {
+      await inScratchDir(async (dir) => {
+        const input = join(dir, "input.yaml");
+        await writeFile(input, Buffer.from(bytes, "hex"));
+        expect(run(input, "--output-dir", join(dir, "output"))).toMatchObject(
+          failure(message),
+        );
+      });
+    },
+    35_000,
+  );
 });

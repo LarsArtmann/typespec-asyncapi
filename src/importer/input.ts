@@ -1,4 +1,10 @@
-import { parseDocument, type YAMLError } from "yaml";
+import {
+  type Document,
+  LineCounter,
+  parseDocument,
+  visit,
+  type YAMLError,
+} from "yaml";
 import { escapePointerToken } from "../domain/json-pointer.js";
 import { fail, type ImportWarning } from "./diagnostics.js";
 
@@ -68,13 +74,38 @@ export function yamlIssueMessage(issue: YAMLError): string {
   return `The input is not valid YAML or JSON: ${code} at line ${line}, column ${column}.`;
 }
 
+function unresolvedAlias(
+  doc: Document.Parsed,
+  lines: LineCounter,
+): { line: number; col: number } | undefined {
+  let position: { line: number; col: number } | undefined;
+  visit(doc, {
+    Alias: (_key, node) => {
+      const start = node.range?.[0];
+      if (
+        position === undefined &&
+        start !== undefined &&
+        node.resolve(doc) === undefined
+      ) {
+        position = lines.linePos(start);
+      }
+    },
+  });
+  return position;
+}
+
 export class ImportDocument {
   readonly root: RecordValue;
   readonly warnings: ImportWarning[] = [];
   readonly referencedPointers = new Set<string>();
 
   constructor(source: string) {
-    const yaml = parseDocument(source, { version: "1.2", stringKeys: true });
+    const lines = new LineCounter();
+    const yaml = parseDocument(source, {
+      version: "1.2",
+      stringKeys: true,
+      lineCounter: lines,
+    });
     const yamlIssue = yaml.errors[0] ?? yaml.warnings[0];
     if (yamlIssue) {
       fail("", yamlIssueMessage(yamlIssue));
@@ -82,10 +113,19 @@ export class ImportDocument {
     let data: unknown;
     try {
       data = yaml.toJS();
-    } catch (error) {
+    } catch {
+      const alias = unresolvedAlias(yaml, lines);
+      if (alias === undefined) {
+        fail(
+          "",
+          "YAML aliases could not be expanded: the document expands its aliases into too many values.",
+        );
+      }
+      const line = String(alias.line);
+      const column = String(alias.col);
       fail(
         "",
-        `YAML aliases could not be expanded: ${error instanceof Error ? error.message : String(error)}`,
+        `YAML aliases could not be expanded: the alias at line ${line}, column ${column} names no anchor that is set earlier in the document.`,
       );
     }
     this.root = object(data, "");

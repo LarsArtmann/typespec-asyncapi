@@ -52,6 +52,40 @@ describe("input that does not parse", () => {
   });
 });
 
+describe("aliases", () => {
+  it("names the position of an alias without an anchor, not the alias", async () => {
+    await expect(
+      importAsyncAPI("asyncapi: 3.1.0\ninfo: *missing\n"),
+    ).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "YAML aliases could not be expanded: the alias at line 2, column 7 names no anchor that is set earlier in the document.",
+    });
+    await expect(
+      importAsyncAPI("asyncapi: 3.1.0\na: *x\nb: &x 1\n"),
+    ).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "YAML aliases could not be expanded: the alias at line 2, column 4 names no anchor that is set earlier in the document.",
+    });
+  });
+
+  it("names the cause when aliases expand into too many values", async () => {
+    const laughs = [
+      "a: &a [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]",
+      "b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]",
+      "c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]",
+      "d: [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]",
+      "",
+    ].join("\n");
+    await expect(importAsyncAPI(laughs)).rejects.toMatchObject({
+      pointer: "",
+      message:
+        "YAML aliases could not be expanded: the document expands its aliases into too many values.",
+    });
+  });
+});
+
 const root = {
   asyncapi: "3.1.0",
   info: { title: "Test Events", version: "1" },
