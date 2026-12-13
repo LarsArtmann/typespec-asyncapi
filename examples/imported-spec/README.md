@@ -15,7 +15,13 @@ pnpm exec tsp compile main.tsp
 diff -u asyncapi.yaml tsp-output/@lars-artmann/typespec-asyncapi/asyncapi.yaml
 ```
 
-The import prints nothing, not even a warning: the document uses only constructs the importer supports. `diff` exits with status 1 because the two documents differ.
+The import prints one line, a warning about the namespace it derives from the title, because a TypeSpec namespace cannot contain a space:
+
+```
+warning normalized-value #/info/title: Namespace "Order Events" is emitted as "Order_Events".
+```
+
+Nothing else: the document uses only constructs the importer supports. Pass `--namespace OrderEvents` to choose the name yourself. `diff` exits with status 1 because the two documents differ.
 
 Output: `tsp-output/@lars-artmann/typespec-asyncapi/asyncapi.yaml`
 

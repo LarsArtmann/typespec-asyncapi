@@ -25,7 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `examples/imported-spec`: a hand-written AsyncAPI 3.1 document, the
   TypeSpec the Import CLI writes for it, and a README that walks the round
   trip and lists the four contract differences to the re-emitted document
-  (#327).
+  (#327). A test locks `main.tsp` to the exact output of the Import CLI and
+  the README to the one warning the import prints.
 - Import CLI: `--version` prints the version of the installed package and
   exits successfully (#324). It also wins over `--help` when both are given.
 - `info.description` falls back to the `@doc` of the service namespace when
