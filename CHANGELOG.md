@@ -61,7 +61,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   runs as the last step of `nix run .#deploy-website`, and
   `website/README.md` has the post-deploy checklist.
 - Toolchain guards: `package.json` pins the package manager (`pnpm@12.9.0`
-  with its integrity hash), the unused `tsx` devDependency is gone, vitest
+  with its integrity hash, and every workflow installs that version instead
+  of `latest`), the unused `tsx` devDependency is gone, vitest
   ignores `test/**/tmp-*.test.ts` scratch files, and a unit test fails when
   `pnpm-workspace.yaml` gains a `minimumReleaseAgeExclude` entry, when the
   pin is missing or when `tsx` comes back.
