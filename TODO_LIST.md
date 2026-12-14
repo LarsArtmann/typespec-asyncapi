@@ -252,9 +252,10 @@ What remains is the gated release chain and the tail:
 - [ ] Dependabot: allow-list the `typescript-eslint-eslint` group so its
       PRs can actually build (other groups create unbuildable PRs)
       (docs/status/2026-10-23_09-46:58).
-- [ ] Add a `website/video` CI install job — CI never runs `npm ci` there,
+- [x] Add a `website/video` CI install job — CI never runs `npm ci` there,
       which let the master lockfile rot for 9 days unnoticed
-      (docs/status/2026-10-23_09-46:103).
+      (docs/status/2026-10-23_09-46:103). DONE 2026-12-08 at `225c2bec`:
+      the `video-install` job of `.github/workflows/ci.yml` installs there.
 - [x] Pin pnpm via a file the daemon cannot rewrite — `packageManager`
       drift was missed by three sessions
       (docs/status/2026-10-23_09-46:104). DONE 2026-12-14 at `afa08d28`:
@@ -271,9 +272,11 @@ What remains is the gated release chain and the tail:
 - [ ] Dependabot automerge policy decision — enable green-CI + gates
       automerge for minor/patch + security groups, majors stay manual
       (docs/status/2026-11-01_23-58:73).
-- [ ] CI gate: `pnpm audit` on the root workspace (currently manual only;
+- [x] CI gate: `pnpm audit` on the root workspace (currently manual only;
       the one advisory is the documented minimatch dismissal)
-      (docs/status/2026-11-01_23-58:72).
+      (docs/status/2026-11-01_23-58:72). DONE 2026-12-09 at `f297249b`: the
+      `audit` job of `.github/workflows/ci.yml` runs `pnpm audit` on every
+      push.
 - [ ] CI check: fail when the lockfile's embedded root manifest disagrees
       with `package.json` — the drift class that bit twice
       (docs/status/2026-11-01_23-58:74).
@@ -343,8 +346,10 @@ What remains is the gated release chain and the tail:
 
 - [ ] Screenshot `/` at 1440 / 768 / 390 and store as review artefacts
       (docs/status/2026-11-02_12-09:118).
-- [ ] Test the copy-button path with a mocked clipboard
-      (docs/status/2026-11-02_12-09:129).
+- [x] Test the copy-button path with a mocked clipboard
+      (docs/status/2026-11-02_12-09:129). DONE 2026-11-23 at `f26950d0`:
+      `website/tests/e2e/smoke.spec.ts` holds the test "copy button copies
+      the emitted document" with a mocked clipboard.
 - [ ] Verify the playground overlay editor in Safari/Firefox
       (scrollbar-width support, scroll sync)
       (docs/status/2026-11-04_00-04:117).
@@ -435,6 +440,23 @@ What remains is the gated release chain and the tail:
       day), and the Lighthouse job failed three runs on 2026-11-23. Vendor
       the fonts or make the OG image render fail soft, with the website gate
       still passing.
+- [ ] **Executable coverage for the playground client script** (M): nothing
+      runs the bundled editor script (chips, the 350 ms debounce, the
+      stale-sequence guard, diagnostics rendering, the copy fallback, the
+      engine-load failure message), and the playground wiring suite still
+      finds the root with a literal line break of `PlaygroundSection.astro`.
+      Add jsdom specs and a lock over the built `dist/index.html`, and
+      record the outcome in the agent memory
+      (docs/status/2026-11-04_00-04 section f, items 2, 3, 22, 41 and 43).
+- [ ] **Bundle the four public scripts and lock their data attributes** (M):
+      `header.js`, `copy-code.js`, `animations.js` and `theme-init.js` still
+      sit unhashed and untypechecked in `website/public/js/`; bundle them the
+      way the editor script is bundled and lock the data attributes each one
+      reads (docs/status/2026-11-04_00-04 section f, items 9, 10 and 29).
+- [ ] **Generate the playground size copy from the build** (S):
+      `PlaygroundSection.astro` still says "~310 KB gzipped" by hand; derive
+      it from the built engine the way `website/src/data/stats.ts` derives
+      its numbers (docs/status/2026-11-04_00-04 section f, item 18).
 
 ## Test-Suite Integrity (residual)
 
@@ -485,8 +507,10 @@ What remains is the gated release chain and the tail:
       after restart in some sessions; `test/tsconfig.json` (added 2026-09-13)
       scopes tsserver correctly for workspace editors — trust
       `tsc -p tsconfig.test.json` meanwhile (see AGENTS.md).
-- [ ] CI: add the nix/treefmt format check — the 2026-11-18 session's
+- [x] CI: add the nix/treefmt format check — the 2026-11-18 session's
       format debt was invisible to CI (docs/status/2026-11-19_20-38:240).
+      DONE 2026-12-09 at `f297249b`: the `format` job of
+      `.github/workflows/ci.yml` builds the treefmt check.
 
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 

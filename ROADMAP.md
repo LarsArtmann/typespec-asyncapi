@@ -61,6 +61,7 @@ Raw ideas:
 - Split `./shared` subpath into neutral (`./shared`) vs AsyncAPI-bound (`./asyncapi`) entry points so neutral consumers pay zero AsyncAPI runtime cost
 - Evaluate knip for the frozen public API surface — detect dead exports behind the semver freeze
 - Document which `@parameter`/`@reusableBinding` config fields are unreachable via TypeSpec `#{}` syntax (`enum`, `const`, and other reserved keywords cannot be property keys in value literals)
+- Process ideas from the 2026-11-04 playground report: a fast pre-commit subset for website-only edits, a commit message text for daemon commits that span several logical units, and a watch on Astro's `<script>` bundling behavior that the playground relies on
 
 ### 3. Architecture
 
@@ -146,13 +147,14 @@ Raw ideas:
 - Glossary/domain-language page; printable one-page cheatsheet; docs IA landing; "Start here" persona paths
 - Versioned docs + version selector; TypeDoc API reference
 - Weekly external-link monitoring; cspell + markdownlint in CI
-- Playground/hero UX ideas: share-permalink (hash-encoded source), engine-load retry with backoff, loading progress with byte size, a fifth intentionally-failing example teaching diagnostics, inline explainer for unsupported-but-valid stdlib imports, decorator-to-line diff affordance
+- Playground/hero UX ideas: share-permalink (hash-encoded source), engine-load retry with backoff, loading progress with byte size, a fifth intentionally-failing example teaching diagnostics, inline explainer for unsupported-but-valid stdlib imports, decorator-to-line diff affordance; from the 2026-11-04 playground report: Ctrl or Cmd+Enter compiles, a dirty indicator when the editor leaves the selected example, an IME composition probe, a long-line scroll-sync probe in a browser, a JSON output chip, diagnostics linked to editor lines, an aria-live announcement probe beyond the status region, editor content persisted in localStorage, scroll reset when the example is switched, a focus order review for the two panes, a copy-as-JSON variant, the highlight cost of a 1,000-line paste, and content-visibility for below-fold sections
+- Highlighter rules (2026-11-04 playground report): comments (`//` and `/* */`), YAML booleans and null, `#{}` value literals and decorator arguments; split `website/src/lib/highlight.ts` per language when the rules grow
 
 ### 7. Owner decisions in one sitting
 
 C37 of the 2026-12-06 plan (`docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`). One message to Lars Artmann, who decides each one; every answer becomes a task or a close. The rows to change are in TODO_LIST.md.
 
-- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, branch protection on master, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report.
+- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips).
 
 ## Non-Goals
 
