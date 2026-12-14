@@ -83,6 +83,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- An unquoted `version` in `tspconfig.yaml` no longer breaks the document
+  (#354). `version: 1.10` is read as the number 1.1 and was written as
+  `version: 1.1`, a number where AsyncAPI 3.1 requires a string, with no
+  diagnostic. It is written as the text `"1.1"` now and reported once:
+  `Emit option 'version' is the number 1.1; info.version is written as the
+text "1.1". Quote the value in tspconfig.yaml (version: "1.10.0"): an
+unquoted 1.10 is read as the number 1.1.` A value that is neither a string
+  nor a number is ignored and reported; the version then comes from
+  `@apiVersion` or is `1.0.0`. The option row of the reference page says
+  that the option is the version of the document; it called it the AsyncAPI
+  specification version. The registry now holds 45 diagnostic codes
+  (26 error + 19 warning).
 - A binding field that the AsyncAPI specification defines as a schema is
   checked (#349). `query: #{ room: "general" }` on a WebSocket channel used
   to be written into the document as if it were a schema; it now reports

@@ -349,7 +349,7 @@ Full guide: [Mixing with OpenAPI](https://typespec-asyncapi.lars.software/guides
 
 ### Validation
 
-The emitter provides 44 compile-time diagnostics (26 error + 18 warning) that catch invalid configurations before they reach your AsyncAPI output — unsupported protocols, invalid binding versions, missing channel paths, malformed server URLs, and more.
+The emitter provides 45 compile-time diagnostics (26 error + 19 warning) that catch invalid configurations before they reach your AsyncAPI output — unsupported protocols, invalid binding versions, missing channel paths, malformed server URLs, and more.
 
 ### Rigor
 
