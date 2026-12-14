@@ -54,42 +54,42 @@
 
 ## 1. (a) FULLY DONE
 
-~~1. **Removed the committed spike artifact.** `.spike/out2.js` (1,923,564 B) is out of the index and off disk; `.scratch/`, `.spike/`, `tmp/` are ignored. The blob is still in the three unpushed commits — see §4.~~ done at `done at 0f9ef3ae`
-~~2. **Found the real reason the hero felt redundant.** `HeroSection.astro` rendered a `code-preview` card titled `api.tsp` containing only the input, directly above a `ShowcaseSection` that showed the same snippet with its output. Two copies of the setup, one copy of the payoff, and the payoff was below the fold.~~ done at `done at 0f9ef3ae`
-~~3. **Rebuilt the hero around the transformation.** TypeSpec input on the left, the real emitted AsyncAPI on the right, `tsp compile .` between them, all in one `grid` row on `md+` and stacked with a `↓` on mobile.~~ done at `done at 0f9ef3ae`
-~~4. **Used real emitter output, not a mockup.** Compiled the fixture with `tsp compile` and copied the actual document, abridged only at `components.messages`/`components.schemas`.~~ done at `done at 0f9ef3ae`
-~~5. **Tightened the vertical rhythm so the panes actually reach the fold.** `pt-36→20`, H1 `clamp(…4.5rem)→3.6rem`, subhead `clamp(1.125…1.35rem)→base/lg`, stat line `text-sm→xs`, install margin `mb-10→6`. Pane tops moved from ~750 px to ~600 px.~~ done at `done at 0f9ef3ae`
+~~1. **Removed the committed spike artifact.** `.spike/out2.js` (1,923,564 B) is out of the index and off disk; `.scratch/`, `.spike/`, `tmp/` are ignored. The blob is still in the three unpushed commits — see §4.~~ done at `0f9ef3ae`
+~~2. **Found the real reason the hero felt redundant.** `HeroSection.astro` rendered a `code-preview` card titled `api.tsp` containing only the input, directly above a `ShowcaseSection` that showed the same snippet with its output. Two copies of the setup, one copy of the payoff, and the payoff was below the fold.~~ done at `0f9ef3ae`
+~~3. **Rebuilt the hero around the transformation.** TypeSpec input on the left, the real emitted AsyncAPI on the right, `tsp compile .` between them, all in one `grid` row on `md+` and stacked with a `↓` on mobile.~~ done at `0f9ef3ae`
+~~4. **Used real emitter output, not a mockup.** Compiled the fixture with `tsp compile` and copied the actual document, abridged only at `components.messages`/`components.schemas`.~~ done at `0f9ef3ae`
+~~5. **Tightened the vertical rhythm so the panes actually reach the fold.** `pt-36→20`, H1 `clamp(…4.5rem)→3.6rem`, subhead `clamp(1.125…1.35rem)→base/lg`, stat line `text-sm→xs`, install margin `mb-10→6`. Pane tops moved from ~750 px to ~600 px.~~ done at `0f9ef3ae`
 ~~6. **Verified above-the-fold placement with a screenshot**, not arithmetic: at 1440×820 both panes, both headers, and ~8 lines of each are visible.~~ done (docs-health pass session-time screenshot check; the hero layout shipped at 0f9ef3ae)
-~~7. **Generated `LockupHorizontal.astro` through the existing pipeline** by parameterising `renderLockupComponent(layout, componentSlug)`. One geometry, nine artifacts, `brand:check` still byte-exact.~~ done at `done at 0f9ef3ae`
-~~8. **Scoped the generated SVG ids per layout** (`taa-lockup-horizontal-…` / `taa-lockup-stacked-…`) so both lockups can share a page without colliding — the previous single `taa-lockup-…` prefix would have duplicated ids the moment the second component rendered.~~ done at `done at 0f9ef3ae`
-~~9. **Rendered the horizontal lockup in the hero at 52 px.** The identity that had only ever existed as a README asset is now on the site.~~ done at `done at 0f9ef3ae`
-~~10. **Corrected the brand consumer table**, which claimed the stacked lockup was "website hero" and `PipelineLockup.astro` was "Landing page hero". Both now say what is true, and `LockupHorizontal.astro` has its own row.~~ done at `done at 0f9ef3ae`
-~~11. **Added a consumer-drift guard**: the test asserts the hero imports `LockupHorizontal`, that each component's id prefix matches its layout, and that the two prefixes differ.~~ done at `done at 0f9ef3ae`
-~~12. **Deleted the duplication**: `ShowcaseSection.astro` and `hero-code.ts` are gone, and no `#demo` anchor remains anywhere.~~ done at `done at 0f9ef3ae`
-~~13. **Replaced every hardcoded test count with a derived one.** `sync-stats.mjs` now counts `it(`/`test(` declarations under `test/compliance/` and emits `stats.complianceTests` (305). Seven claims updated, including the docs and README.~~ done at `done at 0f9ef3ae`
+~~7. **Generated `LockupHorizontal.astro` through the existing pipeline** by parameterising `renderLockupComponent(layout, componentSlug)`. One geometry, nine artifacts, `brand:check` still byte-exact.~~ done at `0f9ef3ae`
+~~8. **Scoped the generated SVG ids per layout** (`taa-lockup-horizontal-…` / `taa-lockup-stacked-…`) so both lockups can share a page without colliding — the previous single `taa-lockup-…` prefix would have duplicated ids the moment the second component rendered.~~ done at `0f9ef3ae`
+~~9. **Rendered the horizontal lockup in the hero at 52 px.** The identity that had only ever existed as a README asset is now on the site.~~ done at `0f9ef3ae`
+~~10. **Corrected the brand consumer table**, which claimed the stacked lockup was "website hero" and `PipelineLockup.astro` was "Landing page hero". Both now say what is true, and `LockupHorizontal.astro` has its own row.~~ done at `0f9ef3ae`
+~~11. **Added a consumer-drift guard**: the test asserts the hero imports `LockupHorizontal`, that each component's id prefix matches its layout, and that the two prefixes differ.~~ done at `0f9ef3ae`
+~~12. **Deleted the duplication**: `ShowcaseSection.astro` and `hero-code.ts` are gone, and no `#demo` anchor remains anywhere.~~ done at `0f9ef3ae`
+~~13. **Replaced every hardcoded test count with a derived one.** `sync-stats.mjs` now counts `it(`/`test(` declarations under `test/compliance/` and emits `stats.complianceTests` (305). Seven claims updated, including the docs and README.~~ done at `0f9ef3ae`
 ~~14. **Proved the browser path before building it.** `@typespec/compiler` core bundles with zero unresolved builtins (1,923,564 B raw / 359,150 B gzip); only `/testing` is Node-bound. That is what made the design a `CompilerHost` problem instead of a compiler port.~~ done (docs-health pass spike artifact deleted at 0f9ef3ae; its conclusion is embodied in the shipped engine)
-~~15. **Built a real in-browser compiler.** `website/playground/engine.ts` compiles against a virtual file system holding the TypeSpec stdlib (7 `.tsp` files inlined), the emitter's `lib/main.tsp`, and the user's spec — no mocks, no precomputed fixtures.~~ done at `done at 0f9ef3ae`
+~~15. **Built a real in-browser compiler.** `website/playground/engine.ts` compiles against a virtual file system holding the TypeSpec stdlib (7 `.tsp` files inlined), the emitter's `lib/main.tsp`, and the user's spec — no mocks, no precomputed fixtures.~~ done at `0f9ef3ae`
 ~~16. **Verified it in three ways**: in Node (129 ms cold / 20 ms warm), on the error path (`unsupported-protocol` → empty output + one error diagnostic), and in a real browser (Firefox renders "Compiled in your browser." beside the emitted document).~~ done (docs-health pass session-time Node, error-path, and Firefox checks; the engine is locked by tests at 7f9bdba6)
-~~17. **Diagnosed and fixed a bundling deadlock.** The first bundle evaluated to never-settled top-level await. Root cause was `@typespec/http` being pulled in through the emitter's guarded dynamic import; marking it `external` fixed the deadlock _and_ made the playground behave like a pure-AsyncAPI project.~~ done at `done at 0f9ef3ae`
-~~18. **Made the playground cheap to load.** IntersectionObserver with a 300 px root margin, so the 1.07 MB bundle is fetched only when the section approaches the viewport; 350 ms input debounce; monotonic sequence number so a slow compile cannot overwrite a newer one.~~ done at `done at 0f9ef3ae`
-~~19. **Handled the failure and empty states** — load failure replaces the pane text and the status, empty output says "No document emitted — fix the errors below", diagnostics render with severity styling.~~ done at `done at 0f9ef3ae`
-~~20. **Wrote the CSS for runtime-created diagnostics in `global.css`** rather than emitting Tailwind class names from JavaScript that the compiler may never see.~~ done at `done at 0f9ef3ae`
-~~21. **Fixed the `astro check` OOM.** Excluding `playground/`, `public`, `scripts`, `dist` dropped the heap from >4 GB (crash) to a normal run — and taught me that excluding `.astro` breaks content-collection types, which produced two phantom errors.~~ done at `done at 0f9ef3ae`
-~~22. **Documented the whole thing in `AGENTS.md`** (hero ownership, engine wiring, the tsconfig exclude and why, per-layout component ids, derived test counts) plus three CHANGELOG entries.~~ done at `done at 0f9ef3ae`
-~~23. **Added the generated playground files to treefmt's excludes**, alongside `stats.ts` and the other generated artifacts, so a 1.1 MB minified bundle is never reformatted on every check.~~ done at `done at 0f9ef3ae`
+~~17. **Diagnosed and fixed a bundling deadlock.** The first bundle evaluated to never-settled top-level await. Root cause was `@typespec/http` being pulled in through the emitter's guarded dynamic import; marking it `external` fixed the deadlock _and_ made the playground behave like a pure-AsyncAPI project.~~ done at `0f9ef3ae`
+~~18. **Made the playground cheap to load.** IntersectionObserver with a 300 px root margin, so the 1.07 MB bundle is fetched only when the section approaches the viewport; 350 ms input debounce; monotonic sequence number so a slow compile cannot overwrite a newer one.~~ done at `0f9ef3ae`
+~~19. **Handled the failure and empty states** — load failure replaces the pane text and the status, empty output says "No document emitted — fix the errors below", diagnostics render with severity styling.~~ done at `0f9ef3ae`
+~~20. **Wrote the CSS for runtime-created diagnostics in `global.css`** rather than emitting Tailwind class names from JavaScript that the compiler may never see.~~ done at `0f9ef3ae`
+~~21. **Fixed the `astro check` OOM.** Excluding `playground/`, `public`, `scripts`, `dist` dropped the heap from >4 GB (crash) to a normal run — and taught me that excluding `.astro` breaks content-collection types, which produced two phantom errors.~~ done at `0f9ef3ae`
+~~22. **Documented the whole thing in `AGENTS.md`** (hero ownership, engine wiring, the tsconfig exclude and why, per-layout component ids, derived test counts) plus three CHANGELOG entries.~~ done at `0f9ef3ae`
+~~23. **Added the generated playground files to treefmt's excludes**, alongside `stats.ts` and the other generated artifacts, so a 1.1 MB minified bundle is never reformatted on every check.~~ done at `0f9ef3ae`
 ~~24. **All gates green**: `pnpm run verify` (1300 tests / 106 files / 97.9 % coverage / 0 clones), website `check` (typecheck + build + html-validate + 799 internal links + CSP on 22 pages), `brand:check` (9 files), `oxlint`, `treefmt` (0 changed).~~ done (docs-health pass gates ran green locally at session end; the tree landed at 0f9ef3ae and is CI-gated since)
 
 ---
 
 ## 2. (b) PARTIALLY DONE
 
-~~1. **The hero's "valid" badge is an inference.** The document is genuine emitter output, but I never ran AJV over _that exact fixture_. The compliance suite covers the emitter generally; it does not cover this file.~~ done at `done at 7f9bdba6`
-~~2. **The hero's Copy button copies invalid YAML.** See §4.2.~~ done at `done at 7f9bdba6`
+~~1. **The hero's "valid" badge is an inference.** The document is genuine emitter output, but I never ran AJV over _that exact fixture_. The compliance suite covers the emitter generally; it does not cover this file.~~ done at `7f9bdba6`
+~~2. **The hero's Copy button copies invalid YAML.** See §4.2.~~ done at `7f9bdba6`
 3. **Mobile verification covers the hero only.** The playground at 390 px was never screenshotted; the two panes stack but the toolbar's four chips plus status were never checked for overflow. **→ routed to TODO_LIST §Website QA & Brand Follow-ups Screenshot `/` at 1440 / 768 / 390**
 4. **Browser coverage is one engine.** Firefox headless only. No Chromium, no Safari. **→ routed to TODO_LIST §Website QA & Brand Follow-ups Verify the playground overlay editor in Safari/Firefox**
-~~5. **The playground has no automated test.** No unit test for `engine.ts`, no DOM test for `playground.js`, no smoke test that the shipped bundle still compiles the shipped examples.~~ done at `done at 7f9bdba6`, ` 4f39f9d3`
+~~5. **The playground has no automated test.** No unit test for `engine.ts`, no DOM test for `playground.js`, no smoke test that the shipped bundle still compiles the shipped examples.~~ done at `7f9bdba6`, `4f39f9d3`
 ~~6. **The engine is never typechecked.** `astro check` cannot see it (excluded for the OOM) and esbuild strips types. I already shipped one type error (`emitOptions` instead of `options`) and caught it only by reading the compiler's `.d.ts` by hand.~~ **Won't implement — Won't implement — playground stays excluded from the typechecker; the OOM constraint stands and engine tests are the guard.**
-~~7. **Nothing is committed or pushed.** See §4.3.~~ done at `done at 0f9ef3ae`
+~~7. **Nothing is committed or pushed.** See §4.3.~~ done at `0f9ef3ae`
 ~~8. **No Worker isolation.** Compilation runs on the main thread; 129 ms is fine on this machine and unmeasured on a phone.~~ **Won't implement — Won't implement — compilation still runs on the main thread; no Worker was added.**
 ~~9. **`pnpm install --frozen-lockfile` was never re-run** after adding `esbuild` and `@typespec/compiler` to `website/package.json`. `pnpm install` updated the lockfile, so it should pass, but "should" is what the last report warned about.~~ done — verified: .github/workflows/ci.yml
 ~~10. **The `.spike` blob is still in local history.** Removed from the tree, not from the three unpushed commits.~~ **Won't implement — Won't implement — the three commits were pushed as-is; the blob stays in history by decision.**
@@ -100,22 +100,22 @@
 ## 3. (c) NOT STARTED
 
 ~~1. No content-hashed engine filename — see §4.1.~~ **Won't implement — Superseded — the cache was fixed with a playground max-age=0 must-revalidate header at 7f9bdba6; the filename stays stable.**
-~~2. No `Cache-Control` override for `/playground/**`.~~ done at `done at 7f9bdba6`
-~~3. No automated test for the engine, the UI script, or the shipped examples.~~ done at `done at 7f9bdba6`, ` 4f39f9d3`
+~~2. No `Cache-Control` override for `/playground/**`.~~ done at `7f9bdba6`
+~~3. No automated test for the engine, the UI script, or the shipped examples.~~ done at `7f9bdba6`, `4f39f9d3`
 ~~4. No typecheck path for `website/playground/`.~~ **Won't implement — Won't implement — playground stays excluded from the typechecker; only the engine tests guard it.**
 ~~5. No Worker.~~ **Won't implement — Won't implement — no Worker; the main-thread compile was kept.**
 ~~6. No verification that Firebase actually compresses the engine on the wire.~~ **Won't implement — Won't implement — hosting compression is platform-managed and was never separately verified.**
 ~~7. No playground page in the docs site, and no link to it from anywhere except the hero CTA.~~ **Won't implement — Won't implement — no playground docs page exists; the hero CTA is still the only entry point.**
 8. No `pnpm audit` step, no CI changes — the previous report's 50 items are untouched. **→ routed to TODO_LIST §Hygiene CI gate: pnpm audit on the root workspace**
-~~9. No push, so CI has never seen any of this.~~ done at `done at 0f9ef3ae`
+~~9. No push, so CI has never seen any of this.~~ done at `0f9ef3ae`
 ~~10. No decision on the history rewrite.~~ **Won't implement — Won't implement — history kept as-is; the blob stays in the pushed November commits.**
 ~~11. No `nix flake check` (only the treefmt format check).~~ **Won't implement — Won't implement — only the treefmt format check runs; flake check never ran end-to-end.**
 12. No accessibility audit of the playground beyond `aria-busy`/`role="status"`. **→ routed to TODO_LIST §Website QA & Brand Follow-ups Run axe-core over `/` and fix violations**
 ~~13. No error-state screenshot in a browser.~~ **Won't implement — Won't implement — the error-state screenshot is still owed as manual QA.**
 ~~14. No `prefers-reduced-motion` consideration for the lazy load (the section still uses `data-animate`).~~ done (docs-health pass the site-wide data-animate gate in public/js/animations.js already honors prefers-reduced-motion)
-~~15. No check that the 4 example specs stay valid as the emitter evolves.~~ done at `done at 7f9bdba6`
+~~15. No check that the 4 example specs stay valid as the emitter evolves.~~ done at `7f9bdba6`
 ~~16. No changelog entry for the derived test-count change.~~ **Won't implement — Won't implement — no CHANGELOG line exists; AGENTS.md documents the derived stat instead.**
-~~17. No `FEATURES.md` update.~~ done at `done at 1ccb6987`
+~~17. No `FEATURES.md` update.~~ done at `1ccb6987`
 
 ---
 
@@ -219,16 +219,16 @@ A second visit with a warm HTTP cache is the only way to catch §4.1. No amount 
 | #  | Task                                                                                                           | Why                                            |
 | -- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | ~~1~~ **Won't implement — Superseded — fixed via the playground max-age=0 must-revalidate header at 7f9bdba6; the stable filename was kept.** | ~~Content-hash the engine filename (`engine.<hash>.js`) and reference it from the component~~ | ~~§4.1 is a live bug for every returning visitor~~ |
-| ~~2~~ done at `done at 7f9bdba6` | ~~Or add a `playground/**` header override with `max-age=0, must-revalidate`~~ | ~~Cheaper alternative; pick one~~ |
-| ~~3~~ done at `done at 7f9bdba6` | ~~Make the hero output pane the complete document, or remove its Copy button~~ | ~~§4.2~~ |
-| ~~4~~ done at `done at 7f9bdba6` | ~~Replace the `✓ valid` chip with something measured (run AJV on the fixture at build time)~~ | ~~§4.8~~ |
-| ~~5~~ done at `done at 0f9ef3ae` | ~~Commit the session's work~~ | ~~§4.3~~ |
-| ~~6~~ done at `done at 0f9ef3ae` | ~~Push and confirm the CI run on the tip~~ | ~~§4.4~~ |
-| ~~7~~ done at `done at 0f9ef3ae`, ` 7f9bdba6` | ~~Build the engine before the site in CI, and assert the artifact exists~~ | ~~The playground is now a build dependency~~ |
-| ~~8~~ done at `done at 7f9bdba6` | ~~Add a vitest suite that imports `dist`-built engine and compiles all 4 examples~~ | ~~§4.5~~ |
-| ~~9~~ done at `done at 7f9bdba6` | ~~Add a smoke test that the shipped `engine.js` evaluates and returns output~~ | ~~Catches the TLA class of bug~~ |
+| ~~2~~ done at `7f9bdba6` | ~~Or add a `playground/**` header override with `max-age=0, must-revalidate`~~ | ~~Cheaper alternative; pick one~~ |
+| ~~3~~ done at `7f9bdba6` | ~~Make the hero output pane the complete document, or remove its Copy button~~ | ~~§4.2~~ |
+| ~~4~~ done at `7f9bdba6` | ~~Replace the `✓ valid` chip with something measured (run AJV on the fixture at build time)~~ | ~~§4.8~~ |
+| ~~5~~ done at `0f9ef3ae` | ~~Commit the session's work~~ | ~~§4.3~~ |
+| ~~6~~ done at `0f9ef3ae` | ~~Push and confirm the CI run on the tip~~ | ~~§4.4~~ |
+| ~~7~~ done at `0f9ef3ae`, `7f9bdba6` | ~~Build the engine before the site in CI, and assert the artifact exists~~ | ~~The playground is now a build dependency~~ |
+| ~~8~~ done at `7f9bdba6` | ~~Add a vitest suite that imports `dist`-built engine and compiles all 4 examples~~ | ~~§4.5~~ |
+| ~~9~~ done at `7f9bdba6` | ~~Add a smoke test that the shipped `engine.js` evaluates and returns output~~ | ~~Catches the TLA class of bug~~ |
 | ~~10~~ **Won't implement — Won't implement — playground stays excluded from the typechecker; only the engine tests guard it.** | ~~Give `playground/` a typecheck path (`tsc --noEmit` with a narrow tsconfig, run separately from `astro check`)~~ | ~~§4.6~~ |
-| ~~11~~ done at `done at 7f9bdba6` | ~~Set `aria-live="off"` on the output `<pre>`~~ | ~~§4.7~~ |
+| ~~11~~ done at `7f9bdba6` | ~~Set `aria-live="off"` on the output `<pre>`~~ | ~~§4.7~~ |
 | ~~12~~ **Won't implement — Won't implement — aria-describedby is still absent from the playground component.** | ~~Add `aria-describedby` from the textarea to the diagnostics region~~ | ~~Errors are currently visual only~~ |
 | ~~13~~ done — verified: .github/workflows/ci.yml | ~~Run `pnpm install --frozen-lockfile` and prove it exits 0~~ | ~~CI's exact command~~ |
 | 14 **→ routed to TODO_LIST §Website QA & Brand Follow-ups Screenshot `/` at 1440 / 768 / 390** | Screenshot the playground at 390 px and 768 px | §2.3 |
@@ -241,21 +241,21 @@ A second visit with a warm HTTP cache is the only way to catch §4.1. No amount 
 | ~~21~~ **Won't implement — Won't implement — no playground docs route exists.** | ~~Add `/playground/` as a docs route reusing the same engine~~ | ~~Discoverability~~ |
 | ~~22~~ **Won't implement — Won't implement — the README and docs sidebar still do not link the playground.** | ~~Link the playground from the docs sidebar and the README~~ | ~~Only reachable from one CTA today~~ |
 | ~~23~~ **Won't implement — Won't implement — the examples still live as strings in the playground data module.** | ~~Add the 4 examples to the repo as real `.tsp` fixtures~~ | ~~Currently strings inside `playground.ts`~~ |
-| ~~24~~ done at `done at 7f9bdba6` | ~~Compile those fixtures in a test and assert they stay valid~~ | ~~Drift guard~~ |
+| ~~24~~ done at `7f9bdba6` | ~~Compile those fixtures in a test and assert they stay valid~~ | ~~Drift guard~~ |
 | ~~25~~ **Won't implement — Won't implement — history kept as-is; the blob stays in the pushed November commits.** | ~~Decide the `.spike` history question (rewrite the 3 unpushed commits or carry the blob)~~ | ~~Still open from last report~~ |
 | ~~26~~ **Won't implement — Won't implement — generated bundles are gitignored instead; no size-guard hook exists.** | ~~Add a pre-commit guard rejecting files over 512 KB~~ | ~~Structural fix for the spike incident~~ |
 | ~~27~~ **Won't implement — Won't implement — only the treefmt format check runs; flake check never ran end-to-end.** | ~~Run `nix flake check` once end-to-end~~ | ~~Only the format check ran~~ |
 | 28 **→ routed to TODO_LIST §Hygiene CI gate: pnpm audit on the root workspace** | Add `pnpm audit --audit-level=high` to CI | Carried over; 9 highs still open |
 | 29 **→ routed to TODO_LIST §Dependency & Toolchain Refresh Re-attempt the reverted minor bumps as ONE verified pass** | Re-land the reverted dependency bumps with a lockfile regen | Carried over |
 | ~~30~~ **Won't implement — Superseded — undici is pinned by a workspace override; no zod override was ever needed.** | ~~Add `undici`/`zod` overrides~~ | ~~Carried over~~ |
-| ~~31~~ done at `done at cb6ef414` | ~~Evaluate `minimatch@11` separately~~ | ~~Carried over~~ |
+| ~~31~~ done at `cb6ef414` | ~~Evaluate `minimatch@11` separately~~ | ~~Carried over~~ |
 | ~~32~~ **Won't implement — Won't implement — ci.yml still lacks concurrency and timeout-minutes keys.** | ~~Add `concurrency` + `timeout-minutes` to `ci.yml`~~ | ~~Carried over~~ |
 | 33 **→ routed to TODO_LIST §Hygiene Pin pnpm via a file the daemon cannot rewrite** | Pin pnpm and bun versions in CI | Carried over |
 | 34 **→ routed to TODO_LIST §Hygiene Add a website/video CI install job** | Add a `/website/video` `npm ci` job | Carried over |
 | ~~35~~ **Won't implement — Won't implement — docs/REPO_SETTINGS.md was never created.** | ~~Create `docs/REPO_SETTINGS.md`~~ | ~~Carried over~~ |
 | ~~36~~ **Won't implement — Superseded — open items reached TODO_LIST via the follow-up sessions; no row cites this report directly.** | ~~Harvest this report into `TODO_LIST.md`~~ | ~~Reports are snapshots~~ |
 | ~~37~~ **Won't implement — Won't implement — no CHANGELOG line exists; AGENTS.md documents the derived stat instead.** | ~~Add a CHANGELOG line for the derived test count~~ | ~~§3.16~~ |
-| ~~38~~ done at `done at 1ccb6987` | ~~Update `FEATURES.md` with the playground~~ | ~~§3.17~~ |
+| ~~38~~ done at `1ccb6987` | ~~Update `FEATURES.md` with the playground~~ | ~~§3.17~~ |
 | ~~39~~ **Won't implement — Won't implement — the site description and OG copy still omit the playground.** | ~~Add the playground to the OG/social description~~ | ~~The site's headline claim changed~~ |
 | ~~40~~ done (docs-health pass description still matches the hero compile-and-validate claim as of today) | ~~Re-check `siteConfig.description` still matches the new hero copy~~ | ~~Split-brain risk~~ |
 | ~~41~~ done (docs-health pass the site-wide data-animate gate in public/js/animations.js honors prefers-reduced-motion; the lazy engine fetch is not motion) | ~~Add a `prefers-reduced-motion` path for the playground's lazy load~~ | ~~§3.14~~ |
@@ -264,9 +264,9 @@ A second visit with a warm HTTP cache is the only way to catch §4.1. No amount 
 | ~~44~~ **Won't implement — Won't implement — no download action exists beside Copy.** | ~~Add a "download .yaml" action beside Copy~~ | ~~Makes the demo a tool~~ |
 | ~~45~~ **Won't implement — Won't implement — every Compile still runs the full compilation; no result cache.** | ~~Cache the compiled result per source string~~ | ~~Re-clicking Compile is currently full work~~ |
 | ~~46~~ **Won't implement — Won't implement — the max-age=0 header at 7f9bdba6 made engine-version tracking moot; no footer was added.** | ~~Log the engine version in the UI footer~~ | ~~Users can tell which build they got (see §4.1)~~ |
-| ~~47~~ done at `done at 4f39f9d3` | ~~Add `website/public/js/playground.js` to a DOM test harness~~ | ~~§4.5~~ |
+| ~~47~~ done at `4f39f9d3` | ~~Add `website/public/js/playground.js` to a DOM test harness~~ | ~~§4.5~~ |
 | ~~48~~ **Won't implement — Won't implement — the engine test proves the examples compile; a documented-decorator audit never ran.** | ~~Verify the 4 example specs use only documented decorators~~ | ~~They bypass the docs~~ |
-| ~~49~~ done at `done at 7f9bdba6` | ~~Re-run AJV over the hero fixture in CI and regenerate on change~~ | ~~§4.8~~ |
+| ~~49~~ done at `7f9bdba6` | ~~Re-run AJV over the hero fixture in CI and regenerate on change~~ | ~~§4.8~~ |
 | ~~50~~ done (docs-health pass one-off tree cleanup; moot once the session tree landed at 0f9ef3ae) | ~~Remove the stale `website/dist` and `jscpd-report` from the working tree before committing~~ | ~~Cleanup hygiene~~ |
 
 ---
@@ -382,8 +382,8 @@ $ grep -n "…" website/src/components/HeroSection.astro
 
 **Two defects ship with it and both are mine:**
 
-~~1. `/playground/engine.js` is cached `immutable` for a year under a stable filename — fixes never reach returning visitors.~~ done at `done at 7f9bdba6`
-~~2. The hero's Copy button copies an abridged document that is not valid YAML, under a `✓ valid` badge.~~ done at `done at 7f9bdba6`
+~~1. `/playground/engine.js` is cached `immutable` for a year under a stable filename — fixes never reach returning visitors.~~ done at `7f9bdba6`
+~~2. The hero's Copy button copies an abridged document that is not valid YAML, under a `✓ valid` badge.~~ done at `7f9bdba6`
 
 **And one process failure:** nothing is committed. The daemon stopped and I did not notice.
 

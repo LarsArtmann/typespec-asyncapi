@@ -150,13 +150,13 @@
 
 ## Binding Validation
 
-| Feature                   | Status           | Evidence                                                                                                                                                                                     |
-| ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Binding key normalization | FULLY_FUNCTIONAL | `processBindings()` in `src/validation/binding-validator.ts`                                                                                                                                 |
-| Version validation        | FULLY_FUNCTIONAL | Warns on invalid binding versions via `invalid-binding-version` diagnostic                                                                                                                   |
-| Unknown protocol warning  | FULLY_FUNCTIONAL | Warns on unrecognized binding keys via `unknown-binding-protocol` diagnostic                                                                                                                 |
-| Placement validation      | FULLY_FUNCTIONAL | Warns when a binding is placed on a target kind the spec doesn't define (e.g. `ws` on an Operation) via `misplaced-binding` diagnostic. `BINDING_PLACEMENT` matrix auto-generated from specs |
-| Field-level validation    | FULLY_FUNCTIONAL | Validates individual binding field values against spec-derived constraints via `binding-field-validator.ts`. Auto-generated field rules                                                      |
+| Feature                   | Status           | Evidence                                                                                                                                                                                                                                                 |
+| ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Binding key normalization | FULLY_FUNCTIONAL | `processBindings()` in `src/validation/binding-validator.ts`                                                                                                                                                                                             |
+| Version validation        | FULLY_FUNCTIONAL | Warns on invalid binding versions via `invalid-binding-version` diagnostic                                                                                                                                                                               |
+| Unknown protocol warning  | FULLY_FUNCTIONAL | Warns on unrecognized binding keys via `unknown-binding-protocol` diagnostic                                                                                                                                                                             |
+| Placement validation      | FULLY_FUNCTIONAL | Warns when a binding is placed on a target kind the spec doesn't define (e.g. `ws` on an Operation) via `misplaced-binding` diagnostic. `BINDING_PLACEMENT` matrix auto-generated from specs                                                             |
+| Field-level validation    | FULLY_FUNCTIONAL | Validates individual binding field values against spec-derived constraints via `binding-field-validator.ts`, in `@bindings` and in `@protocol`; a field that is a schema in the specification must be a schema object (#349). Auto-generated field rules |
 
 ## State Management
 

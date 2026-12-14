@@ -79,6 +79,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A binding field that the AsyncAPI specification defines as a schema is
+  checked (#349). `query: #{ room: "general" }` on a WebSocket channel used
+  to be written into the document as if it were a schema; it now reports
+  `invalid-binding-field` with the form to write. The same rule covers the
+  `headers` and `query` fields of HTTP, JMS and AnypointMQ, `key`, `groupId`
+  and `clientId` of Kafka and `correlationData` of MQTT, and it applies to
+  `@protocol` values too, which were never checked. Every
+  `invalid-binding-field` warning now says what was received and what was
+  expected; it used to end after `has invalid value.`
 - A numeric enum no longer declares `type: "string"` beside its values
   (#344). The type follows the member values: all strings give `string`,
   integers give `integer`, other numbers give `number`, and a mix gives no
@@ -121,6 +130,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Status reports of 2026-11-04 and 2026-12-12 are harvested: the playground
+  report is archived with a verdict for each of its 81 items, the newer report
+  has its nine, and 14 follow-up rows in `TODO_LIST.md` name the commit that
+  closed them (#322, still open for the remaining reports).
 - The comparison with `tsp-asyncapi` is verified against a pin (#326). npm
   0.8.0 (published 2026-10-12, commit `44e2aee1f1`) is a 3.1.0 emitter with
   its own diagnostics and linter, `x-` extensions, generic model naming,
