@@ -1,0 +1,76 @@
+asyncapi: 3.1.0
+info:
+  title: Generated API
+  version: 1.0.0
+channels:
+  readings:
+    address: readings
+    messages:
+      Reading:
+        $ref: "#/components/messages/Reading"
+operations:
+  publishReading:
+    action: send
+    channel:
+      $ref: "#/channels/readings"
+    messages:
+      - $ref: "#/channels/readings/messages/Reading"
+components:
+  messages:
+    Reading:
+      name: Reading
+      contentType: application/json
+      title: Reading
+      payload:
+        $ref: "#/components/schemas/Reading"
+  schemas:
+    Reading:
+      properties:
+        anything: {}
+        nothing:
+          type: "null"
+        text:
+          anyOf:
+            - type: string
+            - type: "null"
+        count:
+          anyOf:
+            - format: int32
+              type: integer
+            - type: "null"
+        labels:
+          anyOf:
+            - additionalProperties: &a1
+                type: string
+              type: object
+            - type: "null"
+        tags:
+          anyOf:
+            - items: *a1
+              type: array
+            - type: "null"
+        pair:
+          anyOf:
+            - items:
+                - *a1
+                - format: int32
+                  type: integer
+              type: array
+            - type: "null"
+        level:
+          $ref: "#/components/schemas/Level"
+      type: object
+      required:
+        - anything
+        - nothing
+        - text
+        - count
+        - labels
+        - tags
+        - pair
+        - level
+    Level:
+      enum:
+        - 1
+        - 2
+      type: integer

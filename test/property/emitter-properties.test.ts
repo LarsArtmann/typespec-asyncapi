@@ -480,11 +480,11 @@ describe("property: emitter invariants (seed pinned, FC_SEED to reproduce)", () 
       expect(channel.messages![base]).toBeUndefined();
 
       const op = result.document.operations![spec.opName]!;
-      const opRefs = collectRefs(op)
-        .filter((ref) => ref.includes("/messages/"))
-        .toSorted();
+      const opRefs = collectRefs(op).filter((ref) =>
+        ref.includes("/messages/"),
+      );
       expect(opRefs).toStrictEqual(
-        variantNames.map((v) => `#/channels/${token}/messages/${v}`).toSorted(),
+        variantNames.map((v) => `#/channels/${token}/messages/${v}`),
       );
 
       for (const variant of variantNames) {

@@ -41,7 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The schemas guide and the domain language state the rule, a decision record
   compares it with a payload decorator, and a compliance test locks the output:
   two messages with their own content type and one declaration of the payload
-  schema. The Import CLI still rejects such a document.
+  schema.
 - Test locks for five gaps of the suite: enum arrays and the
   standard collection templates, ids with spaces and special characters, the
   ownership fallback of a mixed program without a route table, the `./shared`
@@ -134,6 +134,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- More tests check emitted documents against data, not only against their
+  shape. Two end-to-end suites (channel ids with split schemas, nested
+  schemas) now validate their document against the AsyncAPI 3.1 schema, the
+  golden locks cover intrinsic and nullable schemas byte for byte, and nine
+  compliance tests validate instance data: a number passes a numeric enum and
+  its string form fails, an array passes `string[] | null` where a map fails.
+  A return type of `never` carries an unconstrained payload and `void` none.
 - The landing page hero has contract tests: adversarial highlighter fixtures
   (quoted keys, `#` inside strings, block scalars, anchors, multi-byte
   characters) and a test that the Copy button puts exactly `heroAsyncAPI` on

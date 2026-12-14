@@ -6,6 +6,7 @@
 
 import { asJsonSchema } from "../utils/type-guards.js";
 import { createAsyncAPITestHost } from "../utils/test-helpers.js";
+import { validateAsyncAPIDocument } from "../utils/schema-validator.js";
 import YAML from "yaml";
 
 describe("e2E: Complex Nested Schemas", () => {
@@ -181,6 +182,8 @@ describe("e2E: Complex Nested Schemas", () => {
     const spec = content.startsWith("{")
       ? JSON.parse(content)
       : YAML.parse(content);
+
+    validateAsyncAPIDocument(spec);
 
     const schemas = spec.components?.schemas || {};
 

@@ -30,7 +30,10 @@ channels:
     bindings:
       ws:
         query:
-          trace: "1"
+          type: object
+          properties:
+            trace:
+              type: string
         bindingVersion: 0.1.0
 operations:
   publishOrder:

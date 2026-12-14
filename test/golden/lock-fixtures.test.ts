@@ -5,6 +5,7 @@
  * - `oneOf` over all-Model union variants (named union)
  * - Generic instantiation declaration names (`Page<User>` → `PageUser`)
  * - `@protocol`-derived channel/operation bindings across kafka/http/ws
+ * - intrinsic and nullable-union schemas, byte against the emitted text
  *
  * Regenerate the `.expected.yaml` files after an INTENTIONAL output change
  * by re-running the fixture compile and reviewing the diff.
@@ -40,6 +41,24 @@ async function compileAndParse(
   }
   expect(output.length).toBeGreaterThan(0);
   return YAML.parse(output) as Record<string, unknown>;
+}
+
+/** Compile a fixture, assert zero errors, and return the main YAML output as written. */
+async function compileToYaml(source: string): Promise<string> {
+  const raw = await compileAsyncAPISpecRaw(source);
+  const errors = raw.diagnostics.filter((d) => d.severity === "error");
+  expect(errors).toHaveLength(0);
+
+  for (const [path, content] of raw.outputFiles) {
+    if (
+      path.includes("asyncapi") &&
+      typeof content === "string" &&
+      content.startsWith("asyncapi")
+    ) {
+      return content;
+    }
+  }
+  throw new Error("No AsyncAPI output was emitted");
 }
 
 function readGolden(name: string): Record<string, unknown> {
@@ -109,9 +128,35 @@ op publishOrder(): OrderEvent;
 op publishStatus(): OrderEvent;
 
 @channel("orders.live")
-@protocol(#{ protocol: "ws", queryParams: #{ trace: "1" } })
+@protocol(#{
+  protocol: "ws",
+  queryParams: #{ type: "object", properties: #{ trace: #{ type: "string" } } }
+})
 @publish
 op publishLive(): OrderEvent;
+`;
+
+const INTRINSIC_MAPPINGS_SOURCE = `
+namespace Test;
+
+enum Level {
+  low: 1,
+  high: 2,
+}
+
+model Reading {
+  anything: unknown;
+  nothing: null;
+  text: string | null;
+  count: int32 | null;
+  labels: Record<string> | null;
+  tags: string[] | null;
+  pair: [string, int32] | null;
+  level: Level;
+}
+
+@channel("readings")
+op publishReading(): Reading;
 `;
 
 describe("golden locks", () => {
@@ -128,5 +173,10 @@ describe("golden locks", () => {
   it("@protocol bindings across kafka/http/ws (byte-locked)", async () => {
     const actual = await compileAndParse(PROTOCOL_BINDINGS_SOURCE);
     expect(actual).toStrictEqual(readGolden("protocol-bindings"));
+  });
+
+  it("intrinsics and nullable unions are written as locked (byte-locked)", async () => {
+    const actual = await compileToYaml(INTRINSIC_MAPPINGS_SOURCE);
+    expect(actual).toBe(readFileSync(goldenPath("intrinsic-mappings"), "utf8"));
   });
 });

@@ -11,6 +11,7 @@
 
 import { compileAsyncAPI } from "../utils/test-helpers.js";
 import { inlineObject } from "../utils/type-guards.js";
+import { validateAsyncAPIDocument } from "../utils/schema-validator.js";
 import type { AsyncAPIEmitterOptions } from "../../src/infrastructure/configuration/asyncAPIEmitterOptions.js";
 
 const source = `
@@ -40,6 +41,7 @@ const splitOptions: AsyncAPIEmitterOptions = {
 describe("e2E: Channel IDs with split-schemas", () => {
   it("keys channels by id, not address, while schemas split to files", async () => {
     const { asyncApiDoc: doc } = await compileAsyncAPI(source, splitOptions);
+    validateAsyncAPIDocument(doc!);
     expect(doc).not.toBeNull();
 
     expect(Object.keys(doc!.channels)).toStrictEqual([
@@ -54,6 +56,7 @@ describe("e2E: Channel IDs with split-schemas", () => {
 
   it("pairs operations sharing an id into one channel and keeps ids separate at one address", async () => {
     const { asyncApiDoc: doc } = await compileAsyncAPI(source, splitOptions);
+    validateAsyncAPIDocument(doc!);
 
     const sharedRef = { $ref: "#/channels/userEvents" };
     expect(doc!.operations.publishUserSignedUp!.channel).toStrictEqual(
@@ -72,6 +75,7 @@ describe("e2E: Channel IDs with split-schemas", () => {
 
   it("points operation messages into their own channel under the id key", async () => {
     const { asyncApiDoc: doc } = await compileAsyncAPI(source, splitOptions);
+    validateAsyncAPIDocument(doc!);
 
     expect(doc!.operations.publishUserSignedUp!.messages).toStrictEqual([
       { $ref: "#/channels/userEvents/messages/UserSignedUp" },
@@ -95,6 +99,7 @@ describe("e2E: Channel IDs with split-schemas", () => {
 
   it("rewrites schema refs to external files everywhere in the main document", async () => {
     const { asyncApiDoc: doc } = await compileAsyncAPI(source, splitOptions);
+    validateAsyncAPIDocument(doc!);
 
     const mainJson = JSON.stringify(doc);
     expect(mainJson).not.toContain("#/components/schemas/");
@@ -141,6 +146,8 @@ describe("e2E: Channel IDs with split-schemas", () => {
       "split-schemas": true,
       "file-type": "yaml",
     } as AsyncAPIEmitterOptions);
+
+    validateAsyncAPIDocument(doc!);
 
     expect(doc!.operations.sendPresence!.channel).toStrictEqual({
       $ref: "#/channels/presenceStream",
