@@ -4,7 +4,14 @@
  * Small, side-effect-free builders shared by the schema emitter's
  * declaration paths (literals, enums, union composition).
  */
-import type { EnumMember, Model, Program, Union } from "@typespec/compiler";
+import type {
+  EnumMember,
+  Model,
+  ModelIndexer,
+  Program,
+  Type,
+  Union,
+} from "@typespec/compiler";
 import { getDiscriminator, isNumericType } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 
@@ -44,15 +51,32 @@ export function enumSchemaOf(values: (string | number)[]): JsonSchema {
   return type === undefined ? { enum: values } : { enum: values, type };
 }
 
+function isNumericIndexer(program: Program, indexer: ModelIndexer): boolean {
+  return isNumericType(program, indexer.key);
+}
+
 export function indexedSchema(
   model: Model,
   program: Program,
   item: JsonSchema,
 ): JsonSchema {
   const { indexer } = model;
-  return indexer && isNumericType(program, indexer.key)
+  return indexer && isNumericIndexer(program, indexer)
     ? { items: item, type: "array" }
     : { additionalProperties: item, type: "object" };
+}
+
+export function arrayElementOf(
+  model: Model,
+  program: Program,
+): Type | undefined {
+  const { indexer, baseModel } = model;
+  if (indexer && isNumericIndexer(program, indexer)) {
+    return indexer.value;
+  }
+  return baseModel === undefined
+    ? undefined
+    : arrayElementOf(baseModel, program);
 }
 
 /** Decide oneOf vs anyOf for union variants, applying discriminator when all variants are models. */

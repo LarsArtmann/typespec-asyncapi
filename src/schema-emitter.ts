@@ -41,6 +41,7 @@ import { collectModelProperties, wireNameOf } from "./model-properties.js";
 import { refForNamedType } from "./schema-ref.js";
 import { isStdlibType } from "./stdlib-helpers.js";
 import {
+  arrayElementOf,
   composeUnionVariants,
   constSchema,
   enumSchema,
@@ -65,17 +66,25 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
       return this.indexedModelSchema(model);
     }
     if (name === undefined) {
-      return this.withIndexer(
-        model,
-        this.collectPropertiesSchema(model, false),
+      return (
+        this.arraySchemaOf(model) ??
+        this.withIndexer(model, this.collectPropertiesSchema(model, false))
       );
     }
     return this.declareModelSchema(model, name);
+  }
+  private arraySchemaOf(model: Model): JsonSchema | null {
+    const element = arrayElementOf(model, this.program);
+    return element === undefined ? null : this.arraySchema(element);
   }
   private declareModelSchema(
     model: Model,
     name: string,
   ): EmitterOutput<JsonSchema> {
+    const array = this.arraySchemaOf(model);
+    if (array) {
+      return this.declareSchema(name, model, array);
+    }
     const program = this.emitter.getProgram();
     const base = model.baseModel ? this.baseSchemaOf(model.baseModel) : null;
     const schema = this.withIndexer(

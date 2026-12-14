@@ -7,6 +7,7 @@
  * progress. Stdlib `Record<T>` instantiations stay inline.
  */
 
+import Ajv from "ajv";
 import type {
   JsonSchema,
   ParsedAsyncAPIDocument,
@@ -16,6 +17,18 @@ import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
 function schemaOf(doc: ParsedAsyncAPIDocument): Record<string, JsonSchema> {
   return doc.components!.schemas!;
+}
+
+function accepts(
+  schemas: Record<string, JsonSchema>,
+  schema: JsonSchema | undefined,
+  instance: unknown,
+): boolean {
+  const validate = new Ajv({ strict: false }).compile({
+    components: { schemas: structuredClone(schemas) },
+    ...structuredClone(schema ?? {}),
+  });
+  return validate(structuredClone(instance));
 }
 
 async function compileNullablePair(
@@ -36,6 +49,26 @@ async function compileNullablePair(
   `);
   const { plain, nullable } = schemaOf(doc).Holder.properties ?? {};
   return { plain, nullable };
+}
+
+async function compileArrayBase(): Promise<ParsedAsyncAPIDocument> {
+  return compileAndValidateOrThrow(`
+    namespace Test;
+    model Item { a: string; }
+    model Ext<T> extends Array<T> {}
+    model ExtNamed extends Array<Item> {}
+    model Ext2<T> extends Ext<T> {}
+    model Holder {
+      array: Item[];
+      anon: { a: string }[];
+      ext: Ext<Item>;
+      named: ExtNamed;
+      chain: Ext2<Item>;
+      unspeak: Ext<{ a: string }>;
+      nullable: Ext<Item> | null;
+    }
+    op send(): Holder;
+  `);
 }
 
 describe("spec Compliance: Models with an Indexer", () => {
@@ -359,6 +392,56 @@ describe("spec Compliance: Models with an Indexer", () => {
           { type: "null" },
         ],
       });
+    });
+  });
+
+  describe("that extends an array", () => {
+    it("emits a model that extends an array as that array", async () => {
+      const schemas = schemaOf(await compileArrayBase());
+      const { array, anon, ext, unspeak, nullable } =
+        schemas.Holder.properties ?? {};
+
+      expect(array).toStrictEqual({
+        items: { $ref: "#/components/schemas/Item" },
+        type: "array",
+      });
+      expect(ext).toStrictEqual({ $ref: "#/components/schemas/ExtItem" });
+      expect(schemas.ExtItem).toStrictEqual(array);
+      expect(schemas.ExtNamed).toStrictEqual(array);
+      expect(schemas.Ext2Item).toStrictEqual(array);
+      expect(unspeak).toStrictEqual(anon);
+      expect(nullable).toStrictEqual({ anyOf: [ext, { type: "null" }] });
+    });
+
+    it("validates a model that extends an array like the array", async () => {
+      const schemas = schemaOf(await compileArrayBase());
+      const accepted: unknown[] = [[{ a: "x" }], [{ a: "x" }, { a: "y" }], []];
+      const rejected: unknown[] = ["x", {}, [{}], [{ a: 1 }]];
+      for (const name of ["ExtItem", "ExtNamed", "Ext2Item"]) {
+        const schema = schemas[name];
+        for (const instance of accepted) {
+          expect(
+            accepts(schemas, schema, instance),
+            `${name} must accept ${JSON.stringify(instance)}`,
+          ).toBe(true);
+        }
+        for (const instance of rejected) {
+          expect(
+            accepts(schemas, schema, instance),
+            `${name} must reject ${JSON.stringify(instance)}`,
+          ).toBeFalsy();
+        }
+      }
+    });
+
+    it("validates an array base with no declarable name like the array", async () => {
+      const schemas = schemaOf(await compileArrayBase());
+      const { unspeak } = schemas.Holder.properties ?? {};
+
+      expect(accepts(schemas, unspeak, [{ a: "x" }])).toBe(true);
+      expect(accepts(schemas, unspeak, "x")).toBeFalsy();
+      expect(accepts(schemas, unspeak, {})).toBeFalsy();
+      expect(accepts(schemas, unspeak, [{}])).toBeFalsy();
     });
   });
 });

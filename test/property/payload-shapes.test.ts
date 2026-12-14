@@ -11,6 +11,8 @@
  *  P11 indexed models and their generic instantiations declare resolvable
  *     schemas
  *  P12 a nullable array is the array plus null
+ *  P13 a nullable anonymous model, indexed generic or array base is the
+ *     shape plus null, and a model that extends an array is that array
  *
  * Reproduction: seeds are pinned via SEED below; override with FC_SEED
  * env var, then set `numRuns` higher locally to hunt. A failing seed is
@@ -536,6 +538,12 @@ const modelShapes: readonly ModelShape[] = [
       `model ${n.Lookup}<T> { ${n.key}: string; ...Record<T>; }`,
     type: (n) => `${n.Lookup}<{ ${n.inner}: string }>`,
   },
+  {
+    slots: ["Ext", "Item"],
+    declarations: (n) =>
+      `model ${n.Item} { id: string; }\nmodel ${n.Ext}<T> extends Array<T> {}`,
+    type: (n) => `${n.Ext}<${n.Item}>`,
+  },
 ];
 
 function isTypeSlot(slot: string): boolean {
@@ -591,6 +599,29 @@ function renderModelShapeSpec(spec: ModelShapeSpec): string {
     model Holder {
       plain: ${type};
       nullable: ${type} | null;
+    }
+    op ${spec.opName}(): Holder;
+  `;
+}
+
+interface ArrayBaseSpec {
+  readonly names: Names;
+  readonly opName: string;
+}
+
+const arrayBaseSpec: fc.Arbitrary<ArrayBaseSpec> = fc
+  .tuple(namesFor(["Ext", "Item"]), operationIdentifier)
+  .map(([names, opName]) => ({ names, opName }));
+
+function renderArrayBaseSpec(spec: ArrayBaseSpec): string {
+  const { Item, Ext } = spec.names;
+  return `
+    namespace Test;
+    model ${Item} { id: string; }
+    model ${Ext}<T> extends Array<T> {}
+    model Holder {
+      array: ${Item}[];
+      base: ${Ext}<${Item}>;
     }
     op ${spec.opName}(): Holder;
   `;
@@ -702,6 +733,18 @@ describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
       ).toStrictEqual({
         anyOf: [...(plain?.anyOf ?? [plain]), { type: "null" }],
       });
+    });
+    await property(arrayBaseSpec, async (spec) => {
+      const source = renderArrayBaseSpec(spec);
+      const document = await expectSound(source);
+      const holder = ownEntry(document.components?.schemas, "Holder");
+      const array = ownEntry(holder?.properties, "array");
+      const base = ownEntry(holder?.properties, "base");
+
+      expect(
+        resolveRef(document, base?.$ref ?? ""),
+        `${source}\narray: ${JSON.stringify(array)}`,
+      ).toStrictEqual(array);
     });
   }, 60_000);
 });
