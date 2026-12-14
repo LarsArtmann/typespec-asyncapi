@@ -134,6 +134,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The landing page hero has contract tests: adversarial highlighter fixtures
+  (quoted keys, `#` inside strings, block scalars, anchors, multi-byte
+  characters) and a test that the Copy button puts exactly `heroAsyncAPI` on
+  the clipboard.
 - Status reports of 2026-11-04 and 2026-12-12 are harvested: the playground
   report is archived with a verdict for each of its 81 items, the newer report
   has its nine, and 14 follow-up rows in `TODO_LIST.md` name the commit that

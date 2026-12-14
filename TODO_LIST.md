@@ -422,10 +422,7 @@ What remains is the gated release chain and the tail:
       `Cache-Control` + one content marker per URL class (`/`, `/faq/`,
       `/_astro/*`, `/js/*.js`, `/playground/engine.js`), wired as the final
       deploy step (docs/status/2026-11-02_12-09:106).
-- [ ] Hero contract tests: adversarial highlighter fixtures (quoted keys,
-      `#` inside strings, block scalars) and a DOM test that
-      `data-copy-target` text equals `heroAsyncAPI`
-      (docs/status/2026-11-02_12-09:146).
+- [x] ~~Hero contract tests: adversarial highlighter fixtures (quoted keys, `#` inside strings, block scalars) and a DOM test that `data-copy-target` text equals `heroAsyncAPI` (docs/status/2026-11-02_12-09:146).~~ done at `37cabf52`
 - [x] Document the hero-fixture generate-and-lock rule in
       `website/README.md` contribute-a-sample workflow
       (docs/status/2026-11-02_12-09:168). DONE 2026-12-12 at `19a5cec9`:
