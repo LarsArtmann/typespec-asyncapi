@@ -18,12 +18,16 @@ function schemaOf(doc: ParsedAsyncAPIDocument): Record<string, JsonSchema> {
   return doc.components!.schemas!;
 }
 
-async function compileNullablePair(type: string): Promise<{
+async function compileNullablePair(
+  type: string,
+  declarations = "",
+): Promise<{
   plain: JsonSchema | undefined;
   nullable: JsonSchema | undefined;
 }> {
   const doc = await compileAndValidateOrThrow(`
     namespace Test;
+    ${declarations}
     model Holder {
       plain: ${type};
       nullable: ${type} | null;
@@ -291,6 +295,67 @@ describe("spec Compliance: Models with an Indexer", () => {
       expect(nullable).toStrictEqual({
         anyOf: [
           { additionalProperties: { type: "string" }, type: "object" },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable anonymous model exactly like the model plus null", async () => {
+      const { plain, nullable } = await compileNullablePair("{ a: string }");
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+      expect(nullable).toStrictEqual({
+        anyOf: [
+          {
+            properties: { a: { type: "string" } },
+            required: ["a"],
+            type: "object",
+          },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable anonymous model with an optional property like the model plus null", async () => {
+      const { plain, nullable } = await compileNullablePair(
+        "{ a: string, b?: int32 }",
+      );
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+      expect(nullable).toStrictEqual({
+        anyOf: [
+          {
+            properties: {
+              a: { type: "string" },
+              b: { format: "int32", type: "integer" },
+            },
+            required: ["a"],
+            type: "object",
+          },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable instantiation with no declarable name like the instantiation plus null", async () => {
+      const { plain, nullable } = await compileNullablePair(
+        "Lookup<{ a: string }>",
+        "model Lookup<T> { name: string; ...Record<T>; }",
+      );
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+      expect(nullable).toStrictEqual({
+        anyOf: [
+          {
+            additionalProperties: {
+              properties: { a: { type: "string" } },
+              required: ["a"],
+              type: "object",
+            },
+            properties: { name: { type: "string" } },
+            required: ["name"],
+            type: "object",
+          },
           { type: "null" },
         ],
       });

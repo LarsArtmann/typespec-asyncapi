@@ -317,12 +317,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
           ) {
             return (inner as { value: string }).value;
           }
-          const ref = this.refEnsuringDeclaration(inner);
-          if (ref) {
-            return ref;
-          }
-          const s = this.typeToSchema(inner);
-          return Object.keys(s).length > 0 ? s : { type: "string" };
+          return this.refOrFallback(inner, () => {
+            const s = this.typeToSchema(inner);
+            return Object.keys(s).length > 0 ? s : { type: "string" };
+          });
         },
       );
       if (variants.every((v): v is string => typeof v === "string")) {

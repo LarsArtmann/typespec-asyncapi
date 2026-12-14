@@ -514,6 +514,88 @@ function renderNullableArraySpec(spec: NullableArraySpec): string {
   `;
 }
 
+// ---------------------------------------------------------------------------
+// P13: nullable model shapes
+// ---------------------------------------------------------------------------
+
+interface ModelShape {
+  readonly slots: readonly string[];
+  readonly declarations: (names: Names) => string;
+  readonly type: (names: Names) => string;
+}
+
+const modelShapes: readonly ModelShape[] = [
+  {
+    slots: ["key", "opt"],
+    declarations: () => "",
+    type: (n) => `{ ${n.key}: string, ${n.opt}?: int32 }`,
+  },
+  {
+    slots: ["Lookup", "key", "inner"],
+    declarations: (n) =>
+      `model ${n.Lookup}<T> { ${n.key}: string; ...Record<T>; }`,
+    type: (n) => `${n.Lookup}<{ ${n.inner}: string }>`,
+  },
+];
+
+function isTypeSlot(slot: string): boolean {
+  return /^[A-Z]/u.test(slot);
+}
+
+function namesFor(slots: readonly string[]): fc.Arbitrary<Names> {
+  const typeSlots = slots.filter(isTypeSlot);
+  const fieldSlots = slots.filter((slot) => !isTypeSlot(slot));
+  return fc
+    .tuple(
+      fc.uniqueArray(modelIdentifier, {
+        minLength: typeSlots.length,
+        maxLength: typeSlots.length,
+      }),
+      fc.uniqueArray(operationIdentifier, {
+        minLength: fieldSlots.length,
+        maxLength: fieldSlots.length,
+      }),
+    )
+    .map(([types, fields]) => {
+      const names: Record<string, string> = {};
+      for (const [index, slot] of typeSlots.entries()) {
+        names[slot] = types[index];
+      }
+      for (const [index, slot] of fieldSlots.entries()) {
+        names[slot] = fields[index];
+      }
+      return names;
+    });
+}
+
+interface ModelShapeSpec {
+  readonly shape: ModelShape;
+  readonly names: Names;
+  readonly opName: string;
+}
+
+const modelShapeSpec: fc.Arbitrary<ModelShapeSpec> = fc
+  .constantFrom(...modelShapes)
+  .chain((shape) =>
+    fc
+      .tuple(namesFor(shape.slots), operationIdentifier)
+      .map(([names, opName]) => ({ shape, names, opName })),
+  );
+
+function renderModelShapeSpec(spec: ModelShapeSpec): string {
+  const { shape, names } = spec;
+  const type = shape.type(names);
+  return `
+    namespace Test;
+    ${shape.declarations(names)}
+    model Holder {
+      plain: ${type};
+      nullable: ${type} | null;
+    }
+    op ${spec.opName}(): Holder;
+  `;
+}
+
 describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
   it("property 9: non-object return types emit a sound document", async () => {
     await property(returnShapeSpec, async (spec) => {
@@ -592,6 +674,23 @@ describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
   it("property 12: a nullable array is the array plus null", async () => {
     await property(nullableArraySpec, async (spec) => {
       const source = renderNullableArraySpec(spec);
+      const document = await expectSound(source);
+      const holder = ownEntry(document.components?.schemas, "Holder");
+      const plain = ownEntry(holder?.properties, "plain");
+      const nullable = ownEntry(holder?.properties, "nullable");
+
+      expect(
+        nullable,
+        `${source}\nplain: ${JSON.stringify(plain)}`,
+      ).toStrictEqual({
+        anyOf: [...(plain?.anyOf ?? [plain]), { type: "null" }],
+      });
+    });
+  }, 60_000);
+
+  it("property 13: a nullable model shape is the shape plus null", async () => {
+    await property(modelShapeSpec, async (spec) => {
+      const source = renderModelShapeSpec(spec);
       const document = await expectSound(source);
       const holder = ownEntry(document.components?.schemas, "Holder");
       const plain = ownEntry(holder?.properties, "plain");
