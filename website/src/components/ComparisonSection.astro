@@ -3,7 +3,7 @@ import SectionHeader from './SectionHeader.astro';
 import { comparisonRows } from '../data/sections';
 ---
 
-<SectionHeader eyebrow="Comparison" title="This emitter vs the alternatives" subtitle="A capability snapshot against the other TypeSpec AsyncAPI emitter and hand-written YAML (checked October 2026)." />
+<SectionHeader eyebrow="Comparison" title="This emitter vs the alternatives" subtitle="A capability snapshot against the other TypeSpec AsyncAPI emitter and hand-written YAML (tsp-asyncapi 0.8.0, checked 2026-12-13)." />
 
 <div class="hidden md:block overflow-x-auto rounded-xl border border-border">
   <table class="w-full text-sm">
@@ -44,4 +44,4 @@ import { comparisonRows } from '../data/sections';
   ))}
 </div>
 
-<p class="text-center text-xs text-text-muted mt-4 max-w-2xl mx-auto">The real differentiator is the first two rows: no other workflow proves, on every build, that the emitted document passes the official AsyncAPI 3.1.0 JSON Schema. <a href="/related-tools/" data-astro-prefetch class="text-accent hover:text-accent-hover underline">More on the ecosystem</a>.</p>
+<p class="text-center text-xs text-text-muted mt-4 max-w-2xl mx-auto">The tsp-asyncapi column was read at commit 44e2aee1f1 of its repository on 2026-12-13. On six specs written for both emitters, every emitted document passed the official AsyncAPI 3.1.0 JSON Schema and the official AsyncAPI parser. <a href="https://github.com/LarsArtmann/typespec-asyncapi/blob/master/docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-accent-hover underline">Evidence record</a>. <a href="/related-tools/" data-astro-prefetch class="text-accent hover:text-accent-hover underline">More on the ecosystem</a>.</p>
