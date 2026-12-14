@@ -117,44 +117,44 @@ This report covers one manager session. It reports what the session did, what it
 | ~~1~~ | ~~Close #314, #317, #315 and #324 with voice-checked comments~~ done — CLOSED on GitHub since 2026-12-12 02:45 UTC, each with a closing comment that names its fix commits (#314 at 7071132d and c89dc9be, #315 at 48f4a99a, #317 at 1da8f0c5, #324 at baad475a); state checked on 2026-12-13 and on 2026-12-14 with gh issue view | ~~XS~~ | ~~High~~ | ~~Hygiene~~ |
 | 2 | CHANGELOG.md `[Unreleased]` entries for the ten changes since 1.4.1 | S | High | Release |
 | 3 | AGENTS.md correction pass: the nine stale claims, the preflight script, the daemon and worktree rule, the `stats.ts` rule, css-what, `audit.ignore` | S | High | Memory |
-| 4 | Move the audit dismissal from `auditConfig.ignoreGhsas` to `audit.ignore` (pnpm 12.9.0 deprecation) | XS | High | Toolchain |
-| 5 | #332 per decision 2: parameters are messages, the return type is the reply; tests, README reply pattern, quick start, domain language, FEATURES.md | M | High | Correctness |
-| 6 | #329: rewritten `--namespace` warning, file error sentences, YAML error without raw bytes | S | Medium | CLI |
+| ~~4~~ | ~~Move the audit dismissal from `auditConfig.ignoreGhsas` to `audit.ignore` (pnpm 12.9.0 deprecation)~~ done at `ae3ce959` | ~~XS~~ | ~~High~~ | ~~Toolchain~~ |
+| ~~5~~ | ~~#332 per decision 2: parameters are messages, the return type is the reply; tests, README reply pattern, quick start, domain language, FEATURES.md~~ done at `ab1c74f2`, `73d74066` | ~~M~~ | ~~High~~ | ~~Correctness~~ |
+| ~~6~~ | ~~#329: rewritten `--namespace` warning, file error sentences, YAML error without raw bytes~~ done at `e4e7f884`, `54d719cc`, `9d365653` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
 | 7 | C14 per decision 3: state the copy in the decorators guide, close #313, open the Discussion (needs question 1) | S | Medium | Docs |
-| 8 | Fabricated channel parameter descriptions: file it, then take the description from the parameter's `@doc` and write none otherwise | S | Medium | Honesty |
-| 9 | `--version` against `--help` precedence test | XS | Low | CLI |
-| 10 | C10 · #326: FAQ converter sentence and comparison answer **→ partly done: the FAQ converter sentence landed at `203347dc` (2026-12-13); the comparison answer (the FAQ answer about tsp-asyncapi does not yet name the Import CLI) is still open in GitHub issue #326** <!-- fresh:skip: the open remainder lives in GitHub issue #326 (filed and in flight); by the 2026-12-13 rule a filed issue gets no TODO_LIST row --> | S | Medium | Docs |
-| 11 | C10 · #326: importer terms in `docs/DOMAIN_LANGUAGE.md` | S | Medium | Docs |
+| ~~8~~ | ~~Fabricated channel parameter descriptions: file it, then take the description from the parameter's `@doc` and write none otherwise~~ done at `a05ba877` | ~~S~~ | ~~Medium~~ | ~~Honesty~~ |
+| ~~9~~ | ~~`--version` against `--help` precedence test~~ done at `56e40634` | ~~XS~~ | ~~Low~~ | ~~CLI~~ |
+| ~~10~~ | ~~C10 · #326: FAQ converter sentence and comparison answer~~ done at `203347dc`, `2d10148e` (2026-12-13 and 2026-12-14: the FAQ states the optional peer, and its tsp-asyncapi answer names the Import CLI) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
+| ~~11~~ | ~~C10 · #326: importer terms in `docs/DOMAIN_LANGUAGE.md`~~ done at `8fdc2232` | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~12~~ | ~~C10 · #326: ADR 0003 status, wording and option list~~ done at `35187c87` (2026-12-13: status Proposed to Accepted; the new Outcome section lists the shipped CLI with --version) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
-| 13 | C10 · #326: schema guide nullable `@encode`; FEATURES.md indexer rule | S | Medium | Docs |
-| 14 | C10 · #326: README heading "30 Decorators" to 32; date-stamp both comparison tables **→ partly done: the README heading says 32 Decorators since `7d245ce0` (2026-12-13); the date stamps of the README and landing page comparison tables are still open in GitHub issue #326** <!-- fresh:skip: the open remainder lives in GitHub issue #326 (filed and in flight); by the 2026-12-13 rule a filed issue gets no TODO_LIST row --> | S | Medium | Docs |
+| ~~13~~ | ~~C10 · #326: schema guide nullable `@encode`; FEATURES.md indexer rule~~ done at `fb627447`, `3c779a35` | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
+| ~~14~~ | ~~C10 · #326: README heading "30 Decorators" to 32; date-stamp both comparison tables~~ done at `7d245ce0`, `b4732e3a`, `4753aa61` (2026-12-13 and 2026-12-14: the heading says 32; the README and landing page tables name tsp-asyncapi 0.8.0 and the check date 2026-12-13) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | 15 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: the plan's C-tasks and section f of the 01-03, 21-10 and this report | S | Medium | Docs |
-| ~~16~~ | ~~Annotate the "17 tar dismissals" count error in the 02-27 report~~ done at `536eed4f` (2026-12-13: correction notes now stand beside both wrong sentences) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
+| ~~16~~ | ~~Annotate the "17 tar dismissals" count error in the 02-27 report~~ done at `8b5efee5` (2026-12-14: correction notes now stand beside both wrong sentences) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | ~~17~~ | ~~Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (43)~~ done at `67e6a756` (2026-12-13: the page now says 44 codes, 26 error + 18 warning) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | 18 | Release 1.5.0 once 1 to 6 are green: bump, website changelog and FAQ, tag, stage, approval, finalize, deploy | M | High | Release |
 | 19 | One real `pnpm run release:preflight` on a synced tree before the tag | XS | Medium | Release |
 | 20 | C13 · #322: fix the two spacing findings, then one report per sitting (annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table), 25 reports | M × 25 | Medium | Docs |
 | 21 | Remove the six scratch worktrees under `~/.cache/worktrees/` once their commits are landed (`tsa-int`, `tsa-csswhat`, `tsa-c12` are landed; `tsa-agents`, `tsa-changelog`, `tsa-332` are empty) | XS | Low | Hygiene |
-| 22 | C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts` | M | Medium | Importer |
-| 23 | C18 · #327: `examples/imported-spec/` wired into `check-examples` | S | Low | Adoption |
+| ~~22~~ | ~~C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts`~~ done at `68246deb`, `a29bb2eb`, `b2d4bdd8` | ~~M~~ | ~~Medium~~ | ~~Importer~~ |
+| ~~23~~ | ~~C18 · #327: `examples/imported-spec/` wired into `check-examples`~~ done at `1810b4d9` | ~~S~~ | ~~Low~~ | ~~Adoption~~ |
 | ~~24~~ | ~~C19 · #318: RFC for messages that share one payload model~~ done at `e10954b7` (2026-12-13: ADR 0004 answers the RFC; the importer half stays open as issue #318, which is filed and in flight) | ~~M~~ | ~~Low~~ | ~~Modelling~~ |
 | 25 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` | S | Low | Website |
-| 26 | `stats.ts` drift guard inside `pnpm run verify` | S | Low | Toolchain |
+| 26 | `stats.ts` drift guard inside `pnpm run verify` **→ routed to TODO_LIST.md §Tooling / Environment, the "Drift guard for the generated website statistics" row** | S | Low | Toolchain |
 | 27 | Dependabot: confirm a grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp | S | Low | Toolchain |
 | 28 | C21 website QA A: `.ico` fallback, manifest `id` and scope, `og.png` compression, llms anchor noise | S × 7 | Low | Site |
 | 29 | C22 website QA B: package-manager tabs, copy page, JSON-LD, visual QA | S × 8 | Low | Site |
-| 30 | C23 Lighthouse budgets to measured scores | S | Low | Site |
+| ~~30~~ | ~~C23 Lighthouse budgets to measured scores~~ done at `3b2f66f7`, `b110324e` | ~~S~~ | ~~Low~~ | ~~Site~~ |
 | 31 | C24 `scripts/check-live-headers.mjs` as the last deploy step | S | Low | Deploy |
 | 32 | C25 hero contract tests | S | Low | Landing |
 | 33 | C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions | S × 6 | Low | Tests |
 | 34 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators | S × 9 | Low | Tests |
 | 35 | C28 mutation audit, exit-zero flake, numeric `info.version` probe | S × 3 | Low | Tests |
-| 36 | C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire | S × 5 | Low | Toolchain |
+| ~~36~~ | ~~C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire~~ done at `afa08d28`, `7ad9242d` | ~~S × 5~~ | ~~Low~~ | ~~Toolchain~~ |
 | 37 | C30 deliberate bump pass | S | Low | Toolchain |
 | 38 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts | S × 6 | Low | Contributors |
 | 39 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint | S × 4 | Low | Repo |
 | 40 | C33 cross-repository items **→ routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row and its eight sibling rows** | S × 6 | Low | Fleet |
-| 41 | C34 baseline evidence against `tsp-asyncapi` | M | Low | Ecosystem |
+| ~~41~~ | ~~C34 baseline evidence against `tsp-asyncapi`~~ done at `612c1f96` | ~~M~~ | ~~Low~~ | ~~Ecosystem~~ |
 | 42 | C35 proposal on microsoft/typespec#2463 | S | Low | Ecosystem |
 | 43 | C36 response watch, demo spec, typespec.io listing | M | Low | Ecosystem |
 | 44 | C37 owner decisions in one sitting **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row** | S | Direction | Owner |

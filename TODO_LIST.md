@@ -511,6 +511,11 @@ What remains is the gated release chain and the tail:
       format debt was invisible to CI (docs/status/2026-11-19_20-38:240).
       DONE 2026-12-09 at `f297249b`: the `format` job of
       `.github/workflows/ci.yml` builds the treefmt check.
+- [ ] **Drift guard for the generated website statistics** (S):
+      `pnpm run verify` must fail when `website/src/data/stats.ts` differs
+      from what `website/scripts/sync-stats.mjs` regenerates; the file sat
+      stale at 42 diagnostic codes for days
+      (docs/status/2026-12-12_02-16 section f, item 26).
 
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 
@@ -556,8 +561,14 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       timotheeguerin + mario-guerra/fmvilas (T02-T03).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
-- [ ] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
+- [x] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
       specs, AJV both outputs against AsyncAPI 3.1; factual tone only (T05).
+      DONE 2026-12-14 at `612c1f96`: the evidence record
+      `docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md` states
+      what each emitter does and where it was read or run (six specs compiled
+      with both emitters, every document validated with AJV and the official
+      parser); the README, landing page, FAQ and related-tools pages were
+      corrected from it (`b4732e3a`, `4753aa61`, `2d10148e`, `10eb4a75`).
 - [ ] **Killer demo spec + annotated output** — kafka + polymorphism +
       versioning + split-schemas; Studio render (T06, video T07 optional).
 - [ ] **Pre-alignment dry-run (scratch branch, merge nothing)** —
