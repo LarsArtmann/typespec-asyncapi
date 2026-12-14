@@ -33,17 +33,23 @@ For teams building event-driven APIs who want a **typed, validated, protocol-awa
 
 ## Why this emitter
 
-| Capability             | This emitter                                                                            | `tsp-asyncapi` (as of 2026-08) |
-| ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
-| AsyncAPI version       | 3.1.0 (latest), AJV-validated                                                           | 3.0.0                          |
-| Protocols              | 22, bindings auto-generated from official specs                                         | 13, hand-written               |
-| Reusable components    | 7 `components.*` slots via 11 decorators (traits, parameters, correlationIds, bindings) | Not supported                  |
-| Multi-file output      | `split-schemas` with `$ref` rewriting                                                   | Not supported                  |
-| `@typespec/versioning` | Integrated (`info.version` from versioned enums)                                        | Deferred                       |
-| Generic models         | Stable argument-derived schema names (`Page<User>` → `PageUser`)                        | —                              |
-| `x-` spec extensions   | `@extension("x-…", value)` on root/operations/messages                                  | Planned                        |
-| Output validation      | 300+ compliance tests against the official AsyncAPI 3.1.0 JSON Schema                   | 15 property tests              |
-| Import existing specs  | `typespec-asyncapi-import` generates a TypeSpec starting point from AsyncAPI 3.1 YAML   | Not offered                    |
+| Capability             | This emitter                                                                                           | `tsp-asyncapi` 0.8.0 (checked 2026-12-13)                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| AsyncAPI version       | 3.1.0, validated with AJV in the test suite                                                            | 3.1.0                                                                                                         |
+| Protocols and bindings | 22 protocol names; binding rules for 19 of them generated from `@asyncapi/specs`                       | 13 protocols with dedicated decorators plus a generic `@binding`; field rules kept in TypeScript source files |
+| Reusable components    | Traits, parameters, correlation IDs and bindings declared with decorators, into 7 `components.*` slots | No traits; the emitter writes parameter, correlation ID and binding components itself                         |
+| Multi-file output      | `split-schemas` writes one file per schema and rewrites `$ref`                                         | One AsyncAPI document; `.proto` or `.avsc` payload files with the Protobuf and Avro previews                  |
+| `@typespec/versioning` | `info.version` taken from the versioned enum                                                           | Not supported (its README lists it as TBD)                                                                    |
+| Generic models         | `Page<User>` becomes `PageUser`                                                                        | `Page<string>` becomes `PageString`                                                                           |
+| `x-` spec extensions   | `@extension` on the root, operations and messages                                                      | `@extension` on `info`, channels, operations and messages                                                     |
+| Payload formats        | JSON Schema                                                                                            | JSON Schema, plus Protobuf and Avro payloads as preview features                                              |
+| Output validation      | AJV against the official AsyncAPI 3.1.0 JSON Schema, in the compliance suite under `test/compliance/`  | The official `@asyncapi/parser`, in its test suite                                                            |
+| Compile-time checks    | Diagnostics only, no linter rule set                                                                   | Diagnostics and a TypeSpec linter rule set                                                                    |
+| Import existing specs  | `typespec-asyncapi-import` generates a TypeSpec starting point from AsyncAPI 3.1 YAML or JSON          | No importer in 0.8.0                                                                                          |
+| Architecture           | Built on `@typespec/asset-emitter`                                                                     | Direct AST traversal, no emitter framework                                                                    |
+| Documentation site     | Astro Starlight site in `website/`                                                                     | VitePress site in English and Traditional Chinese                                                             |
+
+The `tsp-asyncapi` column states what npm 0.8.0 (published 2026-10-12) does at commit `44e2aee1f1` of [`marvin-hsu/tsp-asyncapi`](https://github.com/marvin-hsu/tsp-asyncapi), read on 2026-12-13. Both emitters compiled the same six specs, each written with the decorators its documentation declares, and every emitted document passed the official AsyncAPI 3.1.0 JSON Schema and the official AsyncAPI parser. Sources, runs and open points: [the evidence record](docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md).
 
 ## Who is this for?
 
