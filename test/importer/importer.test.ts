@@ -619,3 +619,317 @@ components:
     ]);
   });
 });
+
+const userSchema = {
+  type: "object",
+  required: ["id"],
+  properties: { id: { type: "string" }, name: { type: "string" } },
+};
+
+const payloadMessage = (payload: unknown, contentType: string) => ({
+  payload,
+  contentType,
+});
+
+const overSchema = (schema: string, contentType: string) =>
+  payloadMessage({ $ref: `#/components/schemas/${schema}` }, contentType);
+
+const sends = (keys: string[]) => ({
+  action: "send",
+  channel: { $ref: "#/channels/events" },
+  messages: keys.map((key) => ({ $ref: `#/channels/events/messages/${key}` })),
+});
+
+function withMessages(
+  messages: Record<string, unknown>,
+  schemas: Record<string, unknown>,
+  operations?: Record<string, unknown>,
+  components?: Record<string, unknown>,
+) {
+  return JSON.stringify({
+    asyncapi: "3.1.0",
+    info: { title: "Events", version: "1" },
+    channels: { events: { address: "events", messages } },
+    operations: operations ?? {
+      sendEvent: { action: "send", channel: { $ref: "#/channels/events" } },
+    },
+    components: { schemas, ...components },
+  });
+}
+
+describe("messages that share a payload model", () => {
+  it("declares the schema once and one model per message that extends it", async () => {
+    const result = await importAsyncAPI(
+      withMessages(
+        {
+          UserCreated: overSchema("User", "application/json"),
+          UserDeleted: overSchema("User", "application/avro"),
+        },
+        { User: userSchema },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toBe(
+      [
+        'import "@lars-artmann/typespec-asyncapi";',
+        "using TypeSpec.AsyncAPI;",
+        "",
+        '@service(#{ title: "Events" })',
+        '@apiVersion("1")',
+        "namespace Events;",
+        "",
+        "model User {",
+        "  id: string;",
+        "  name?: string;",
+        "}",
+        "",
+        '@message(#{ contentType: "application/json" })',
+        "model UserCreated extends User {}",
+        "",
+        '@message(#{ contentType: "application/avro" })',
+        "model UserDeleted extends User {}",
+        "",
+        "@publish",
+        '@channel("events")',
+        "op sendEvent(): UserCreated | UserDeleted;",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps a single message over a schema as the model itself", async () => {
+    const result = await importAsyncAPI(
+      withMessages(
+        { Registered: overSchema("User", "application/json") },
+        { User: userSchema },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain(
+      [
+        '@messageId("Registered")',
+        '@message(#{ contentType: "application/json" })',
+        "model User {",
+        "  id: string;",
+        "  name?: string;",
+        "}",
+      ].join("\n"),
+    );
+    expect(result.source).toContain("op sendEvent(): User;");
+    expect(result.source).not.toContain("extends");
+  });
+
+  it("keeps an inline payload as the model of its message", async () => {
+    const result = await importAsyncAPI(
+      withMessages(
+        {
+          UserCreated: payloadMessage(
+            { type: "object", properties: { id: { type: "string" } } },
+            "application/json",
+          ),
+        },
+        {},
+      ),
+    );
+    expect(result.source).toContain(
+      [
+        '@message(#{ contentType: "application/json" })',
+        "model UserCreated {",
+        "  id?: string;",
+        "}",
+      ].join("\n"),
+    );
+    expect(result.source).not.toContain("extends");
+  });
+
+  it.each([
+    ["first", ["User", "UserCreated", "UserDeleted"]],
+    ["in the middle", ["UserCreated", "User", "UserDeleted"]],
+  ])(
+    "lets the message named like the schema be the model when it comes %s",
+    async (_order, keys) => {
+      const contentTypes = {
+        User: "text/plain",
+        UserCreated: "application/json",
+        UserDeleted: "application/avro",
+      };
+      const messages = Object.fromEntries(
+        keys.map((key) => [key, overSchema("User", contentTypes[key])]),
+      );
+      const operations = Object.fromEntries(
+        keys.map((key) => [`send${key}`, sends([key])]),
+      );
+      const result = await importAsyncAPI(
+        withMessages(messages, { User: userSchema }, operations),
+      );
+      expect(result.warnings).toStrictEqual([]);
+      expect(result.source).toContain(
+        [
+          '@message(#{ contentType: "text/plain" })',
+          "model User {",
+          "  id: string;",
+          "  name?: string;",
+          "}",
+          "",
+          '@message(#{ contentType: "application/json" })',
+          "model UserCreated extends User {}",
+          "",
+          '@message(#{ contentType: "application/avro" })',
+          "model UserDeleted extends User {}",
+        ].join("\n"),
+      );
+      expect(result.source).toContain("op sendUser(): User;");
+      expect(result.source).toContain("op sendUserCreated(): UserCreated;");
+      expect(result.source).toContain("op sendUserDeleted(): UserDeleted;");
+    },
+  );
+
+  it("keeps the key of a message named like a schema emitted under another name", async () => {
+    const result = await importAsyncAPI(
+      withMessages(
+        {
+          "user-data": overSchema("user-data", "application/json"),
+          "user-created": overSchema("user-data", "application/avro"),
+        },
+        { "user-data": userSchema },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([
+      {
+        code: "normalized-value",
+        pointer: "/components/schemas/user-data",
+        message: "Schema component is emitted as 'user_data'.",
+      },
+    ]);
+    expect(result.source).toContain(
+      [
+        '@messageId("user-data")',
+        '@message(#{ contentType: "application/json" })',
+        "model user_data {",
+      ].join("\n"),
+    );
+    expect(result.source).toContain(
+      [
+        '@messageId("user-created")',
+        '@message(#{ contentType: "application/avro" })',
+        "model user_created extends user_data {}",
+      ].join("\n"),
+    );
+  });
+
+  it.each([
+    ["a scalar", { type: "integer" }],
+    ["an array", { type: "array", items: { type: "string" } }],
+  ])("still rejects several messages over %s schema", async (_name, schema) => {
+    const input = withMessages(
+      {
+        First: overSchema("Shared", "application/json"),
+        Second: overSchema("Shared", "application/avro"),
+      },
+      { Shared: schema },
+    );
+    await expect(importAsyncAPI(input)).rejects.toMatchObject({
+      pointer: "/channels/events/messages/Second/payload",
+      message: "A payload shared by several messages must be an object schema.",
+    });
+  });
+
+  it("ignores a sharing message that no operation uses", async () => {
+    const components = {
+      messages: { Unused: overSchema("User", "application/avro") },
+    };
+    const result = await importAsyncAPI(
+      withMessages(
+        { Used: overSchema("User", "application/json") },
+        { User: userSchema },
+        undefined,
+        components,
+      ),
+    );
+    expect(result.warnings.map((warning) => warning.message)).toStrictEqual([
+      "Reusable message is not used by an imported operation.",
+    ]);
+    expect(result.source).not.toContain("extends");
+    expect(result.source).toContain("op sendEvent(): User;");
+  });
+
+  it("lets other messages extend the model of a message with an inline payload", async () => {
+    const result = await importAsyncAPI(
+      withMessages(
+        {
+          First: payloadMessage(
+            { type: "object", properties: { id: { type: "string" } } },
+            "application/json",
+          ),
+          Second: payloadMessage(
+            { $ref: "#/channels/events/messages/First/payload" },
+            "application/avro",
+          ),
+        },
+        {},
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain(
+      [
+        '@message(#{ contentType: "application/json" })',
+        "model First {",
+        "  id?: string;",
+        "}",
+        "",
+        '@message(#{ contentType: "application/avro" })',
+        "model Second extends First {}",
+      ].join("\n"),
+    );
+  });
+
+  it("gives reusable messages that share a payload one model each", async () => {
+    const components = {
+      messages: {
+        Created: {
+          payload: { $ref: "#/components/schemas/User" },
+          title: "User created",
+          summary: "A user was created",
+          contentType: "application/json",
+          examples: [{ id: "1" }],
+          correlationId: { location: "$message.header#/eventId" },
+        },
+        Deleted: overSchema("User", "application/avro"),
+      },
+    };
+    const result = await importAsyncAPI(
+      withMessages(
+        {
+          Created: { $ref: "#/components/messages/Created" },
+          Deleted: { $ref: "#/components/messages/Deleted" },
+        },
+        { User: userSchema },
+        undefined,
+        components,
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain(
+      [
+        "model User {",
+        "  id: string;",
+        "  name?: string;",
+        "}",
+        "",
+        "@message(#{",
+        '  title: "User created",',
+        '  description: "A user was created",',
+        '  contentType: "application/json",',
+        '  examples: #[#{ id: "1" }],',
+        "})",
+        '@correlationId("$message.header#/eventId")',
+        "model Created extends User {}",
+        "",
+        '@message(#{ contentType: "application/avro" })',
+        "model Deleted extends User {}",
+      ].join("\n"),
+    );
+    expect(result.source).not.toContain("@messageId");
+    expect(result.source).toContain("op sendEvent(): Created | Deleted;");
+  });
+});

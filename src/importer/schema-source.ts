@@ -6,6 +6,7 @@ import { child } from "./input.js";
 export interface SchemaAnnotations {
   annotations: Map<string, string[]>;
   messageDecorators?: string[];
+  derived?: string[];
 }
 
 export function extractSchemaDeclarations(
@@ -70,6 +71,7 @@ export function extractSchemaDeclarations(
         ...(schema.annotations.get("") ?? []),
         parts.join("") + content.slice(start, node.end),
       ].join("\n"),
+      ...(schema.derived ?? []),
     );
   }
   if (remaining.size > 0) {

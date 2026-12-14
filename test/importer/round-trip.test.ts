@@ -8,6 +8,17 @@ const eventMessage = (key: string) => ({
   $ref: `#/channels/events/messages/${key}`,
 });
 
+const overUser = (contentType: string) => ({
+  payload: { $ref: "#/components/schemas/User" },
+  contentType,
+});
+
+const sendsEvent = (key: string) => ({
+  action: "send",
+  channel: { $ref: "#/channels/events" },
+  messages: [eventMessage(key)],
+});
+
 async function expectSnapshot(source: string, name: string) {
   const expected = await readFile(
     new URL(`fixtures/${name}.tsp`, import.meta.url),
@@ -586,4 +597,172 @@ operations:
       });
     },
   );
+
+  it("re-emits messages that share one schema with a payload of their own", async () => {
+    const user = {
+      type: "object",
+      required: ["id"],
+      properties: { id: { type: "string" }, name: { type: "string" } },
+    };
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              UserCreated: overUser("application/json"),
+              UserDeleted: overUser("application/avro"),
+            },
+          },
+        },
+        operations: {
+          sendCreated: sendsEvent("UserCreated"),
+          sendDeleted: sendsEvent("UserDeleted"),
+        },
+        components: { schemas: { User: user } },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([]);
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(emitted.channels?.events).toMatchObject({
+      address: "events",
+      messages: {
+        UserCreated: { $ref: "#/components/messages/UserCreated" },
+        UserDeleted: { $ref: "#/components/messages/UserDeleted" },
+      },
+    });
+    expect(emitted.operations).toMatchObject({
+      sendCreated: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+        messages: [{ $ref: "#/channels/events/messages/UserCreated" }],
+      },
+      sendDeleted: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+        messages: [{ $ref: "#/channels/events/messages/UserDeleted" }],
+      },
+    });
+    expect(emitted.components?.messages).toMatchObject({
+      UserCreated: {
+        contentType: "application/json",
+        payload: { $ref: "#/components/schemas/UserCreated" },
+      },
+      UserDeleted: {
+        contentType: "application/avro",
+        payload: { $ref: "#/components/schemas/UserDeleted" },
+      },
+    });
+    expect(emitted.components?.schemas).toStrictEqual({
+      User: user,
+      UserCreated: {
+        type: "object",
+        properties: {},
+        allOf: [{ $ref: "#/components/schemas/User" }],
+      },
+      UserDeleted: {
+        type: "object",
+        properties: {},
+        allOf: [{ $ref: "#/components/schemas/User" }],
+      },
+    });
+  });
+
+  it("re-emits the message named like the shared schema with that schema as payload", async () => {
+    const user = {
+      type: "object",
+      required: ["id"],
+      properties: { id: { type: "string" } },
+    };
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              UserCreated: overUser("application/json"),
+              User: overUser("text/plain"),
+            },
+          },
+        },
+        operations: {
+          sendUser: sendsEvent("User"),
+          sendCreated: sendsEvent("UserCreated"),
+        },
+        components: { schemas: { User: user } },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([]);
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(emitted.channels?.events).toMatchObject({
+      address: "events",
+      messages: {
+        User: { $ref: "#/components/messages/User" },
+        UserCreated: { $ref: "#/components/messages/UserCreated" },
+      },
+    });
+    expect(emitted.components?.messages).toMatchObject({
+      User: {
+        contentType: "text/plain",
+        payload: { $ref: "#/components/schemas/User" },
+      },
+      UserCreated: {
+        contentType: "application/json",
+        payload: { $ref: "#/components/schemas/UserCreated" },
+      },
+    });
+    expect(emitted.components?.schemas).toStrictEqual({
+      User: user,
+      UserCreated: {
+        type: "object",
+        properties: {},
+        allOf: [{ $ref: "#/components/schemas/User" }],
+      },
+    });
+  });
+
+  it("keeps the key of a shared message that an operation is named after", async () => {
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              UserCreated: overUser("a"),
+              UserDeleted: overUser("b"),
+            },
+          },
+        },
+        operations: {
+          UserCreated: sendsEvent("UserCreated"),
+          sendDeleted: sendsEvent("UserDeleted"),
+        },
+        components: {
+          schemas: {
+            User: { type: "object", properties: { id: { type: "string" } } },
+          },
+        },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain('@messageId("UserCreated")');
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(Object.keys(emitted.components?.messages ?? {})).toStrictEqual([
+      "UserCreated",
+      "UserDeleted",
+    ]);
+    expect(Object.keys(emitted.operations ?? {})).toStrictEqual([
+      "UserCreated",
+      "sendDeleted",
+    ]);
+  });
 });

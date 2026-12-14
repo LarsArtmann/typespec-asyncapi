@@ -44,6 +44,11 @@ function block(language: string): string {
   return match.groups.code ?? "";
 }
 
+const overUser = (contentType: string) => ({
+  payload: { $ref: "#/components/schemas/User" },
+  contentType,
+});
+
 describe("import CLI reference page", () => {
   it("names the published command", () => {
     expect(
@@ -159,5 +164,50 @@ describe("import CLI reference page", () => {
     );
     expect(page).not.toContain("Distinct channels with the same address");
     expect(page).not.toContain("channel identity");
+  });
+
+  it("documents how messages that share a payload schema are imported", async () => {
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              UserCreated: overUser("application/json"),
+              UserDeleted: overUser("application/avro"),
+            },
+          },
+        },
+        operations: {
+          sendCreated: {
+            action: "send",
+            channel: { $ref: "#/channels/events" },
+            messages: [{ $ref: "#/channels/events/messages/UserCreated" }],
+          },
+          sendDeleted: {
+            action: "send",
+            channel: { $ref: "#/channels/events" },
+            messages: [{ $ref: "#/channels/events/messages/UserDeleted" }],
+          },
+        },
+        components: {
+          schemas: {
+            User: { type: "object", properties: { id: { type: "string" } } },
+          },
+        },
+      }),
+    );
+    const model = [
+      '@message(#{ contentType: "application/json" })',
+      "model UserCreated extends User {}",
+    ].join("\n");
+    expect(result.source).toContain(model);
+    expect(page).toContain(model);
+    expect(page).toContain("that message is the model of the schema");
+    expect(page).not.toContain("Multiple messages sharing one payload model");
+    const limits = page.slice(page.indexOf("## Limits of the result"));
+    expect(limits).toContain("composes the shared schema through `allOf`");
   });
 });

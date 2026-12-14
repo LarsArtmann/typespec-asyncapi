@@ -10,14 +10,21 @@ import {
   optionalText,
 } from "./input.js";
 import { Messages } from "./messages.js";
-import type { SchemaAdapter } from "./schema-adapter.js";
+import type { MessageModel, SchemaAdapter } from "./schema-adapter.js";
 import { checkKey, literal, type Names } from "./source.js";
+
+interface OperationDraft {
+  decorators: string[];
+  name: string;
+  models: MessageModel[];
+}
 
 export class Graph {
   private readonly channels: Channels;
   private readonly doc: ImportDocument;
   private readonly messages: Messages;
   private readonly names: Names;
+  private readonly schema: SchemaAdapter;
 
   constructor(
     doc: ImportDocument,
@@ -30,6 +37,7 @@ export class Graph {
     this.messages = new Messages(doc, schema, defaultContentType);
     this.doc = doc;
     this.names = names;
+    this.schema = schema;
   }
 
   operations(): string[] {
@@ -39,7 +47,7 @@ export class Graph {
         { key, value },
       ]),
     );
-    const operations = entries(this.doc.root.operations, "/operations").map(
+    const drafts = entries(this.doc.root.operations, "/operations").map(
       ([key, value]) => {
         const at = child("/operations", key);
         checkKey(key, at);
@@ -81,7 +89,13 @@ export class Graph {
         }
       }
     }
-    return operations;
+    this.schema.assignMessageModels();
+    return drafts.map(({ decorators, name, models }) =>
+      [
+        ...decorators,
+        `op ${name}(): ${models.map((model) => model.model).join(" | ")};`,
+      ].join("\n"),
+    );
   }
 
   warnUnusedMessages(input: unknown): void {
@@ -93,7 +107,7 @@ export class Graph {
     value: RecordValue,
     at: string,
     channel: Channel,
-  ): string {
+  ): OperationDraft {
     this.doc.fields(value, at, [
       "action",
       "channel",
@@ -110,7 +124,7 @@ export class Graph {
       child(at, "messages"),
       channel,
     );
-    if (models.size === 0) {
+    if (models.length === 0) {
       fail(
         child(at, "messages"),
         "Operations without messages are not supported.",
@@ -150,16 +164,14 @@ export class Graph {
         decorators.push(`@useChannelServer(${literal(server)})`);
       }
     }
-    return [...decorators, `op ${name}(): ${[...models].join(" | ")};`].join(
-      "\n",
-    );
+    return { decorators, name, models };
   }
 
   private operationMessages(
     input: unknown,
     at: string,
     channel: Channel,
-  ): Set<string> {
+  ): MessageModel[] {
     const parent = channel.messagesPointer;
     const selected =
       input === undefined
@@ -176,13 +188,13 @@ export class Graph {
               "Operation message must reference a message entry on its channel.",
             );
           });
-    const models = new Set<string>();
+    const models = new Set<MessageModel>();
     for (const key of selected) {
       channel.used.add(key);
       models.add(
         this.messages.model(key, channel.messages.get(key), child(parent, key)),
       );
     }
-    return models;
+    return [...models];
   }
 }

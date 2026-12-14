@@ -7,12 +7,15 @@ import {
   text,
   type RecordValue,
 } from "./input.js";
-import type { SchemaAdapter } from "./schema-adapter.js";
+import type { MessageModel, SchemaAdapter } from "./schema-adapter.js";
 import { checkKey, literal, tspValue } from "./source.js";
 
 export class Messages {
   private readonly messageKeys = new Set<string>();
-  private readonly messages = new Map<string, { key: string; model: string }>();
+  private readonly messages = new Map<
+    string,
+    { key: string; model: MessageModel }
+  >();
   private readonly doc: ImportDocument;
   private readonly schema: SchemaAdapter;
   private readonly defaultContentType: string | undefined;
@@ -27,7 +30,7 @@ export class Messages {
     this.defaultContentType = defaultContentType;
   }
 
-  model(alias: string, input: unknown, at: string): string {
+  model(alias: string, input: unknown, at: string): MessageModel {
     const { value, pointer } = this.doc.resolve(input, at);
     const existing = this.messages.get(pointer);
     if (existing) {
@@ -56,15 +59,12 @@ export class Messages {
       );
     }
     const decorators = this.decorators(value, pointer);
-    const model = this.schema.add(
-      value.payload,
-      child(pointer, "payload"),
+    const model: MessageModel = { model: "" };
+    this.schema.add(value.payload, child(pointer, "payload"), alias, {
       alias,
       decorators,
-    );
-    if (model !== alias) {
-      decorators.unshift(`@messageId(${literal(alias)})`);
-    }
+      model,
+    });
     this.messages.set(pointer, { key: alias, model });
     return model;
   }

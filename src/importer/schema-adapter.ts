@@ -14,11 +14,23 @@ import {
   isSupportedType,
   projectSchema,
 } from "./schema-projection.js";
-import type { Names } from "./source.js";
+import { literal, type Names } from "./source.js";
+
+export interface MessageModel {
+  model: string;
+}
+
+export interface MessageUse {
+  readonly alias: string;
+  readonly decorators: string[];
+  readonly model: MessageModel;
+}
 
 interface SchemaEntry extends SchemaAnnotations {
+  key: string;
   name: string;
   schema: OpenAPISchema3_1;
+  messages: MessageUse[];
 }
 
 async function loadSchemaConverter(): Promise<typeof schemaConverter> {
@@ -64,10 +76,10 @@ export class SchemaAdapter {
     input: unknown,
     at: string,
     preferred: string,
-    messageDecorators?: string[],
+    message?: MessageUse,
   ): string {
     if (
-      messageDecorators &&
+      message &&
       !(
         isRecord(input) &&
         (Object.hasOwn(input, "$ref") ||
@@ -95,9 +107,11 @@ export class SchemaAdapter {
               ?.replaceAll("~1", "/")
               .replaceAll("~0", "~") ?? preferred);
       entry = {
+        key,
         name: this.names.allocate(key, "Schema"),
         schema: {},
         annotations: new Map(),
+        messages: [],
       };
       this.schemas.set(pointer, entry);
       if (!isSupportedType(value.type) && !hasObjectKeywords(value)) {
@@ -121,16 +135,56 @@ export class SchemaAdapter {
       }
       entry.schema = schema;
     }
-    if (messageDecorators) {
-      if (entry.messageDecorators) {
+    if (message) {
+      if (entry.messages.length > 0 && entry.schema.type !== "object") {
         fail(
           at,
-          "Multiple messages sharing one payload model are not supported.",
+          "A payload shared by several messages must be an object schema.",
         );
       }
-      entry.messageDecorators = messageDecorators;
+      entry.messages.push(message);
+      message.model.model = entry.name;
     }
     return entry.name;
+  }
+
+  assignMessageModels(): void {
+    for (const entry of this.schemas.values()) {
+      const own = this.ownMessage(entry);
+      if (own) {
+        entry.messageDecorators = this.messageDecorators(own, entry.name);
+      }
+      for (const message of entry.messages) {
+        if (message === own) {
+          message.model.model = entry.name;
+          continue;
+        }
+        const name = this.names.allocate(message.alias, "Schema");
+        (entry.derived ??= []).push(
+          [
+            ...this.messageDecorators(message, name),
+            `model ${name} extends ${entry.name} {}`,
+          ].join("\n"),
+        );
+        message.model.model = name;
+      }
+    }
+  }
+
+  private ownMessage(entry: SchemaEntry): MessageUse | undefined {
+    const [only] = entry.messages;
+    if (entry.messages.length === 1) {
+      return only;
+    }
+    return entry.messages.find(
+      (message) => message.alias === entry.key || message.alias === entry.name,
+    );
+  }
+
+  private messageDecorators(message: MessageUse, model: string): string[] {
+    return model === message.alias
+      ? message.decorators
+      : [`@messageId(${literal(message.alias)})`, ...message.decorators];
   }
 
   async render(): Promise<string[]> {
