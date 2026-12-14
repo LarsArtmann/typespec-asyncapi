@@ -13,6 +13,7 @@
  *  P12 a nullable array is the array plus null
  *  P13 a nullable anonymous model, indexed generic or array base is the
  *     shape plus null, and a model that extends an array is that array
+ *  P14 a nullable union is its variants plus null, each written once
  *
  * Reproduction: seeds are pinned via SEED below; override with FC_SEED
  * env var, then set `numRuns` higher locally to hunt. A failing seed is
@@ -20,7 +21,10 @@
  */
 
 import fc from "fast-check";
-import type { ParsedAsyncAPIDocument } from "../../src/domain/models/asyncapi-document.js";
+import type {
+  JsonSchema,
+  ParsedAsyncAPIDocument,
+} from "../../src/domain/models/asyncapi-document.js";
 import { collectRefs, danglingRefs } from "../utils/ref-integrity.js";
 import { resolveRef } from "../utils/ref-utils.js";
 import { compileAndValidate } from "../utils/schema-validator.js";
@@ -627,6 +631,61 @@ function renderArrayBaseSpec(spec: ArrayBaseSpec): string {
   `;
 }
 
+// ---------------------------------------------------------------------------
+// P14: nullable unions
+// ---------------------------------------------------------------------------
+
+interface NullableUnionSpec {
+  readonly model: string;
+  readonly type: (model: string) => string;
+  readonly opName: string;
+}
+
+const nullableTypes: readonly ((model: string) => string)[] = [
+  () => "unknown",
+  () => "void",
+  () => "null",
+  () => "string",
+  () => "int32",
+  () => "boolean",
+  () => "utcDateTime",
+  () => "Record<string>",
+  (model) => `${model}[]`,
+  (model) => model,
+];
+
+const nullableUnionSpec: fc.Arbitrary<NullableUnionSpec> = fc.record({
+  model: modelIdentifier,
+  type: fc.constantFrom(...nullableTypes),
+  opName: operationIdentifier,
+});
+
+function renderNullableUnionSpec(spec: NullableUnionSpec): string {
+  const type = spec.type(spec.model);
+  return `
+    namespace Test;
+    model ${spec.model} { id: string; }
+    model Holder {
+      plain: ${type};
+      nullable: ${type} | null;
+      twice: ${type} | ${type};
+      nothing: null | null;
+      anything: unknown | null;
+    }
+    op ${spec.opName}(): Holder;
+  `;
+}
+
+function nullableUnionOf(plain: JsonSchema): JsonSchema {
+  if (Object.keys(plain).length === 0) {
+    return {};
+  }
+  if (plain.type === "null") {
+    return { type: "null" };
+  }
+  return { anyOf: [...(plain.anyOf ?? [plain]), { type: "null" }] };
+}
+
 describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
   it("property 9: non-object return types emit a sound document", async () => {
     await property(returnShapeSpec, async (spec) => {
@@ -745,6 +804,27 @@ describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
         resolveRef(document, base?.$ref ?? ""),
         `${source}\narray: ${JSON.stringify(array)}`,
       ).toStrictEqual(array);
+    });
+  }, 60_000);
+
+  it("property 14: a nullable union is its variants plus null, each written once", async () => {
+    await property(nullableUnionSpec, async (spec) => {
+      const source = renderNullableUnionSpec(spec);
+      const document = await expectSound(source);
+      const holder = ownEntry(document.components?.schemas, "Holder");
+      const plain = ownEntry(holder?.properties, "plain");
+      const nullable = ownEntry(holder?.properties, "nullable");
+      const twice = ownEntry(holder?.properties, "twice");
+      const nothing = ownEntry(holder?.properties, "nothing");
+      const anything = ownEntry(holder?.properties, "anything");
+      const note = `\nplain: ${JSON.stringify(plain)}`;
+
+      expect(nullable, `${source}${note}`).toStrictEqual(
+        nullableUnionOf(plain ?? {}),
+      );
+      expect(twice, `${source}${note}`).toStrictEqual(plain);
+      expect(nothing, `${source}${note}`).toStrictEqual({ type: "null" });
+      expect(anything, `${source}${note}`).toStrictEqual({});
     });
   }, 60_000);
 });

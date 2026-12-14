@@ -6,6 +6,7 @@
  * Also covers tuple types, literal types, and all-optional models.
  */
 
+import Ajv from "ajv";
 import { asJsonSchema, inlineObject } from "../utils/type-guards.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 import type {
@@ -215,6 +216,106 @@ describe("comprehensive type mapping through compilation", () => {
       expect(variants).toHaveLength(2);
       expect(variants[0]?.type).toBe("string");
       expect(variants[1]?.type).toBe("null");
+    });
+
+    it("maps a nullable unknown to the unconstrained schema", async () => {
+      const s = await compileField("val", "unknown | null");
+      const validate = new Ajv({ strict: false }).compile(s);
+
+      expect(s).toStrictEqual({});
+      expect(validate(5)).toBe(true);
+      expect(validate({})).toBe(true);
+    });
+
+    it("maps unknown beside a scalar to the unconstrained schema", async () => {
+      await expect(
+        compileField("val", "unknown | int32"),
+      ).resolves.toStrictEqual({});
+    });
+
+    it("maps two unknowns to the unconstrained schema", async () => {
+      await expect(
+        compileField("val", "unknown | unknown"),
+      ).resolves.toStrictEqual({});
+    });
+
+    it("maps an alias of a nullable unknown to the unconstrained schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        alias Anything = unknown | null;
+        model Event {
+          val: Anything;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+
+      expect(getProp(doc, "Event", "val")).toStrictEqual({});
+    });
+
+    it("declares a named union with an unknown variant as the unconstrained schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        union Maybe { nothing: null, anything: unknown }
+        model Event {
+          val: Maybe;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+
+      expect(getSchema(doc, "Maybe")).toStrictEqual({});
+      expect(getProp(doc, "Event", "val")).toStrictEqual({});
+    });
+
+    it("writes two null variants once", async () => {
+      await expect(compileField("val", "null | null")).resolves.toStrictEqual({
+        type: "null",
+      });
+    });
+
+    it("writes two equal string literals once", async () => {
+      await expect(compileField("val", '"a" | "a"')).resolves.toStrictEqual({
+        enum: ["a"],
+        type: "string",
+      });
+    });
+
+    it("writes two equal number literals once", async () => {
+      await expect(compileField("val", "1 | 1")).resolves.toStrictEqual({
+        const: 1,
+      });
+    });
+
+    it("writes two equal model variants once", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Item { id: string }
+        model Event {
+          val: Item | Item;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+
+      expect(getProp(doc, "Event", "val")).toStrictEqual({
+        $ref: "#/components/schemas/Item",
+      });
+    });
+
+    it("declares a named union of equal variants once", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        union Twice { a: null, b: null }
+        model Event {
+          val: Twice;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+
+      expect(getSchema(doc, "Twice")).toStrictEqual({ type: "null" });
+      expect(getProp(doc, "Event", "val")).toStrictEqual({ type: "null" });
     });
 
     it("maps Record<unknown> values to the unconstrained schema", async () => {

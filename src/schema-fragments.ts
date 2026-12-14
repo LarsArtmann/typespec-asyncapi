@@ -47,8 +47,9 @@ export function enumTypeOf(
 }
 
 export function enumSchemaOf(values: (string | number)[]): JsonSchema {
-  const type = enumTypeOf(values);
-  return type === undefined ? { enum: values } : { enum: values, type };
+  const distinct = [...new Set(values)];
+  const type = enumTypeOf(distinct);
+  return type === undefined ? { enum: distinct } : { enum: distinct, type };
 }
 
 function isNumericIndexer(program: Program, indexer: ModelIndexer): boolean {
@@ -79,21 +80,47 @@ export function arrayElementOf(
     : arrayElementOf(baseModel, program);
 }
 
-/** Decide oneOf vs anyOf for union variants, applying discriminator when all variants are models. */
+/**
+ * Compose union variants into oneOf/anyOf, applying the discriminator when all
+ * variants are models. A union with an unconstrained variant is unconstrained,
+ * equal variants are written once, and one variant stands alone.
+ */
 export function composeUnionVariants(
   variants: JsonSchema[],
   union: Union,
   program: Program,
 ): JsonSchema {
+  const distinct = distinctSchemas(variants);
+  if (distinct.some((variant) => Object.keys(variant).length === 0)) {
+    return {};
+  }
   const allModelVariants = [...union.variants.values()].every(
     (v) => (v.type as { kind: string }).kind === "Model",
   );
-  if (allModelVariants) {
-    const disc = getDiscriminator(program, union);
-    if (disc) {
-      return { oneOf: variants, discriminator: disc.propertyName };
-    }
-    return { oneOf: variants };
+  const disc = allModelVariants ? getDiscriminator(program, union) : undefined;
+  if (disc) {
+    return { oneOf: distinct, discriminator: disc.propertyName };
   }
-  return { anyOf: variants };
+  const only = onlyVariant(distinct);
+  if (only) {
+    return { ...only };
+  }
+  return allModelVariants ? { oneOf: distinct } : { anyOf: distinct };
+}
+
+function distinctSchemas(variants: JsonSchema[]): JsonSchema[] {
+  const seen = new Set<string>();
+  return variants.filter((variant) => {
+    const key = JSON.stringify(variant);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+function onlyVariant(variants: JsonSchema[]): JsonSchema | undefined {
+  const [first, ...rest] = variants;
+  return rest.length === 0 ? first : undefined;
 }
