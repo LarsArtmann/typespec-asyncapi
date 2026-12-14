@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Import CLI imports several messages that share one payload schema
+  (#318). Each message becomes a model that `extends` the schema and carries
+  its own `@message` metadata; a message named like the schema is the model
+  itself. Several messages over a schema that is not an object are rejected.
 - Import CLI infers `type: object` (#316): a schema that declares
   `properties`, `required` or `additionalProperties` but no `type` is
   imported as an object that keeps those keywords, whether it is a named

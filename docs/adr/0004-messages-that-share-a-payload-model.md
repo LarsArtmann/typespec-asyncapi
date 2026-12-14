@@ -1,6 +1,6 @@
 # ADR 0004: A message is a model, and messages that share a payload model extend it
 
-**Status:** Decided 2026-12-13 as the answer to the RFC request of issue #318. The importer part is open until it lands.
+**Status:** Decided 2026-12-13 as the answer to the RFC request of issue #318. The importer part landed on 2026-12-14.
 
 **Date:** 2026-12-13
 
@@ -72,5 +72,5 @@ The document passes the AsyncAPI 3.1.0 schema.
 
 - [x] The messages guide explains the pattern (the schemas guide, under inheritance).
 - [x] The domain language states the rule in its entry for Message.
-- [ ] The Import CLI imports several messages over one schema; the row of the "Rejected input" table goes.
-- [ ] Issue #318 is closed.
+- [x] The Import CLI imports several messages over one schema; the row of the "Rejected input" table goes. Done on 2026-12-14: a message keyed like the schema is the model and the others extend it, and several messages over a schema that is not an object are rejected.
+- [x] Issue #318 is closed (2026-12-14).
