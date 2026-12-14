@@ -493,4 +493,97 @@ operations:
       "Event",
     ]);
   });
+
+  it("imports two channels that share one address under their own keys", async () => {
+    const address = "events";
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          created: {
+            address,
+            messages: { Created: { payload: { type: "object" } } },
+          },
+          deleted: {
+            address,
+            messages: { Deleted: { payload: { type: "object" } } },
+          },
+        },
+        operations: {
+          sendCreated: {
+            action: "send",
+            channel: { $ref: "#/channels/created" },
+          },
+          receiveDeleted: {
+            action: "receive",
+            channel: { $ref: "#/channels/deleted" },
+          },
+        },
+      }),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain('@channel("events", "created")');
+    expect(result.source).toContain('@channel("events", "deleted")');
+    expect(result.source).not.toContain('@channel("events")');
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(Object.keys(emitted.channels ?? {})).toStrictEqual([
+      "created",
+      "deleted",
+    ]);
+    expect(emitted.channels?.created).toMatchObject({ address });
+    expect(emitted.channels?.deleted).toMatchObject({ address });
+    expect(
+      Object.keys(emitted.channels?.created?.messages ?? {}),
+    ).toStrictEqual(["Created"]);
+    expect(
+      Object.keys(emitted.channels?.deleted?.messages ?? {}),
+    ).toStrictEqual(["Deleted"]);
+    expect(emitted.operations).toMatchObject({
+      sendCreated: {
+        action: "send",
+        channel: { $ref: "#/channels/created" },
+        messages: [{ $ref: "#/channels/created/messages/Created" }],
+      },
+      receiveDeleted: {
+        action: "receive",
+        channel: { $ref: "#/channels/deleted" },
+        messages: [{ $ref: "#/channels/deleted/messages/Deleted" }],
+      },
+    });
+  });
+
+  it.each(['a"b', String.raw`a\b`, "orders/{orderId}/status", "with space"])(
+    "writes the channel key %s as it is and re-emits it",
+    async (key) => {
+      const ref = `#/channels/${encodeURIComponent(
+        key.replaceAll("~", "~0").replaceAll("/", "~1"),
+      )}`;
+      const result = await importAsyncAPI(
+        JSON.stringify({
+          asyncapi: "3.1.0",
+          info: { title: "Events", version: "1" },
+          channels: {
+            [key]: {
+              address: "events",
+              messages: { Message: { payload: { type: "object" } } },
+            },
+          },
+          operations: {
+            send: { action: "send", channel: { $ref: ref } },
+          },
+        }),
+      );
+      expect(result.warnings).toStrictEqual([]);
+
+      const emitted = await compileAndValidateOrThrow(result.source);
+      expect(Object.keys(emitted.channels ?? {})).toStrictEqual([key]);
+      expect(emitted.channels?.[key]).toMatchObject({ address: "events" });
+      expect(emitted.operations?.send).toMatchObject({
+        action: "send",
+        channel: { $ref: ref },
+      });
+    },
+  );
 });

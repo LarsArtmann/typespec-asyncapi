@@ -150,6 +150,14 @@ describe("import CLI reference page", () => {
       'warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".',
     );
     expect(page).not.toContain("Channel key becomes its address.");
+  });
+
+  it("documents how the channel key is kept", () => {
     expect(page).toContain("so `@channel` takes the address and the key");
+    expect(page).toContain(
+      "Channels that share an address stay separate channels when their keys differ.",
+    );
+    expect(page).not.toContain("Distinct channels with the same address");
+    expect(page).not.toContain("channel identity");
   });
 });

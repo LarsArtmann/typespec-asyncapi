@@ -44,14 +44,6 @@ export class Channels {
     const address = text(value.address, child(pointer, "address"));
     checkKey(address, child(pointer, "address"));
     checkKey(key, at);
-    if (
-      [...this.channels.values()].some((channel) => channel.address === address)
-    ) {
-      fail(
-        child(pointer, "address"),
-        "Distinct channels with the same address are not supported.",
-      );
-    }
     this.doc.fields(value, pointer, ["address", "messages", "servers"]);
     if (pointer !== at) {
       this.doc.warn(at, "Reusable channel is inlined.");

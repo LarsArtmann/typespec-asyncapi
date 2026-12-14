@@ -589,4 +589,33 @@ operations:
       message: "This key cannot be emitted safely.",
     });
   });
+
+  it("keeps each root key of a reusable channel definition", async () => {
+    const result = await importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  first: { $ref: '#/components/channels/Shared' }
+  second: { $ref: '#/components/channels/Shared' }
+operations:
+  sendFirst:
+    action: send
+    channel: { $ref: '#/channels/first' }
+  receiveSecond:
+    action: receive
+    channel: { $ref: '#/channels/second' }
+components:
+  channels:
+    Shared:
+      address: events
+      messages:
+        Event: { payload: { type: object } }
+`);
+    expect(result.source).toContain('@channel("events", "first")');
+    expect(result.source).toContain('@channel("events", "second")');
+    expect(result.warnings.map((warning) => warning.message)).toStrictEqual([
+      "Reusable channel is inlined.",
+      "Reusable channel is inlined.",
+    ]);
+  });
 });

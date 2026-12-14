@@ -180,7 +180,7 @@ op receiveRegistration(): AccountRegistration;
 | Channel messages and reusable messages: `payload`, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId` | One model per message, carrying `@message` and `@correlationId`                                                                                                         |
 | `components.schemas`                                                                                                      | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension`                                                                              |
 
-Reusable channels, operations, servers, server variables, and correlation IDs are supported: they are inlined where they are used, with a warning. Entries that nothing references are not imported and produce a warning.
+Reusable channels, operations, servers, server variables, and correlation IDs are supported: they are inlined where they are used, with a warning. Entries that nothing references are not imported and produce a warning. Channels that share an address stay separate channels when their keys differ.
 
 ## Warnings
 
@@ -220,7 +220,6 @@ typespec-asyncapi-import #<pointer>: <message>
 | A reference to another file or URL                                                                                              | `External references are not supported.`                                                                                             |
 | A reference that does not resolve                                                                                               | `Unresolved reference to <pointer>.`                                                                                                 |
 | An operation whose channel is not under root `channels`                                                                         | `Operations must reference a root channel.`                                                                                          |
-| Two channels with the same address                                                                                              | `Distinct channels with the same address are not supported.`                                                                         |
 | An operation with no messages                                                                                                   | `Operations without messages are not supported.`                                                                                     |
 | An operation message that is not declared on that channel                                                                       | `Operation message must reference a message entry on its channel.`                                                                   |
 | A message payload that is neither a named schema nor an inline JSON object                                                      | `Messages must have a named or inline JSON object payload.`                                                                          |
