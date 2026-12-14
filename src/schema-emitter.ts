@@ -44,6 +44,7 @@ import {
   composeUnionVariants,
   constSchema,
   enumSchema,
+  enumSchemaOf,
 } from "./schema-fragments.js";
 
 export class AsyncAPISchemaEmitter extends TypeEmitter<
@@ -327,8 +328,8 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
           return Object.keys(s).length > 0 ? s : { type: "string" };
         },
       );
-      if (variants.every((v) => typeof v === "string")) {
-        return { enum: variants, type: "string" };
+      if (variants.every((v): v is string => typeof v === "string")) {
+        return enumSchemaOf(variants);
       }
       const schemaVariants = variants.map((v) =>
         typeof v === "string" ? { const: v } : v,

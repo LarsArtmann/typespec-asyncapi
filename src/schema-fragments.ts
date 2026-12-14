@@ -13,10 +13,35 @@ export function constSchema(value: unknown): JsonSchema {
   return { const: value };
 }
 
-/** Build an enum schema `{ enum: values, type: "string" }` from a map of `EnumMember`. */
+/** Build the enum schema of a map of `EnumMember`. */
 export function enumSchema(members: Map<string, EnumMember>): JsonSchema {
-  const values = [...members.values()].map((m) => m.value ?? m.name);
-  return { enum: values, type: "string" };
+  return enumSchemaOf(
+    [...members.values()].map((member) => member.value ?? member.name),
+  );
+}
+
+export type EnumType = "string" | "integer" | "number";
+
+export function enumTypeOf(
+  values: readonly (string | number)[],
+): EnumType | undefined {
+  if (values.every((value) => typeof value === "string")) {
+    return "string";
+  }
+  const numbers = values.filter(
+    (value): value is number => typeof value === "number",
+  );
+  if (numbers.length < values.length) {
+    return undefined;
+  }
+  return numbers.every((value) => Number.isInteger(value))
+    ? "integer"
+    : "number";
+}
+
+export function enumSchemaOf(values: (string | number)[]): JsonSchema {
+  const type = enumTypeOf(values);
+  return type === undefined ? { enum: values } : { enum: values, type };
 }
 
 /** Decide oneOf vs anyOf for union variants, applying discriminator when all variants are models. */

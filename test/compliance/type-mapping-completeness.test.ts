@@ -37,6 +37,19 @@ async function compileField(field: string, type: string): Promise<JsonSchema> {
   return getProp(doc, "Event", field);
 }
 
+async function compileEnumSchema(declarations: string): Promise<JsonSchema> {
+  const doc = await compileAndValidateOrThrow(`
+    namespace Test;
+    ${declarations}
+    model Event {
+      level: Level;
+    }
+    @channel("events")
+    op publish(): Event;
+  `);
+  return getSchema(doc, "Level");
+}
+
 describe("comprehensive type mapping through compilation", () => {
   describe("integer types", () => {
     it("maps int8 to integer with format", async () => {
@@ -601,6 +614,82 @@ describe("comprehensive type mapping through compilation", () => {
       expect(getProp(doc, "Event", "byName")).toStrictEqual({
         type: "object",
         additionalProperties: { $ref: "#/components/schemas/Status" },
+      });
+    });
+  });
+
+  describe("enum types by member value", () => {
+    it("refers to an integer enum property through its declared schema", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Level { low: 1, high: 2 }
+        model Event {
+          level: Level;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      expect(getProp(doc, "Event", "level")).toStrictEqual({
+        $ref: "#/components/schemas/Level",
+      });
+      expect(getSchema(doc, "Level")).toStrictEqual({
+        enum: [1, 2],
+        type: "integer",
+      });
+    });
+
+    it("keeps an enum of member names typed as string", async () => {
+      const schema = await compileEnumSchema("enum Level { low, high }");
+      expect(schema).toStrictEqual({
+        enum: ["low", "high"],
+        type: "string",
+      });
+    });
+
+    it("keeps an enum of explicit strings typed as string", async () => {
+      const schema = await compileEnumSchema(
+        'enum Level { low: "lo", high: "hi" }',
+      );
+      expect(schema).toStrictEqual({
+        enum: ["lo", "hi"],
+        type: "string",
+      });
+    });
+
+    it("types an enum of integers as integer", async () => {
+      const schema = await compileEnumSchema("enum Level { low: 1, high: 2 }");
+      expect(schema).toStrictEqual({
+        enum: [1, 2],
+        type: "integer",
+      });
+    });
+
+    it("types an enum that mixes floats and integers as number", async () => {
+      const schema = await compileEnumSchema(
+        "enum Level { half: 0.5, whole: 1, neg: -2.25 }",
+      );
+      expect(schema).toStrictEqual({
+        enum: [0.5, 1, -2.25],
+        type: "number",
+      });
+    });
+
+    it("leaves an enum that mixes numbers and strings without a type", async () => {
+      const schema = await compileEnumSchema(
+        'enum Level { one: 1, two: "two" }',
+      );
+      expect(schema).toStrictEqual({
+        enum: [1, "two"],
+      });
+    });
+
+    it("decides the type of a spread enum from its copied values", async () => {
+      const schema = await compileEnumSchema(`
+        enum Numbers { low: 1, high: 2 }
+        enum Level { ...Numbers, extra: "x" }
+      `);
+      expect(schema).toStrictEqual({
+        enum: [1, 2, "x"],
       });
     });
   });
