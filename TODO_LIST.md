@@ -227,8 +227,11 @@ What remains is the gated release chain and the tail:
 
 ## Hygiene (harvested 2026-10-03 from the 11-20 report §f)
 
-- [ ] Watch `http-cache-semantics` for a patched release → remove the
-      `ignoreGhsas` entry.
+- [x] Watch `http-cache-semantics` for a patched release → remove the
+      `ignoreGhsas` entry. DONE (verified 2026-12-14): 4.3.0 patched
+      GHSA-ch52-4w7c-c8xp, `47cb57f0` (2026-10-23) removed the dismissal,
+      and `audit.ignore` in `pnpm-workspace.yaml` holds exactly one entry,
+      the minimatch dismissal.
 - [ ] Lychee 99 findings triage (mostly sandboxed-network false positives in
       BuildFlow runs; fix or archive genuinely dead links).
 - [ ] Evaluate knip adoption for the frozen public API surface.
@@ -236,8 +239,11 @@ What remains is the gated release chain and the tail:
       nvfetcher).
 - [ ] On-demand sweeps now the gate is green: gitleaks, codespell,
       markdownlint.
-- [ ] Add `BUILDFLOW_NO_RESULT_CACHE=1` to the CI final-gate job
-      (cache-masking defense).
+- [x] Add `BUILDFLOW_NO_RESULT_CACHE=1` to the CI final-gate job
+      (cache-masking defense). NOT PLANNED (decided 2026-12-14): there is
+      no BuildFlow job in `.github/workflows/ci.yml` (its jobs are
+      build-and-test, video-install, audit and format) and BuildFlow is a
+      local tool here, so there is no final-gate job to set the variable in.
 - [ ] Decide `docs/_archive/` policy — prune/move the archived reports or
       declare the archive permanent (harvested from the 2026-10-03
       toolchain-restore + 2026-08-21 phase-1 reports; lychee already
@@ -249,11 +255,16 @@ What remains is the gated release chain and the tail:
 - [ ] Add a `website/video` CI install job — CI never runs `npm ci` there,
       which let the master lockfile rot for 9 days unnoticed
       (docs/status/2026-10-23_09-46:103).
-- [ ] Pin pnpm via a file the daemon cannot rewrite — `packageManager`
+- [x] Pin pnpm via a file the daemon cannot rewrite — `packageManager`
       drift was missed by three sessions
-      (docs/status/2026-10-23_09-46:104).
-- [ ] Retire `tsx` remnants: swap the typecheck runner to plain `tsc`
-      (docs/status/2026-10-23_09-46:125).
+      (docs/status/2026-10-23_09-46:104). DONE 2026-12-14 at `afa08d28`:
+      `package.json` pins `pnpm@12.9.0` with its integrity hash, and
+      `test/unit/toolchain-guards.test.ts` fails when the pin is missing.
+- [x] Retire `tsx` remnants: swap the typecheck runner to plain `tsc`
+      (docs/status/2026-10-23_09-46:125). DONE 2026-12-14 at `afa08d28`:
+      `typecheck` runs `pnpm exec tsc`, `tsx` is gone from `package.json`,
+      the comments that named it point at bun, and
+      `test/unit/toolchain-guards.test.ts` fails when it comes back.
 - [ ] Remove the dead `messageSchemas` state symbol — declared at `src/lib.ts:245,293`,
       referenced nowhere else (docs/status/2026-07-22_05-58:180).
 - [ ] Trash `scripts/ns-test/` (113-byte scratch, not referenced; owner call).
@@ -301,23 +312,19 @@ What remains is the gated release chain and the tail:
       gets an inline verdict or a TODO_LIST/ROADMAP row, and the pin steps
       down as the corpus drains. Source: `docs-gates freshness . --audit-all`
       evidence.~~ done — the sweep ran 2026-11-19/20: 88 reports annotated item-by-item (every hash judge-verified), archived to `docs/status/archived/` with Live-remainder banners, audit_max ratcheted 267 → 11, full battery PASS
-      reports in `docs/status/` — harvest into TODO_LIST/ROADMAP or annotate
-      resolved (docs-health ANNOTATE ritual), then archive per cadence
-      thresholds (15 reports / 21 days, currently 99 / oldest 128d).
-      `audit_max: 267` in `.docs-gates.json` is the ratchet pin (ratcheted
-      from 272 the moment this row landed): NEVER raise it; every future item
-      gets an inline verdict or a TODO_LIST/ROADMAP row, and the pin steps
-      down as the corpus drains. Source: `docs-gates freshness . --audit-all`
-      evidence.
 - [ ] Bump `go-finding` to v1.15.1 in `md-go-validator`'s flake.nix (repo:
       md-go-validator — the `ref = "v1.14.0"` pin lives THERE, so
       `nix flake update` here cannot move `website/flake.lock`'s 45-day-old
       `go-finding-src` follow; v1.15.0/v1.15.1 tags exist upstream, verified
       via `git ls-remote` 2026-11-19). Release md-go-validator, then
       `nix flake update md-go-validator` here + `nix flake check` both sides.
-- [ ] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries; add
-      `tmp-*.test.ts` to `.gitignore` (scratch tests must not be committable)
-      (docs/status/2026-11-02_12-09:156).
+- [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
+      (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
+      `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
+      ignores `test/**/tmp-*.test.ts` scratch files.
+- [ ] Add `tmp-*.test.ts` to `.gitignore` so that a scratch test cannot be
+      committed by the daemon (the open half of
+      docs/status/2026-11-02_12-09:156).
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
       (docs/status/2026-11-02_12-09:166).
 - [ ] Refresh `website/video` storyboard `270+` copy and the
@@ -341,25 +348,41 @@ What remains is the gated release chain and the tail:
 - [ ] Verify the playground overlay editor in Safari/Firefox
       (scrollbar-width support, scroll sync)
       (docs/status/2026-11-04_00-04:117).
-- [ ] Document the `faq.mdx` MDX exception where the docs conventions live
-      (docs/status/2026-11-02_12-09:169).
-- [ ] Generate a multi-size `.ico` fallback (16/32/48) next to
+- [x] Document the `faq.mdx` MDX exception where the docs conventions live
+      (docs/status/2026-11-02_12-09:169). DONE 2026-12-12 at `19a5cec9`:
+      the Content conventions section of `website/README.md` states it.
+- [x] Generate a multi-size `.ico` fallback (16/32/48) next to
       `brand-mark.png` — Safari/legacy-tool coverage
-      (docs/status/2026-11-04_17-42:122).
-- [ ] Review favicon manifest `id`/`scope` for PWA installability score
+      (docs/status/2026-11-04_17-42:122). NOT PLANNED (decided 2026-12-14):
+      it conflicts with the standing policy of this owner's projects to
+      support the latest evergreen browsers only; Safari 12.1 and later
+      render the SVG favicon.
+- [x] Review favicon manifest `id`/`scope` for PWA installability score
       (Lighthouse pass) (docs/status/2026-11-04_17-42:153).
-- [ ] Calibrate Lighthouse budgets to measured scores and flip
+      DONE (verified 2026-12-14): both fields are already in
+      `website/public/manifest.json` (`"id": "/"` and `"scope": "/"`,
+      both there since `5d110d13` of 2026-10-23), so there is nothing to
+      change.
+- [x] Calibrate Lighthouse budgets to measured scores and flip
       `website/lighthouserc.json` assertions from warn to error (the first
       CI runs calibrate; local NixOS shells have no Chrome)
-      (docs/status/2026-10-23_12-00:246).
+      (docs/status/2026-10-23_12-00:246). DONE 2026-12-14 at `3b2f66f7`
+      and `b110324e`: accessibility, best practices, SEO and the two
+      resource-size budgets are errors now; the performance score, LCP,
+      CLS and TBT stay warnings because a CI runner is noisy; the 404 page
+      is not judged on SEO. The Lighthouse run on `b110324e` passed.
 - [ ] Verify the Playwright smoke suite green on its first CI run (specs
       landing + JSON-LD + copy written; local NixOS shells cannot launch the
       bundled Chromium) (docs/status/2026-10-23_12-00:244).
 - [ ] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
       (FAQPage and HowTo shipped 2026-11-23)
       (docs/status/2026-10-23_12-00:251-253).
-- [ ] Compress `public/og.png` and audit icon weights
-      (docs/status/2026-10-23_12-00:254).
+- [x] Compress `public/og.png` and audit icon weights
+      (docs/status/2026-10-23_12-00:254). DONE 2026-12-12 at `19a5cec9`:
+      `website/public/og.png` went from 305 KB to 35 KB through
+      `website/scripts/optimize-images.mjs`, which also prints the weight
+      of every public file; `test/unit/social-image-size.test.ts` fails
+      above 100 KB.
 - [ ] Package-manager tabs on install snippets
       (docs/status/2026-10-23_12-00:260).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
@@ -377,9 +400,11 @@ What remains is the gated release chain and the tail:
       (docs/status/2026-10-04_03-00:96).
 - [ ] /guides index still 404s — add an overview page or redirect
       (design call open) (docs/status/2026-10-04_03-00:67).
-- [ ] Update `website/README.md` pages/ listing: drop the manual llms.txt
+- [x] Update `website/README.md` pages/ listing: drop the manual llms.txt
       endpoints line, document `starlight-llms-txt` plugin generation
-      (docs/status/2026-10-23_14-13:215).
+      (docs/status/2026-10-23_14-13:215). DONE 2026-12-12 at `19a5cec9`:
+      `website/README.md` no longer lists llms.txt endpoints under pages
+      and states that the `starlight-llms-txt` plugin generates them.
 - [ ] Spectral runtime proof: run `spectral lint` (CLI >= 6.17.0, extends
       `spectral:asyncapi`) against an emitted 3.1.0 document and date-stamp
       the result in the AGENTS.md gotcha
@@ -396,9 +421,20 @@ What remains is the gated release chain and the tail:
       `#` inside strings, block scalars) and a DOM test that
       `data-copy-target` text equals `heroAsyncAPI`
       (docs/status/2026-11-02_12-09:146).
-- [ ] Document the hero-fixture generate-and-lock rule in
+- [x] Document the hero-fixture generate-and-lock rule in
       `website/README.md` contribute-a-sample workflow
-      (docs/status/2026-11-02_12-09:168).
+      (docs/status/2026-11-02_12-09:168). DONE 2026-12-12 at `19a5cec9`:
+      the Content conventions section of `website/README.md` states it.
+- [ ] **Vendor the website fonts or let the OG image render fail soft** (M):
+      the website build downloads fonts at build time
+      (`fontProviders.google()` for Space Grotesk and
+      `fontProviders.fontsource()` for JetBrains Mono in
+      `website/astro.config.mjs`; `api.fontsource.org` redirects to
+      `cdn.jsdelivr.net`), so a DNS failure of that name fails the build.
+      It broke a local build on 2026-12-12 (reported by the session of that
+      day), and the Lighthouse job failed three runs on 2026-11-23. Vendor
+      the fonts or make the OG image render fail soft, with the website gate
+      still passing.
 
 ## Test-Suite Integrity (residual)
 

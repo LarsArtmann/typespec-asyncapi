@@ -148,6 +148,12 @@ Raw ideas:
 - Weekly external-link monitoring; cspell + markdownlint in CI
 - Playground/hero UX ideas: share-permalink (hash-encoded source), engine-load retry with backoff, loading progress with byte size, a fifth intentionally-failing example teaching diagnostics, inline explainer for unsupported-but-valid stdlib imports, decorator-to-line diff affordance
 
+### 7. Owner decisions in one sitting
+
+C37 of the 2026-12-06 plan (`docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`). One message to Lars Artmann, who decides each one; every answer becomes a task or a close. The rows to change are in TODO_LIST.md.
+
+- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, branch protection on master, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report.
+
 ## Non-Goals
 
 - We do NOT aim to replace the AsyncAPI specification itself
