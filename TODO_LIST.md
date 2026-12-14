@@ -232,13 +232,11 @@ What remains is the gated release chain and the tail:
       GHSA-ch52-4w7c-c8xp, `47cb57f0` (2026-10-23) removed the dismissal,
       and `audit.ignore` in `pnpm-workspace.yaml` holds exactly one entry,
       the minimatch dismissal.
-- [ ] Lychee 99 findings triage (mostly sandboxed-network false positives in
-      BuildFlow runs; fix or archive genuinely dead links).
+- [x] ~~Lychee 99 findings triage (mostly sandboxed-network false positives in BuildFlow runs; fix or archive genuinely dead links).~~ done at `1a2fbc11`: a run on the host passes 217 links; `docs/_archive` (35 dead links of archived records) and npm website links (403 to scripted clients) are excluded in `lychee.toml`
 - [ ] Evaluate knip adoption for the frozen public API surface.
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
-- [ ] On-demand sweeps now the gate is green: gitleaks, codespell,
-      markdownlint.
+- [x] ~~On-demand sweeps now the gate is green: gitleaks, codespell, markdownlint.~~ done at `1a2fbc11`: gitleaks finds no secret (seven 2025 test fixtures are ignored by fingerprint) and codespell one typo; markdownlint NOT RUN, the repo has no config for it
 - [x] Add `BUILDFLOW_NO_RESULT_CACHE=1` to the CI final-gate job
       (cache-masking defense). NOT PLANNED (decided 2026-12-14): there is
       no BuildFlow job in `.github/workflows/ci.yml` (its jobs are
@@ -246,9 +244,9 @@ What remains is the gated release chain and the tail:
       local tool here, so there is no final-gate job to set the variable in.
 - [ ] Decide `docs/_archive/` policy — prune/move the archived reports or
       declare the archive permanent (harvested from the 2026-10-03
-      toolchain-restore + 2026-08-21 phase-1 reports; lychee already
-      excludes archives from link checks, the storage-growth call does not
-      exist yet).
+      toolchain-restore + 2026-08-21 phase-1 reports; lychee excluded only
+      `website/` until 2026-12-14 and skips `docs/_archive` since, the
+      storage-growth call does not exist yet).
 - [ ] Dependabot: allow-list the `typescript-eslint-eslint` group so its
       PRs can actually build (other groups create unbuildable PRs)
       (docs/status/2026-10-23_09-46:58).
