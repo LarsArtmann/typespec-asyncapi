@@ -96,6 +96,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Lighthouse CI fails its job on the budgets that do not depend on the
+  runner: accessibility (0.95), best-practices (0.9), SEO (0.9) and the two
+  resource-size budgets were warnings and are errors now. The performance
+  score, LCP, CLS and TBT stay warnings, and the 404 page is not judged on
+  SEO because it is `noindex` by design.
 - Operation parameters are messages (#332). An operation's parameters that
   do not name a `{placeholder}` of its channel address are the messages the
   operation sends or expects, in declaration order, and the return type is
