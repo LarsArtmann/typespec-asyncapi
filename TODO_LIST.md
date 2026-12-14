@@ -462,15 +462,10 @@ What remains is the gated release chain and the tail:
       unions of models, inheritance, generics, and channel parameters are
       still only covered by the compliance suite. Consider extending
       `specArbitrary` in `test/property/emitter-properties.test.ts`.
-- [ ] Negative-proof pass for e2e + P7/P8: mutate one expectation, see red
-      (docs/status/2026-11-19_21-17:183).
-- [ ] Order-asserting variant for P8 (or document the suite is
-      sorted-by-design) (docs/status/2026-11-19_21-17:184).
-- [ ] Watch the coverage-average trend (96.9% and drifting)
-      (docs/status/2026-11-19_21-17:189).
-- [ ] Intrinsic-output hardening tests: golden lock for unknown/nullable
-      unions, e2e never/void mapping tests, AJV negative `type: null` tests
-      (docs/status/2026-08-22_00-17:85-93).
+- [x] ~~Negative-proof pass for e2e + P7/P8: mutate one expectation, see red (docs/status/2026-11-19_21-17:183).~~ done at `0b189d64`: each mutation made its test red, and the two e2e files that validated nothing now do
+- [x] ~~Order-asserting variant for P8 (or document the suite is sorted-by-design) (docs/status/2026-11-19_21-17:184).~~ done at `0b189d64`: the operation lists the variants in declaration order
+- [x] ~~Watch the coverage-average trend (96.9% and drifting) (docs/status/2026-11-19_21-17:189).~~ NOT-DO as a standing task: the gate prints the average on every run (96.1% on 2026-12-14), `FEATURES.md` states it once, and the floor stays 75% per file
+- [x] ~~Intrinsic-output hardening tests: golden lock for unknown/nullable unions, e2e never/void mapping tests, AJV negative `type: null` tests (docs/status/2026-08-22_00-17:85-93).~~ done at `0b189d64`: `test/golden/intrinsic-mappings.expected.yaml` and `test/compliance/instance-validation.test.ts`
 - [ ] Lock the diagnostic-code count with a unit test — `src/lib.ts`
       diagnostics registry otherwise grows silently
       (docs/status/2026-10-03_13-58:243).
