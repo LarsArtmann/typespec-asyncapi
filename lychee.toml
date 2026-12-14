@@ -2,4 +2,9 @@
 # website/ is excluded because its markdown links are root-relative and only
 # resolve on the built Astro site — website/scripts/check-links.mjs owns them
 # post-build — and website/video assets reference local captures, not docs.
-exclude_path = ["website"]
+# docs/_archive holds point-in-time records; its 35 failing links are history
+# (2026-12-14) and are annotated, never rewritten.
+exclude_path = ["website", "docs/_archive"]
+# npm's website answers scripted clients with 403 (2026-12-14, on our own package
+# page and on @typespec/playground); the registry answers `npm view`.
+exclude = ["^https://www\\.npmjs\\.com/"]

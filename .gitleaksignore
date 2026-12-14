@@ -1,0 +1,10 @@
+# The first commits of 2025-09 carried plugin test fixtures: a sequential
+# test key and an example JWT. The files were deleted that month. One full
+# fingerprint per finding; this scanner takes no bare commit.
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/oauth2-plugin.ts:curl-auth-header:550
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/jwt-plugin.ts:curl-auth-header:383
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/apikey-plugin.ts:stripe-access-token:199
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/apikey-plugin.ts:stripe-access-token:451
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/apikey-plugin.ts:stripe-access-token:592
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/apikey-plugin.ts:stripe-access-token:652
+e191ee8d65866d670fba314ac6d15dd7e2d5a311:src/plugins/auth/apikey-plugin.ts:stripe-access-token:656
