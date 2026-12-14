@@ -133,6 +133,11 @@
 
                   echo "==> deploying hosting:$target to $project"
                   firebase deploy --only "hosting:$target" --project "$project" "$@"
+
+                  if [ "''${SKIP_CHECK:-0}" != "1" ]; then
+                    echo "==> checking the live headers"
+                    pnpm run check:headers -- "''${LIVE_ORIGIN:-https://typespec-asyncapi.lars.software}"
+                  fi
                 '';
               }
             }/bin/deploy-website";

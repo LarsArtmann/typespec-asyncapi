@@ -35,6 +35,7 @@
     "typecheck": "astro check",
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:links": "node scripts/check-links.mjs",
+    "check:headers": "node scripts/check-live-headers.mjs",
     "check:csp": "node scripts/check-csp.mjs",
     "check": "pnpm run typecheck && pnpm run build && pnpm run check:html && pnpm run check:links && pnpm run check:csp",
     "clean": "rm -rf dist .astro node_modules/.cache",

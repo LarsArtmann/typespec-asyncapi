@@ -21,6 +21,7 @@ pnpm run typecheck    # astro check
 pnpm run check        # typecheck + build + HTML validation + link check + CSP check
 pnpm run preview      # serve the production build
 pnpm run images:optimize  # re-encode og.png and list the weight of every public file
+pnpm run check:headers  # response headers of the deployed site, against firebase.json
 ```
 
 `pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source.
@@ -31,6 +32,7 @@ pnpm run images:optimize  # re-encode og.png and list the weight of every public
 - `pnpm run check:html` — `html-validate` over every built page.
 - `pnpm run check:links` — every internal `href`/`src` resolves to a built file, and required artifacts (`llms.txt`, `sitemap-index.xml`, `404.html`, `security.txt`) exist.
 - `pnpm run check:csp` — every built page carries a valid policy: directive names are well formed, scripts are hash-only (never `'unsafe-inline'`), `'unsafe-inline'` is confined to `style-src-attr`, and every inline `<style>`/`<script>` block is covered by a hash Astro emitted.
+- `pnpm run check:headers [origin]` — eight URLs of the deployed site (default `https://typespec-asyncapi.lars.software`) return status 200 with exactly the headers `firebase.json` configures: the security headers and `max-age=0` on pages, one hour on text files, a year and `immutable` on the hashed `_astro/` script of the landing page. It reads the rules from `firebase.json`, so the two cannot drift. The deploy app runs it as its last step.
 - CI runs the same `pnpm --filter typespec-asyncapi-website run check` step after the emitter gate.
 
 ## Content conventions
@@ -60,6 +62,7 @@ public/
 scripts/
   sync-stats.mjs     repository → src/data/stats.ts
   check-links.mjs    internal reference checker
+  check-live-headers.mjs  response headers of the live site against firebase.json
   fix-csp.mjs        adds hashes for inline scripts Astro leaves unhashed
 ```
 
@@ -71,14 +74,22 @@ One command from anywhere in the repo:
 nix run .#deploy-website
 ```
 
-The flake app finds the repo root, builds this site, checks internal links, and deploys `hosting:typespec-asyncapi` to the `lars-software` project. Useful overrides:
+The flake app finds the repo root, builds this site, checks internal links, deploys `hosting:typespec-asyncapi` to the `lars-software` project, and checks the response headers of the deployed site as its last step. Useful overrides:
 
-| Env var / arg                | Effect                                                       |
-| ---------------------------- | ------------------------------------------------------------ |
-| `FIREBASE_TARGET=<target>`   | deploy a different Hosting target defined in `firebase.json` |
-| `FIREBASE_PROJECT=<project>` | deploy to another Firebase project                           |
-| `SKIP_CHECK=1`               | skip the internal link check before deploy                   |
-| `-- <flags>`                 | forwarded to `firebase deploy`                               |
+| Env var / arg                | Effect                                                           |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `FIREBASE_TARGET=<target>`   | deploy a different Hosting target defined in `firebase.json`     |
+| `FIREBASE_PROJECT=<project>` | deploy to another Firebase project                               |
+| `LIVE_ORIGIN=<url>`          | check the headers of that origin after the deploy                |
+| `SKIP_CHECK=1`               | skip the link check before and the header check after the deploy |
+| `-- <flags>`                 | forwarded to `firebase deploy`                                   |
+
+### After a deploy
+
+1. The deploy command ends with `headers: 8 URLs of <origin> carry the configured headers`. A failing line names the URL and the header that differs.
+2. `pnpm run audit:a11y` reports 0 axe violations on the built pages (it needs the local build, not the deployed site).
+3. `https://typespec-asyncapi.lars.software/og.png` and one page image such as `/og/changelog.png` answer 200 and show the current text.
+4. `gh run list --branch master --limit 6` shows the Lighthouse and Playwright runs of the pushed commit green.
 
 Preview channels are a different command (the app does not create them): `firebase hosting:channel:deploy <channel> --project lars-software` after a build. `--only hosting:<name>` selects a Hosting _target_, not a preview channel.
 
