@@ -13,7 +13,10 @@
         "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
         "cumulative-layout-shift": ["warn", { "maxNumericValue": 0.05 }],
         "total-blocking-time": ["warn", { "maxNumericValue": 300 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 700000 }],
+        "resource-summary:script:size": [
+          "error",
+          { "maxNumericValue": 700000 }
+        ],
         "resource-summary:total:size": ["error", { "maxNumericValue": 2500000 }]
       },
       "assertMatrix": [

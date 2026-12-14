@@ -2,10 +2,10 @@
 
 On master `3ee4c987`, with no diagnostic:
 
-| TypeSpec                               | Emitted schema                     |
-| -------------------------------------- | ---------------------------------- |
-| `enum Level { low: 1, high: 2 }`       | `{ type: "string", enum: [1, 2] }` |
-| `enum Mixed { one: 1, two: "two" }`    | `{ type: "string", enum: [1, "two"] }` |
+| TypeSpec                            | Emitted schema                         |
+| ----------------------------------- | -------------------------------------- |
+| `enum Level { low: 1, high: 2 }`    | `{ type: "string", enum: [1, 2] }`     |
+| `enum Mixed { one: 1, two: "two" }` | `{ type: "string", enum: [1, "two"] }` |
 
 No JSON value satisfies the first schema: a value is a string or it is `1`, never both. A number enum therefore documents a channel on which no message can be valid, and the document still passes the AsyncAPI 3.1.0 schema and every gate of this repository.
 
