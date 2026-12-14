@@ -45,6 +45,7 @@ import {
   constSchema,
   enumSchema,
   enumSchemaOf,
+  indexedSchema,
 } from "./schema-fragments.js";
 
 export class AsyncAPISchemaEmitter extends TypeEmitter<
@@ -179,15 +180,11 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   tupleLiteral = (tuple: Tuple): EmitterOutput<JsonSchema> =>
     this.typeToSchema(tuple);
 
-  /** `{ type: "object", additionalProperties }` for indexed models (`Record<K, V>`). */
+  /** An indexed model as an array or a record, by the kind of key its indexer has. */
   private indexedModelSchema(model: Model): JsonSchema {
     const value = model.indexer?.value;
-    return {
-      additionalProperties: value
-        ? this.elementTypeToSchema(value)
-        : { type: "string" },
-      type: "object",
-    };
+    const item = value ? this.elementTypeToSchema(value) : { type: "string" };
+    return indexedSchema(model, this.program, item);
   }
 
   private elementTypeToSchema(elementType: Type): JsonSchema {

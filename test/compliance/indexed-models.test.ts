@@ -18,6 +18,22 @@ function schemaOf(doc: ParsedAsyncAPIDocument): Record<string, JsonSchema> {
   return doc.components!.schemas!;
 }
 
+async function compileNullablePair(type: string): Promise<{
+  plain: JsonSchema | undefined;
+  nullable: JsonSchema | undefined;
+}> {
+  const doc = await compileAndValidateOrThrow(`
+    namespace Test;
+    model Holder {
+      plain: ${type};
+      nullable: ${type} | null;
+    }
+    op send(): Holder;
+  `);
+  const { plain, nullable } = schemaOf(doc).Holder.properties ?? {};
+  return { plain, nullable };
+}
+
 describe("spec Compliance: Models with an Indexer", () => {
   it("references itself from its own indexer", async () => {
     const doc = await compileAndValidateOrThrow(`
@@ -184,6 +200,100 @@ describe("spec Compliance: Models with an Indexer", () => {
       properties: { name: { type: "string" } },
       required: ["name"],
       type: "object",
+    });
+  });
+
+  describe("in a nullable property", () => {
+    it("emits a nullable array of strings as the array beside null", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Holder { tags: string[] | null; }
+        op send(): Holder;
+      `);
+
+      expect(schemaOf(doc).Holder.properties?.tags).toStrictEqual({
+        anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
+      });
+    });
+
+    it("emits a nullable array of models as the array beside null", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Item { sku: string; }
+        model Holder { items: Item[] | null; }
+        op send(): Holder;
+      `);
+
+      expect(schemaOf(doc).Holder.properties?.items).toStrictEqual({
+        anyOf: [
+          { items: { $ref: "#/components/schemas/Item" }, type: "array" },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable array of enums as the array beside null", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, retired }
+        model Holder { statuses: Status[] | null; }
+        op send(): Holder;
+      `);
+
+      expect(schemaOf(doc).Holder.properties?.statuses).toStrictEqual({
+        anyOf: [
+          { items: { $ref: "#/components/schemas/Status" }, type: "array" },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable array of literals as the array beside null", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        model Holder { tags: ("a" | "b")[] | null; }
+        op send(): Holder;
+      `);
+
+      expect(schemaOf(doc).Holder.properties?.tags).toStrictEqual({
+        anyOf: [
+          { items: { enum: ["a", "b"], type: "string" }, type: "array" },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable int32 array exactly like the array plus null", async () => {
+      const { plain, nullable } = await compileNullablePair("int32[]");
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+    });
+
+    it("emits a nullable tuple exactly like the tuple plus null", async () => {
+      const { plain, nullable } = await compileNullablePair("[string, int32]");
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+      expect(nullable).toStrictEqual({
+        anyOf: [
+          {
+            items: [{ type: "string" }, { format: "int32", type: "integer" }],
+            type: "array",
+          },
+          { type: "null" },
+        ],
+      });
+    });
+
+    it("emits a nullable Record exactly like the Record plus null", async () => {
+      const { plain, nullable } = await compileNullablePair("Record<string>");
+
+      expect(nullable).toStrictEqual({ anyOf: [plain, { type: "null" }] });
+      expect(nullable).toStrictEqual({
+        anyOf: [
+          { additionalProperties: { type: "string" }, type: "object" },
+          { type: "null" },
+        ],
+      });
     });
   });
 });

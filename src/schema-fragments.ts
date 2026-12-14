@@ -4,8 +4,8 @@
  * Small, side-effect-free builders shared by the schema emitter's
  * declaration paths (literals, enums, union composition).
  */
-import type { EnumMember, Program, Union } from "@typespec/compiler";
-import { getDiscriminator } from "@typespec/compiler";
+import type { EnumMember, Model, Program, Union } from "@typespec/compiler";
+import { getDiscriminator, isNumericType } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 
 /** Build a `{ const: value }` literal schema. */
@@ -42,6 +42,17 @@ export function enumTypeOf(
 export function enumSchemaOf(values: (string | number)[]): JsonSchema {
   const type = enumTypeOf(values);
   return type === undefined ? { enum: values } : { enum: values, type };
+}
+
+export function indexedSchema(
+  model: Model,
+  program: Program,
+  item: JsonSchema,
+): JsonSchema {
+  const { indexer } = model;
+  return indexer && isNumericType(program, indexer.key)
+    ? { items: item, type: "array" }
+    : { additionalProperties: item, type: "object" };
 }
 
 /** Decide oneOf vs anyOf for union variants, applying discriminator when all variants are models. */

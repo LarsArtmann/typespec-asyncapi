@@ -474,6 +474,45 @@ function renderIndexedSpec(spec: IndexedSpec): string {
   `;
 }
 
+// ---------------------------------------------------------------------------
+// P12: nullable arrays
+// ---------------------------------------------------------------------------
+
+interface NullableArraySpec {
+  readonly model: string;
+  readonly element: (model: string) => string;
+  readonly opName: string;
+}
+
+const nullableArraySpec: fc.Arbitrary<NullableArraySpec> = fc.record({
+  model: modelIdentifier,
+  element: fc.constantFrom(
+    () => "string",
+    () => "int32",
+    () => "float32",
+    () => "boolean",
+    (model) => model,
+    () => '"a" | "b"',
+    () => "[string, int32]",
+    () => "Record<string>",
+    (model) => `${model}[]`,
+  ),
+  opName: operationIdentifier,
+});
+
+function renderNullableArraySpec(spec: NullableArraySpec): string {
+  const element = spec.element(spec.model);
+  return `
+    namespace Test;
+    model ${spec.model} { id: string; }
+    model Holder {
+      plain: ${element}[];
+      nullable: ${element}[] | null;
+    }
+    op ${spec.opName}(): Holder;
+  `;
+}
+
 describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
   it("property 9: non-object return types emit a sound document", async () => {
     await property(returnShapeSpec, async (spec) => {
@@ -546,6 +585,23 @@ describe("property: payload shapes (seed pinned, FC_SEED to reproduce)", () => {
       const source = renderIndexedSpec(spec);
       const document = await expectSound(source);
       expect(collectRefs(document).length, `${source}`).toBeGreaterThan(0);
+    });
+  }, 60_000);
+
+  it("property 12: a nullable array is the array plus null", async () => {
+    await property(nullableArraySpec, async (spec) => {
+      const source = renderNullableArraySpec(spec);
+      const document = await expectSound(source);
+      const holder = ownEntry(document.components?.schemas, "Holder");
+      const plain = ownEntry(holder?.properties, "plain");
+      const nullable = ownEntry(holder?.properties, "nullable");
+
+      expect(
+        nullable,
+        `${source}\nplain: ${JSON.stringify(plain)}`,
+      ).toStrictEqual({
+        anyOf: [...(plain?.anyOf ?? [plain]), { type: "null" }],
+      });
     });
   }, 60_000);
 });
