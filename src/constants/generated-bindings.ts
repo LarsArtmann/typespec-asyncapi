@@ -3,6 +3,8 @@
  * DO NOT EDIT MANUALLY — run: pnpm run build (or: bun run scripts/generate-binding-specs.ts)
  *
  * Source: @asyncapi/specs/bindings/ JSON Schemas
+ *
+ * A field rule of type "schema" takes a JSON Schema object only.
  */
 
 export const GENERATED_BINDING_PROTOCOLS = [
@@ -307,7 +309,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
     },
     "message": {
       "headers": {
-        "type": "any"
+        "type": "schema"
       }
     }
   },
@@ -341,7 +343,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
   "http": {
     "message": {
       "headers": {
-        "type": "any"
+        "type": "schema"
       },
       "statusCode": {
         "type": "number"
@@ -363,7 +365,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
         ]
       },
       "query": {
-        "type": "any"
+        "type": "schema"
       }
     }
   },
@@ -443,7 +445,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
     },
     "message": {
       "headers": {
-        "type": "any"
+        "type": "schema"
       }
     },
     "server": {
@@ -477,7 +479,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
     },
     "message": {
       "key": {
-        "type": "any"
+        "type": "schema"
       },
       "schemaIdLocation": {
         "type": "string",
@@ -495,10 +497,10 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
     },
     "operation": {
       "groupId": {
-        "type": "any"
+        "type": "schema"
       },
       "clientId": {
-        "type": "any"
+        "type": "schema"
       }
     },
     "server": {
@@ -521,7 +523,7 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
         ]
       },
       "correlationData": {
-        "type": "any"
+        "type": "schema"
       },
       "contentType": {
         "type": "string"
@@ -720,10 +722,10 @@ export const GENERATED_FIELD_RULES: Record<string, Record<string, Record<string,
         ]
       },
       "query": {
-        "type": "any"
+        "type": "schema"
       },
       "headers": {
-        "type": "any"
+        "type": "schema"
       }
     }
   }

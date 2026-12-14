@@ -343,3 +343,111 @@ describe("binding field validation", () => {
     });
   });
 });
+
+function detailOf(
+  issues: { format: Record<string, unknown> }[],
+  field: string,
+): unknown {
+  return issues.find((i) => i.format.field === field)?.format.detail;
+}
+
+describe("binding fields that take a schema object", () => {
+  const schemaFields: readonly (readonly [string, string, string])[] = [
+    ["ws", "channel", "query"],
+    ["ws", "channel", "headers"],
+    ["http", "operation", "query"],
+    ["http", "message", "headers"],
+    ["kafka", "message", "key"],
+    ["kafka", "operation", "groupId"],
+    ["kafka", "operation", "clientId"],
+    ["jms", "message", "headers"],
+    ["anypointmq", "message", "headers"],
+    ["mqtt", "message", "correlationData"],
+  ];
+
+  it("accepts a schema object in every field the spec defines as a schema", () => {
+    const schemas = [
+      { type: "string" },
+      { $ref: "#/components/schemas/Room" },
+      { properties: { room: { type: "string" } } },
+    ];
+    for (const [protocol, kind, field] of schemaFields) {
+      for (const schema of schemas) {
+        expect(
+          validateBindingFields(protocol, kind, { [field]: schema }),
+          `${protocol} ${kind} ${field}`,
+        ).toStrictEqual([]);
+      }
+    }
+  });
+
+  it("rejects a map, a plain value and an array, naming the value", () => {
+    const rejected: readonly (readonly [
+      string,
+      string,
+      string,
+      unknown,
+      string,
+    ])[] = [
+      ["ws", "channel", "query", { room: "general" }, "Received an object."],
+      ["kafka", "operation", "groupId", "my-group", 'Received "my-group".'],
+      ["http", "message", "headers", ["authorization"], "Received an array."],
+      ["jms", "message", "headers", true, "Received true."],
+    ];
+    for (const [protocol, kind, field, value, detail] of rejected) {
+      const issues = validateBindingFields(protocol, kind, { [field]: value });
+      expect(issues, `${protocol} ${field}`).toHaveLength(1);
+      expect(issues[0]?.code).toBe("invalid-binding-field");
+      expect(issues[0]?.format.field).toBe(field);
+      expect(
+        String(issues[0]?.format.detail).startsWith(detail),
+        `${protocol} ${field}`,
+      ).toBe(true);
+    }
+  });
+
+  it("tells how to write the schema", () => {
+    const issues = validateBindingFields("ws", "channel", {
+      query: { room: "general" },
+    });
+    expect(issues[0]?.format.detail).toBe(
+      'Received an object. Write a schema object with `properties`, `type` or `$ref`, for example #{ type: "object", properties: #{ name: #{ type: "string" } } }.',
+    );
+  });
+
+  it("keeps a field that also takes a plain value unvalidated", () => {
+    expect(
+      validateBindingFields("mqtt", "message", { responseTopic: "/replies" }),
+    ).toStrictEqual([]);
+    expect(
+      validateBindingFields("sns", "channel", { ordering: "FIFO" }),
+    ).toStrictEqual([]);
+  });
+
+  it("names the received value and the limit in every warning", () => {
+    expect(
+      detailOf(
+        processBindings({ mqtt: { qos: 9 } }, "operation").issues,
+        "qos",
+      ),
+    ).toBe("Received 9; valid values: 0, 1, 2.");
+    expect(
+      detailOf(
+        processBindings({ kafka: { partitions: "many" } }, "channel").issues,
+        "partitions",
+      ),
+    ).toBe('Received "many"; expected integer.');
+    expect(
+      detailOf(
+        processBindings({ solace: { priority: 999 } }, "operation").issues,
+        "priority",
+      ),
+    ).toBe("Received 999; the maximum is 255.");
+    expect(
+      detailOf(
+        processBindings({ ibmmq: { maxMsgLength: -1 } }, "channel").issues,
+        "maxMsgLength",
+      ),
+    ).toBe("Received -1; the minimum is 0.");
+  });
+});

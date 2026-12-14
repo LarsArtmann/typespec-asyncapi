@@ -23,11 +23,13 @@ import {
   normalizeBindingProtocol,
   supportsBindingPlacement,
   withMessage,
+  validateBindingFields,
   operationOfType,
   getOwn,
   setOwn,
   type AsyncAPIConsolidatedState,
   type BuilderFn,
+  type BindingFieldIssue,
   type DocumentBuildContext,
 } from "./_imports.js";
 import {
@@ -148,8 +150,12 @@ export const attachChannelBindings: BuilderFn = (state, ctx) => {
       attachModelProtocolBindings(state, ctx, type, name, data);
       continue;
     }
-    const { channel: channelBinding, operation: operationBinding } =
-      buildProtocolBindings(data);
+    const {
+      channel: channelBinding,
+      operation: operationBinding,
+      issues,
+    } = buildProtocolBindings(data);
+    reportFieldIssues(ctx, type, issues);
     const channel = channelForName(ctx, name);
     if (channel && channelBinding) {
       channel.bindings = channelBinding;
@@ -191,6 +197,11 @@ function attachModelProtocolBindings(
     Object.keys(bindingFields).length > 0;
 
   if (messagePlaced) {
+    reportFieldIssues(
+      ctx,
+      modelType,
+      validateBindingFields(bindingKey, "message", bindingFields),
+    );
     injectLatestBindingVersion(bindingKey, bindingFields);
     withMessage(ctx, messageKey, (msg) => {
       if (isRef(msg.bindings)) {
@@ -213,6 +224,20 @@ function attachModelProtocolBindings(
           ? "no-message"
           : undefined,
       format: { model: modelName, fields: unplaced.join(", ") },
+    });
+  }
+}
+
+function reportFieldIssues(
+  ctx: DocumentBuildContext,
+  target: Type,
+  issues: BindingFieldIssue[],
+): void {
+  for (const issue of issues) {
+    reportProgramDiagnostic(ctx.program, {
+      code: issue.code,
+      target,
+      format: issue.format,
     });
   }
 }

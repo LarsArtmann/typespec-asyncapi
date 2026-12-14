@@ -478,8 +478,8 @@ describe("spec Compliance: @protocol Field Placement", () => {
       @channel("events")
       @protocol(#{
         protocol: "websocket",
-        headers: #{ authorization: "Bearer" },
-        queryParams: #{ room: "general" }
+        headers: #{ type: "object", properties: #{ authorization: #{ type: "string" } } },
+        queryParams: #{ type: "object", properties: #{ room: #{ type: "string" } } }
       })
       op publish(): Event;
     `);
@@ -490,9 +490,13 @@ describe("spec Compliance: @protocol Field Placement", () => {
     );
     expect(channelBinding.ws).toBeDefined();
     expect(channelBinding.ws.headers).toStrictEqual({
-      authorization: "Bearer",
+      type: "object",
+      properties: { authorization: { type: "string" } },
     });
-    expect(channelBinding.ws.query).toStrictEqual({ room: "general" });
+    expect(channelBinding.ws.query).toStrictEqual({
+      type: "object",
+      properties: { room: { type: "string" } },
+    });
   });
 
   it("merges @protocol operation binding with @bindings without clobbering", async () => {

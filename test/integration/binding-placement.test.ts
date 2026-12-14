@@ -80,6 +80,9 @@ describe("binding Placement: misplaced warnings", () => {
 
     const misplaced = findWarnings(result.diagnostics, "misplaced-binding");
     expect(misplaced).toHaveLength(0);
+    expect(
+      findWarnings(result.diagnostics, "invalid-binding-field"),
+    ).toHaveLength(0);
   });
 });
 
@@ -91,8 +94,8 @@ describe("binding Placement: no false positives", () => {
       @publish
       @bindings(#{
         kafka: #{
-          groupId: "my-group",
-          clientId: "my-client"
+          groupId: #{ type: "string" },
+          clientId: #{ type: "string" }
         }
       })
       op publishEvent(): Event;
@@ -100,13 +103,16 @@ describe("binding Placement: no false positives", () => {
 
     const misplaced = findWarnings(result.diagnostics, "misplaced-binding");
     expect(misplaced).toHaveLength(0);
+    expect(
+      findWarnings(result.diagnostics, "invalid-binding-field"),
+    ).toHaveLength(0);
   });
 
   it("does NOT warn when kafka binding is placed on a Model (message)", async () => {
     const result = await compileAsyncAPISpecRaw(`
       @bindings(#{
         kafka: #{
-          key: "event-id"
+          key: #{ type: "string" }
         }
       })
       model Event {
@@ -119,6 +125,9 @@ describe("binding Placement: no false positives", () => {
 
     const misplaced = findWarnings(result.diagnostics, "misplaced-binding");
     expect(misplaced).toHaveLength(0);
+    expect(
+      findWarnings(result.diagnostics, "invalid-binding-field"),
+    ).toHaveLength(0);
   });
 
   it("does NOT warn when amqp binding is placed on an Operation", async () => {
@@ -136,5 +145,28 @@ describe("binding Placement: no false positives", () => {
 
     const misplaced = findWarnings(result.diagnostics, "misplaced-binding");
     expect(misplaced).toHaveLength(0);
+    expect(
+      findWarnings(result.diagnostics, "invalid-binding-field"),
+    ).toHaveLength(0);
+  });
+});
+describe("binding field values that take a schema", () => {
+  it("warns when a kafka groupId is a plain string", async () => {
+    const result = await compileAsyncAPISpecRaw(`
+      model Event { id: string; }
+      @channel("events")
+      @publish
+      @bindings(#{
+        kafka: #{ groupId: "my-group" }
+      })
+      op publishEvent(): Event;
+    `);
+
+    const fieldIssues = result.diagnostics.filter(
+      (d) => d.code === `${LIB_PREFIX}/invalid-binding-field`,
+    );
+    expect(fieldIssues.map((d) => d.message)).toStrictEqual([
+      'Binding field \'groupId\' has invalid value. Received "my-group". Write a schema object with `properties`, `type` or `$ref`, for example #{ type: "object", properties: #{ name: #{ type: "string" } } }.',
+    ]);
   });
 });

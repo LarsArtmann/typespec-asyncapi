@@ -316,7 +316,7 @@ describe("real Decorator Functionality Tests", () => {
           protocol: "websocket",
           binding: #{
             method: "GET",
-            query: #{ room: #{ type: "string" } }
+            query: #{ type: "object", properties: #{ room: #{ type: "string" } } }
           }
         })
         @channel("websocket.chat")
@@ -351,7 +351,10 @@ describe("real Decorator Functionality Tests", () => {
         "channel bindings",
       ).ws;
       expect(wsBinding.method).toBe("GET");
-      expect(wsBinding.query).toStrictEqual({ room: { type: "string" } });
+      expect(wsBinding.query).toStrictEqual({
+        type: "object",
+        properties: { room: { type: "string" } },
+      });
       expect(wsBinding.bindingVersion).toBe(LATEST_BINDING_VERSIONS.ws);
 
       validateAsyncAPIDocument(asyncapiDoc);

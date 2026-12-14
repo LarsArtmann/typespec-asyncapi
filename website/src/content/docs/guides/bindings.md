@@ -52,6 +52,25 @@ All 19 bindings are auto-generated from `@asyncapi/specs/bindings/` — the same
 
 Unknown top-level keys and a nested `binding:` map pass through to the channel binding (or the operation binding when the protocol defines no channel binding, e.g. HTTP).
 
+## Fields that take a schema
+
+Some binding fields are a JSON Schema in the AsyncAPI specification, not a plain value: `query` and `headers` of a WebSocket channel, `query` of an HTTP operation, `headers` of an HTTP, JMS or AnypointMQ message, and `key`, `groupId` and `clientId` of Kafka. Write a schema object there, in `@protocol` and in `@bindings` alike:
+
+```typespec
+@protocol(#{
+  protocol: "ws"
+  method: "POST"
+  query: #{
+    type: "object"
+    properties: #{
+      room: #{ type: "string" }
+    }
+  }
+})
+```
+
+A name with a plain value is not a schema: `query: #{ room: "general" }` reports `invalid-binding-field` and the warning shows the form to write. A fixed value is `#{ type: "string", \`const\`: "general" }`(the backticks are needed because`const` is a TypeSpec keyword).
+
 ## Kafka example
 
 ```typespec
@@ -74,7 +93,7 @@ Emits a channel binding with `topic`, `partitions: 3`, `replicas: 2`, and `bindi
 ## Validation you get for free
 
 - **Version auto-injection** — omit `bindingVersion` and the correct constant is added per protocol
-- **Field validation** — field values are checked against spec-derived rules (auto-generated)
+- **Field validation** — field values are checked against spec-derived rules (auto-generated); a field that is a schema in the specification must be a schema object
 - **Placement checks** — a Kafka channel binding on a message triggers a `misplaced-binding` warning
 - **Alias normalization** — `websocket` normalizes to `ws`; `wss` uses the `ws` binding key
 

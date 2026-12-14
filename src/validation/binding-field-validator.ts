@@ -48,6 +48,17 @@ export function validateBindingFields(
       continue;
     }
 
+    if (rule.type === "schema") {
+      if (!isSchemaObject(value)) {
+        pushFieldError(issues, field, protocol, {
+          actual: describeValue(value),
+          expected: "a schema object",
+          detail: `Received ${describeValue(value)}. Write a schema object with \`properties\`, \`type\` or \`$ref\`, for example #{ type: "object", properties: #{ name: #{ type: "string" } } }.`,
+        });
+      }
+      continue;
+    }
+
     if (
       rule.type !== "any" &&
       rule.type !== "object" &&
@@ -62,6 +73,7 @@ export function validateBindingFields(
         pushFieldError(issues, field, protocol, {
           actual: typeof value,
           expected: rule.type,
+          detail: `Received ${describeValue(value)}; expected ${rule.type}.`,
         });
         continue;
       }
@@ -71,6 +83,7 @@ export function validateBindingFields(
       pushFieldError(issues, field, protocol, {
         actual: String(value),
         validValues: rule.enum.join(", "),
+        detail: `Received ${describeValue(value)}; valid values: ${rule.enum.map(String).join(", ")}.`,
       });
     }
 
@@ -115,6 +128,41 @@ function checkBound(
     pushFieldError(issues, ctx.field, ctx.protocol, {
       actual: ctx.value,
       [bound]: limit,
+      detail: `Received ${String(ctx.value)}; the ${bound === "max" ? "maximum" : "minimum"} is ${String(limit)}.`,
     });
   }
+}
+
+const SCHEMA_KEYWORDS = [
+  "properties",
+  "type",
+  "$ref",
+  "oneOf",
+  "anyOf",
+  "allOf",
+];
+
+function isSchemaObject(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    SCHEMA_KEYWORDS.some((keyword) => Object.hasOwn(value, keyword))
+  );
+}
+
+function describeValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return "nothing";
+  }
+  if (typeof value === "object") {
+    return Array.isArray(value) ? "an array" : "an object";
+  }
+  if (typeof value === "string") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return "nothing";
 }

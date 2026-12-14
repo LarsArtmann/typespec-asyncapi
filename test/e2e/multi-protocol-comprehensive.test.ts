@@ -32,10 +32,9 @@ describe("e2E: Multi-Protocol Comprehensive Test", () => {
 			@channel("user.lifecycle.created")
 			@protocol(#{
 				protocol: "kafka",
+				consumerGroup: "user-service",
 				binding: #{
 					topic: "user-events",
-					key: "userId",
-					groupId: "user-service",
 					bindingVersion: "${LATEST_BINDING_VERSIONS.kafka}"				}
 			})
 			@security(#{
@@ -206,9 +205,9 @@ describe("e2E: Multi-Protocol Comprehensive Test", () => {
     expect(channels["user.lifecycle.created"].bindings.kafka.topic).toBe(
       "user-events",
     );
-    expect(channels["user.lifecycle.created"].bindings.kafka.groupId).toBe(
-      "user-service",
-    );
+    expect(
+      channels["user.lifecycle.created"].bindings.kafka.groupId,
+    ).toBeUndefined();
 
     expect(channels["notifications.{userId}.live"]?.bindings?.ws).toBeDefined();
     expect(channels["notifications.{userId}.live"].bindings.ws.method).toBe(
@@ -217,6 +216,10 @@ describe("e2E: Multi-Protocol Comprehensive Test", () => {
 
     // HTTP and MQTT only define operation-level bindings in this spec.
     const operations = spec.operations || {};
+    expect(operations.publishUserCreated.bindings.kafka.groupId).toStrictEqual({
+      type: "string",
+      const: "user-service",
+    });
     expect(operations.receiveWebhookEvents?.bindings?.http).toBeDefined();
     expect(operations.receiveWebhookEvents.bindings.http.type).toBe("request");
     expect(operations.receiveWebhookEvents.bindings.http.method).toBe("POST");

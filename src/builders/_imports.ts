@@ -25,3 +25,5 @@ export {
   supportsBindingPlacement,
 } from "../constants/binding-versions.js";
 export { getOwn, setOwn } from "../domain/name-map.js";
+export { validateBindingFields } from "../validation/binding-field-validator.js";
+export type { BindingFieldIssue } from "../validation/binding-field-validator.js";

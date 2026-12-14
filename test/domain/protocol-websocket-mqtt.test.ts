@@ -54,7 +54,7 @@ describe("webSocket & MQTT binding normalization", () => {
       @protocol(#{
         protocol: "websocket",
         method: "GET",
-        query: #{ token: #{ type: "string" } }
+        query: #{ type: "object", properties: #{ token: #{ type: "string" } } }
       })
       op send(): Msg;
     `);
@@ -71,7 +71,7 @@ describe("webSocket & MQTT binding normalization", () => {
       @channel("wss.channel")
       @protocol(#{
         protocol: "wss",
-        headers: #{ authorization: #{ type: "string" } }
+        headers: #{ type: "object", properties: #{ authorization: #{ type: "string" } } }
       })
       op send(): Msg;
     `);
@@ -203,16 +203,63 @@ describe("webSocket & MQTT placement matrix", () => {
       @protocol(#{
         protocol: "ws",
         method: "POST",
-        query: #{ room: #{ type: "string" } },
-        headers: #{ xTrace: #{ type: "string" } }
+        query: #{ type: "object", properties: #{ room: #{ type: "string" } } },
+        headers: #{ type: "object", properties: #{ xTrace: #{ type: "string" } } }
       })
       op send(): Msg;
     `);
     const { ws } = inlineObject(doc.channels!.chat.bindings, "bindings");
     expect(ws.method).toBe("POST");
-    expect(ws.query).toStrictEqual({ room: { type: "string" } });
-    expect(ws.headers).toStrictEqual({ xTrace: { type: "string" } });
+    expect(ws.query).toStrictEqual({
+      type: "object",
+      properties: { room: { type: "string" } },
+    });
+    expect(ws.headers).toStrictEqual({
+      type: "object",
+      properties: { xTrace: { type: "string" } },
+    });
     expect(opOf(doc).bindings).toBeUndefined();
+  });
+
+  it("warns when a ws query is a map instead of a schema", async () => {
+    const result = await compileAndValidate(`
+      namespace Test;
+      model Msg { data: string; }
+      @channel("chat")
+      @protocol(#{
+        protocol: "ws",
+        query: #{ room: "general" }
+      })
+      op send(): Msg;
+    `);
+    const fieldIssues = result.diagnostics.filter(
+      (d) => d.code === "@lars-artmann/typespec-asyncapi/invalid-binding-field",
+    );
+    expect(fieldIssues.map((d) => d.message)).toStrictEqual([
+      'Binding field \'query\' has invalid value. Received an object. Write a schema object with `properties`, `type` or `$ref`, for example #{ type: "object", properties: #{ name: #{ type: "string" } } }.',
+    ]);
+  });
+
+  it("emits a ws query schema as written and reports nothing", async () => {
+    const result = await compileAndValidate(`
+      namespace Test;
+      model Msg { data: string; }
+      @channel("chat")
+      @protocol(#{
+        protocol: "ws",
+        query: #{ type: "object", properties: #{ room: #{ type: "string" } } }
+      })
+      op send(): Msg;
+    `);
+    expect(result.diagnostics).toStrictEqual([]);
+    const { ws } = inlineObject(
+      result.document.channels!.chat.bindings,
+      "bindings",
+    );
+    expect(ws.query).toStrictEqual({
+      type: "object",
+      properties: { room: { type: "string" } },
+    });
   });
 
   it("warns on ws bindings misplaced at the operation placement", async () => {

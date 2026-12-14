@@ -22,6 +22,10 @@ import type {
 } from "../state.js";
 import { getOwn, setOwn } from "../domain/name-map.js";
 import {
+  validateBindingFields,
+  type BindingFieldIssue,
+} from "../validation/binding-field-validator.js";
+import {
   getLatestBindingVersion,
   hasProtocolBindings,
   normalizeBindingProtocol,
@@ -292,6 +296,7 @@ const FIELD_PICKERS: Readonly<Record<string, ProtocolFieldPicker>> = {
 export interface ProtocolBindingPlacements {
   channel?: ProtocolBindings;
   operation?: ProtocolBindings;
+  issues: BindingFieldIssue[];
 }
 
 /**
@@ -304,6 +309,8 @@ export interface ProtocolBindingPlacements {
  *   protocol defines one, otherwise the operation binding (e.g. HTTP).
  * - Bindings without content fields are omitted entirely (no version-only
  *   shells); `bindingVersion` is auto-injected from the binding specs.
+ * - Field values are checked against the spec-derived rules; the caller
+ *   reports the returned issues.
  */
 export function buildProtocolBindings(
   data: ProtocolConfigData,
@@ -317,7 +324,7 @@ export function buildProtocolBindings(
     : "operation";
   const fields = FIELD_PICKERS[data.protocol]?.(data) ?? {};
 
-  const result: ProtocolBindingPlacements = {};
+  const result: ProtocolBindingPlacements = { issues: [] };
   for (const placement of ["channel", "operation"] as const) {
     if (!supportsBindingPlacement(bindingKey, placement)) {
       continue;
@@ -329,6 +336,9 @@ export function buildProtocolBindings(
     if (Object.keys(bindingFields).length === 0) {
       continue;
     }
+    result.issues.push(
+      ...validateBindingFields(bindingKey, placement, bindingFields),
+    );
     injectLatestBindingVersion(bindingKey, bindingFields);
     result[placement] = { [bindingKey]: bindingFields };
   }

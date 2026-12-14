@@ -4,7 +4,8 @@
  *   - Protocol list (from directory names)
  *   - Binding versions per protocol
  *   - Placement matrix (which target kinds have binding definitions)
- *   - Field rules (type, enum, min, max per field per placement)
+ *   - Field rules (type, enum, min, max per field per placement; the type
+ *     "schema" marks a field whose value must be a JSON Schema object)
  *
  * Usage: pnpm run build (or: bun run scripts/generate-binding-specs.ts)
  *
@@ -39,7 +40,13 @@ interface SchemaProperty {
   enum?: unknown[];
   minimum?: number;
   maximum?: number;
+  oneOf?: SchemaProperty[];
+  anyOf?: SchemaProperty[];
+  $ref?: string;
 }
+
+const SCHEMA_DEFINITION = /\/schema\.json$/u;
+const SCHEMA_OR_REFERENCE = /\/(?<kind>schema|Reference)\.json$/u;
 
 function toBindingKey(dirName: string): string {
   return DIR_TO_KEY[dirName] ?? dirName;
@@ -97,12 +104,27 @@ function extractFieldRules(
 
 function extractType(prop: SchemaProperty): string {
   if (!prop.type) {
-    return "any";
+    return isSchemaPosition(prop) ? "schema" : "any";
   }
   if (Array.isArray(prop.type)) {
     return prop.type[0] ?? "any";
   }
   return prop.type;
+}
+
+function isSchemaPosition(prop: SchemaProperty): boolean {
+  if (typeof prop.$ref === "string") {
+    return SCHEMA_DEFINITION.test(prop.$ref);
+  }
+  const variants = prop.oneOf ?? prop.anyOf;
+  if (!variants || variants.length === 0) {
+    return false;
+  }
+  const references = variants.map((variant) => variant.$ref ?? "");
+  return (
+    references.every((ref) => SCHEMA_OR_REFERENCE.test(ref)) &&
+    references.some((ref) => SCHEMA_DEFINITION.test(ref))
+  );
 }
 
 function generate(): void {
@@ -156,6 +178,8 @@ function generate(): void {
     " * DO NOT EDIT MANUALLY — run: pnpm run build (or: bun run scripts/generate-binding-specs.ts)",
     " *",
     " * Source: @asyncapi/specs/bindings/ JSON Schemas",
+    " *",
+    ' * A field rule of type "schema" takes a JSON Schema object only.',
     " */",
     "",
     `export const GENERATED_BINDING_PROTOCOLS = ${JSON.stringify(Object.keys(latestVersions).toSorted(), null, 2)} as const;`,

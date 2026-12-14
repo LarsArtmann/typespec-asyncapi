@@ -56,7 +56,10 @@ model RoomHistoryPage {
   protocol: "ws",
   method: "POST",
   query: #{
-    room: "general"
+    type: "object",
+    properties: #{
+      room: #{ type: "string", `const`: "general" }
+    }
   }
 })
 op sendChatMessage(): DirectMessage;

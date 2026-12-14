@@ -135,7 +135,7 @@ describe("asyncAPI Protocol Binding Integration", () => {
         @channel("chat-room")
         @protocol(#{
           protocol: "ws",
-          headers: #{ xRoomId: "room-1" },
+          headers: #{ type: "object", properties: #{ xRoomId: #{ type: "string" } } },
         })
         @subscribe
         op receiveMessage(): ChatMessage;
@@ -159,7 +159,10 @@ describe("asyncAPI Protocol Binding Integration", () => {
         "ws channel bindings",
       );
       const ws = inlineObject(bindings.ws, "ws binding");
-      expect(ws.headers).toStrictEqual({ xRoomId: "room-1" });
+      expect(ws.headers).toStrictEqual({
+        type: "object",
+        properties: { xRoomId: { type: "string" } },
+      });
       expect(ws.bindingVersion).toBe(LATEST_BINDING_VERSIONS.ws);
     });
 
