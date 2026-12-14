@@ -13,6 +13,7 @@ import type {
   ParsedAsyncAPIDocument,
 } from "../../src/domain/models/asyncapi-document.js";
 import { inlineObject } from "../utils/type-guards.js";
+import { compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 
 function schemaOf(doc: ParsedAsyncAPIDocument): Record<string, JsonSchema> {
@@ -392,6 +393,18 @@ describe("spec Compliance: Models with an Indexer", () => {
           { type: "null" },
         ],
       });
+    });
+
+    it("serializes nullable scalar unions without YAML anchors and aliases", async () => {
+      const result = await compileAsyncAPIWithoutErrors(`
+        namespace Test;
+        model Holder { s: string | null; i: int32 | null; again: string | null; }
+        op send(): Holder;
+      `);
+      const output = result.allOutputFiles.get("asyncapi.yaml") ?? "";
+
+      expect(output).not.toMatch(/[*&]a\d+/u);
+      expect(output.match(/type: "null"/gu)).toHaveLength(3);
     });
   });
 
