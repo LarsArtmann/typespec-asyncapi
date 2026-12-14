@@ -2,6 +2,8 @@
 
 **Created:** 2026-12-13 · worker via Crush · backlog: verified comparison, #326
 
+**Repeated:** at `663573eb`, machine clock 2026-12-14T04:59Z, with the same results.
+
 Point-in-time record for every comparison with `tsp-asyncapi` on the README, the landing page, the FAQ and the related-tools page. Nothing here is a rating. Each row states what each emitter does and where that was read or run.
 
 Column two names paths in this repository at `663573eb`. Column three names paths relative to the root of the `tsp-asyncapi` repository at the commit in section 1.
@@ -86,26 +88,29 @@ Every document in the matrix has `asyncapi: 3.1.0` and passed both checks.
 
 Inputs: the spec for each side is `main.tsp` in `.cache/probes/compare/run/probes/<spec>/<ours|theirs>/` of the worktree that produced this record. That directory is not committed. The `tsp-asyncapi` specs use `@service`, `@info`, `@server`, `@message`, `@channel`, `@useServer`, `@send`, `@receive`, `@kafkaServer`, `@kafkaChannel`, `@kafkaOperation`, `@kafkaMessage`, `@mqttServer`, `@mqttOperation`, `@websocketChannel`, `@parameterLocation`, `@correlationId` and `@extension`. Where `tsp-asyncapi` has no equivalent (traits, a versioned `info.version`, an importer) the matrix records that instead of a substitute.
 
-## 5. Statements about `tsp-asyncapi` on our pages before this record
+## 5. Statements on our pages before this record, and what they say now
 
-| Where | Statement | Finding |
-| --- | --- | --- |
-| `README.md`, comparison table header | "as of 2026-08" | Replaced by the pin of section 1 |
-| `README.md`, `website/src/data/sections.ts` | AsyncAPI version "3.0.0" | Wrong at the pin: 3.1.0 |
-| Same | Protocols "13, hand-written" | 13 confirmed; replaced by the facts of the protocols row |
-| Same | Reusable components "not supported" | Wrong for parameters, correlation IDs and binding components; right for traits |
-| Same | Multi-file output "not supported" | Confirmed for the AsyncAPI document |
-| Same | `@typespec/versioning` "Deferred" | Confirmed; their README says "TBD" |
-| `README.md` | Generic models: a dash as the whole cell | Wrong: the same naming rule is documented |
-| Same | `x-` extensions "Planned" | Wrong: `@extension` is declared |
-| Same | Output validation "15 property tests" | Count is 43 at the pin; replaced by what each side validates against |
-| Same | Importing "Not offered" | Confirmed |
-| `website/src/data/sections.ts` | Compile-time diagnostics "deferred" | Wrong: 120 documented codes and a linter rule set |
-| `website/src/components/ComparisonSection.astro` | "checked October 2026" | Replaced by the date of the pin |
-| Same | "no other workflow proves, on every build, that the emitted document passes the official AsyncAPI 3.1.0 JSON Schema" | Removed: the `tsp-asyncapi` test suite validates its output with the official AsyncAPI parser, and this sentence cannot be evidenced for every other workflow |
-| `website/src/content/docs/related-tools.md` | "TypeSpec emitter, direct-AST" and "3.0.0" | First part confirmed, second wrong |
-| Same | "Choose the other emitter if its 3.0 output ..." | Wrong: the output is 3.1.0 |
-| `website/src/content/docs/faq.mdx` | The answer names no importer and no date | Rewritten from this record |
+Paths in the first column are relative to the root of this repository.
+
+| Where | Statement before | Finding at the pin | Statement now |
+| --- | --- | --- | --- |
+| `README.md`, table header | "as of 2026-08" | No check behind that date on the page | `tsp-asyncapi` 0.8.0 (checked 2026-12-13), plus a line naming commit `44e2aee1f1` and this record |
+| `README.md`, `website/src/data/sections.ts`, `website/src/content/docs/related-tools.md` | AsyncAPI version "3.0.0" | 3.1.0 | "3.1.0" |
+| Same | Protocols "13, hand-written" | 13 protocols with dedicated decorators; field rules in TypeScript source files, no declared `@asyncapi/specs` dependency | "13 protocols with dedicated decorators", plus "field rules kept in TypeScript source files" on the README |
+| Same | Reusable components "Not supported" | No traits; the emitter writes parameter, correlation ID and binding components itself | "No traits; the emitter writes parameter, correlation ID and binding components itself" |
+| Same | Multi-file output "Not supported" | One document; `.proto` and `.avsc` files with the previews | "One document; .proto and .avsc with previews" |
+| Same | `@typespec/versioning` "Deferred" | Not supported; its README says "TBD" | "Not supported (its README lists it as TBD)" |
+| `README.md` | Generic models: a dash as the whole cell | The same naming rule is documented | "`Page<string>` becomes `PageString`" |
+| Same | `x-` extensions "Planned" | `@extension` is declared | "`@extension` on `info`, channels, operations and messages" |
+| Same | Output validation "15 property tests" | 43 `fc.assert` calls; emitted documents are validated with the official parser in tests | "The official `@asyncapi/parser` in its test suite" |
+| Same | Importing "Not offered" | No importer found | "No importer in 0.8.0" |
+| `website/src/data/sections.ts`, `website/src/content/docs/related-tools.md` | Compile-time checks "deferred", "36 diagnostics" on our side | 120 documented codes and a linter rule set on their side; 44 codes on ours | "diagnostics and linter rules" against our "diagnostics" |
+| `website/src/data/sections.ts` | Hand-written YAML, output validation: "Spectral, at best" | Not a property of the document: any validator can be run on a hand-written file | "separate tooling" |
+| `website/src/components/ComparisonSection.astro` | "checked October 2026" | No check behind that date on the page | "tsp-asyncapi 0.8.0, checked 2026-12-13" |
+| Same | "no other workflow proves, on every build, that the emitted document passes the official AsyncAPI 3.1.0 JSON Schema" | Cannot be evidenced for other workflows; the `tsp-asyncapi` test suite validates with the official parser | Replaced by the result of section 4: on six specs every document of both emitters passed both validators |
+| `website/src/content/docs/related-tools.md` | "Choose the other emitter if its 3.0 output or its docs site matters more ..." | The output is 3.1.0 | A sentence that lists what each emitter offers |
+| `website/src/content/docs/faq.mdx` | The answer names neither the Import CLI nor a date, and implies only this emitter targets 3.1.0 | See section 3 | The answer lists both sides per capability, names the Import CLI, the date and the version; the JSON-LD text of that answer is updated |
+| `website/src/content/docs/getting-started/migration.md` | "Expect diagnostics for anything the previous emitter accepted silently" | Not evidenced, and reversed in one case: `tsp-asyncapi` reported `invalid-binding-field` for a `query` value that this emitter passed through (row C3) | Names the diagnostic codes this emitter reports |
 
 Not changed: `docs/adr/0003-asyncapi-importer-architecture.md:94` states that `tsp-asyncapi` is the name of a competing npm package, which is true, and `docs/drafts/issues-2026-12-05/17-import-docs-gaps.md` is the draft of issue #326.
 
