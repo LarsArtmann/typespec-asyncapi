@@ -17,9 +17,14 @@ The emitted schemas:
 
 ```yaml
 lit: { anyOf: [{ type: object, properties: {} }, { type: null }] }
-look: { anyOf: [{ type: object, additionalProperties: { $ref: Item } }, { type: null }] }
+look:
+  {
+    anyOf:
+      [{ type: object, additionalProperties: { $ref: Item } }, { type: null }],
+  }
 ext: { $ref: "#/components/schemas/ExtItem" }
-ExtItem: { type: object, properties: {}, allOf: [{ type: object, properties: {} }] }
+ExtItem:
+  { type: object, properties: {}, allOf: [{ type: object, properties: {} }] }
 ```
 
 - `lit` lost its property `a` and its `required` list. Alone, `{ a: string }` has both.
