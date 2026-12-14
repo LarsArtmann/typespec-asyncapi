@@ -55,7 +55,7 @@ Review the warnings, fill in unsupported details, and compile with `tsp compile 
 
 1. Swap the package and the `emit` entry in `tspconfig.yaml`.
 2. Replace its import with `import "@lars-artmann/typespec-asyncapi";` and add `using TypeSpec.AsyncAPI;`.
-3. Recompile. Expect diagnostics for anything the previous emitter accepted silently: unknown protocols, misplaced bindings, malformed server URLs, invalid security scheme types.
+3. Recompile and read the diagnostics. This emitter reports, among others, `unsupported-protocol`, `misplaced-binding`, `invalid-server-url` and `invalid-security-scheme-type`; [Diagnostics](/reference/diagnostics/) lists every code.
 4. Reconcile decorator differences against [Decorators](/guides/decorators/). This emitter's surface is documented there; do not assume another emitter's decorator names or targets carry over.
 5. Update consumers for AsyncAPI **3.1** differences. If the previous output was 3.0, check `availableScopes`, security requirement shapes, and component references.
 
