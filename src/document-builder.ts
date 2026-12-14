@@ -11,7 +11,7 @@
  *   components.messages.{messageId}.payload -> #/components/schemas/{schemaName}
  */
 
-import { getDoc, listServices } from "@typespec/compiler";
+import { getDoc, listServices, NoTarget } from "@typespec/compiler";
 import type { Program, Type } from "@typespec/compiler";
 import { getVersion } from "@typespec/versioning";
 import type { AsyncAPIEmitterOptions } from "./infrastructure/configuration/asyncAPIEmitterOptions.js";
@@ -143,6 +143,38 @@ export function buildAsyncAPIDocument(
     : document;
 }
 
+/** `info.version` from the `version` option: a number is written as text, any other value that is not a string falls back. */
+function infoVersion(
+  program: Program,
+  option: unknown,
+  fallback: string,
+): string {
+  if (typeof option === "string") {
+    return option;
+  }
+  if (option === undefined) {
+    return fallback;
+  }
+  const asNumber = typeof option === "number" ? option : undefined;
+  reportProgramDiagnostic(program, {
+    code: "non-string-version",
+    target: NoTarget,
+    messageId: asNumber === undefined ? "other" : "default",
+    format:
+      asNumber === undefined
+        ? { kind: kindOf(option), fallback }
+        : { value: asNumber },
+  });
+  return asNumber === undefined ? fallback : String(asNumber);
+}
+
+function kindOf(value: unknown): string {
+  if (value === null) {
+    return "null";
+  }
+  return Array.isArray(value) ? "list" : typeof value;
+}
+
 function getFirstWithConflictWarning<T, V>(
   program: Program,
   map: Map<Type, T>,
@@ -246,7 +278,7 @@ function assembleDocument(
     info: {
       ...(infoDescription ? { description: infoDescription } : {}),
       title: options.title ?? serviceTitle ?? "Generated API",
-      version: options.version ?? apiVersion ?? "1.0.0",
+      version: infoVersion(ctx.program, options.version, apiVersion ?? "1.0.0"),
       ...(options.contact ? { contact: options.contact } : {}),
       ...(options.license ? { license: options.license } : {}),
       ...(options.termsOfService

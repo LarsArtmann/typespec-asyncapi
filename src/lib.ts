@@ -272,6 +272,13 @@ export const $lib = createTypeSpecLibrary({
       },
       severity: "error",
     },
+    "non-string-version": {
+      messages: {
+        default: paramMessage`Emit option 'version' is the number ${"value"}; info.version is written as the text "${"value"}". Quote the value in tspconfig.yaml (version: "1.10.0"): an unquoted 1.10 is read as the number 1.1.`,
+        other: paramMessage`Emit option 'version' is a ${"kind"}, not a string; it is ignored and info.version is "${"fallback"}". Write the version in quotes: version: "1.0.0".`,
+      },
+      severity: "warning",
+    },
   },
   name: "@lars-artmann/typespec-asyncapi",
   state: {

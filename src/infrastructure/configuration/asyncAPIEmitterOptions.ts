@@ -7,7 +7,7 @@
 import type { InfoOptionalFields } from "../../domain/models/asyncapi-document.js";
 
 export interface EmitterOptions extends InfoOptionalFields {
-  /** Target AsyncAPI specification version */
+  /** Version written to info.version (default "1.0.0"). Quote it in tspconfig.yaml, because an unquoted 1.10 is read as the number 1.1 */
   version?: string;
 
   /** Generated document title */

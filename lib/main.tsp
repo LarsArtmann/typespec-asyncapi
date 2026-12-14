@@ -283,7 +283,7 @@ model EmitterOptions {
   /** Document title (default: "Generated API") */
   title?: string;
 
-  /** Document version (default: "1.0.0") */
+  /** Document version, written to info.version (default: "1.0.0"). Quote it in tspconfig.yaml: an unquoted 1.10 is read as the number 1.1 */
   version?: string;
 
   /** Document description (takes precedence over the service namespace @doc) */
