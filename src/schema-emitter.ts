@@ -8,6 +8,7 @@
 import type {
   BooleanLiteral,
   Enum,
+  EnumMember,
   Interface,
   Model,
   ModelProperty,
@@ -241,16 +242,10 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     );
   }
 
-  /** Map union variants to schemas: named types → `$ref`, string literals → `const`, else intrinsic fallback. */
+  /** Map union variants to schemas: named types → `$ref`, literals and enum members → `const`, else the type's own schema. */
   private mapUnionVariants(union: Union): JsonSchema[] {
     return [...union.variants.values()].map((v) =>
-      this.refOrFallback(v.type, (t) => {
-        const tt = t as { kind: string; name?: string; value?: string };
-        if (tt.kind === "String" && tt.value !== undefined) {
-          return { const: tt.value };
-        }
-        return intrinsicToSchema(tt.name ?? "string");
-      }),
+      this.refOrFallback(v.type, (t) => this.typeToSchema(t)),
     );
   }
 
@@ -372,6 +367,13 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     if (kind === "Model") {
       return { properties: {}, type: "object" };
     }
-    return { type: "string" };
+    if (kind === "EnumMember") {
+      const member = t as EnumMember;
+      return constSchema(member.value ?? member.name);
+    }
+    if (kind === "StringTemplate") {
+      return { type: "string" };
+    }
+    return {};
   }
 }

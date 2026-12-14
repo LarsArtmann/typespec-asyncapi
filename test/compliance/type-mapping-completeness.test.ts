@@ -51,6 +51,19 @@ async function compileEnumSchema(declarations: string): Promise<JsonSchema> {
   return getSchema(doc, "Level");
 }
 
+async function compileStatusField(type: string): Promise<JsonSchema> {
+  const doc = await compileAndValidateOrThrow(`
+    namespace Test;
+    enum Status { active, retired, code: 7 }
+    model Event {
+      val: ${type};
+    }
+    @channel("events")
+    op publish(): Event;
+  `);
+  return getProp(doc, "Event", "val");
+}
+
 describe("comprehensive type mapping through compilation", () => {
   describe("integer types", () => {
     it("maps int8 to integer with format", async () => {
@@ -791,6 +804,84 @@ describe("comprehensive type mapping through compilation", () => {
       `);
       expect(schema).toStrictEqual({
         enum: [1, 2, "x"],
+      });
+    });
+  });
+
+  describe("enum member types", () => {
+    it("maps a nullable enum member to its value beside null", async () => {
+      const s = await compileStatusField("Status.active | null");
+      const validate = new Ajv({ strict: false }).compile(s);
+
+      expect(s).toStrictEqual({
+        anyOf: [{ const: "active" }, { type: "null" }],
+      });
+      expect(validate("active")).toBe(true);
+      expect(validate(null)).toBe(true);
+      expect(validate("retired")).toBeFalsy();
+    });
+
+    it("maps a union of enum members to their values", async () => {
+      await expect(
+        compileStatusField("Status.active | Status.retired"),
+      ).resolves.toStrictEqual({
+        anyOf: [{ const: "active" }, { const: "retired" }],
+      });
+    });
+
+    it("maps a numeric enum member to its number", async () => {
+      await expect(
+        compileStatusField("Status.code | null"),
+      ).resolves.toStrictEqual({
+        anyOf: [{ const: 7 }, { type: "null" }],
+      });
+    });
+
+    it("maps a property typed as an enum member to its value", async () => {
+      await expect(compileStatusField("Status.active")).resolves.toStrictEqual({
+        const: "active",
+      });
+    });
+
+    it("maps an array of enum members to items of that value", async () => {
+      await expect(
+        compileStatusField("Status.active[]"),
+      ).resolves.toStrictEqual({
+        items: { const: "active" },
+        type: "array",
+      });
+    });
+
+    it("declares a named union of enum members with their values", async () => {
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        enum Status { active, retired }
+        union Statuses { a: Status.active, b: Status.retired }
+        model Event {
+          val: Statuses;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+
+      expect(getSchema(doc, "Statuses")).toStrictEqual({
+        anyOf: [{ const: "active" }, { const: "retired" }],
+      });
+      expect(getProp(doc, "Event", "val")).toStrictEqual(
+        getSchema(doc, "Statuses"),
+      );
+    });
+
+    it("keeps a string template typed as string", async () => {
+      await expect(
+        compileField("val", `"id-\${string}"`),
+      ).resolves.toStrictEqual({
+        type: "string",
+      });
+      await expect(
+        compileField("val", `"id-\${string}" | null`),
+      ).resolves.toStrictEqual({
+        anyOf: [{ type: "string" }, { type: "null" }],
       });
     });
   });
