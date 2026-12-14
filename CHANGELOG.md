@@ -55,6 +55,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `npm ci`, and the `verify`, examples and website gates. It then warns about
   open dependency pull requests that would not be in the release. It never
   tags or publishes.
+- Toolchain guards: `package.json` pins the package manager (`pnpm@12.9.0`
+  with its integrity hash), the unused `tsx` devDependency is gone, vitest
+  ignores `test/**/tmp-*.test.ts` scratch files, and a unit test fails when
+  `pnpm-workspace.yaml` gains a `minimumReleaseAgeExclude` entry, when the
+  pin is missing or when `tsx` comes back.
 - Three more CI jobs: `pnpm audit` fails the build on an advisory without a
   documented dismissal, a treefmt check fails the build on an unformatted
   file, and the `website/video` package is installed from its lockfile, which

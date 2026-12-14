@@ -138,7 +138,6 @@
     "husky": "^9.1.7",
     "jscpd": "5.4.3",
     "oxlint": "1.93.0",
-    "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.5"
@@ -171,5 +170,6 @@
       "output-file": "asyncapi",
       "file-type": "yaml"
     }
-  }
+  },
+  "packageManager": "pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd"
 }
