@@ -1,44 +1,23 @@
+import { type Channel, Channels } from "./channels.js";
 import { fail } from "./diagnostics.js";
 import {
+  type RecordValue,
   child,
   entries,
   type ImportDocument,
+  list,
   object,
-  type RecordValue,
-  text,
+  optionalText,
 } from "./input.js";
+import { Messages } from "./messages.js";
 import type { SchemaAdapter } from "./schema-adapter.js";
-import { checkKey, literal, type Names, tspValue } from "./source.js";
-
-interface Channel {
-  messagesPointer: string;
-  address: string;
-  messages: Map<string, unknown>;
-  messageKeysByPointer: ReadonlyMap<string, string>;
-  serverKeys: string[];
-  used: Set<string>;
-}
-
-function list(value: unknown, at: string): unknown[] {
-  if (!Array.isArray(value)) {
-    fail(at, "Expected an array.");
-  }
-  return value;
-}
-
-function optionalText(value: unknown, at: string): string | undefined {
-  return value === undefined || value === "" ? undefined : text(value, at);
-}
+import { checkKey, literal, type Names } from "./source.js";
 
 export class Graph {
-  private readonly channels = new Map<string, Channel>();
-  private readonly serverPaths: ReadonlyMap<string, string>;
-  private readonly messages = new Map<string, { key: string; model: string }>();
-  private readonly messageKeys = new Set<string>();
+  private readonly channels: Channels;
   private readonly doc: ImportDocument;
-  private readonly schema: SchemaAdapter;
+  private readonly messages: Messages;
   private readonly names: Names;
-  private readonly defaultContentType: string | undefined;
 
   constructor(
     doc: ImportDocument,
@@ -47,11 +26,10 @@ export class Graph {
     serverPaths: ReadonlyMap<string, string>,
     defaultContentType?: string,
   ) {
+    this.channels = new Channels(doc, serverPaths);
+    this.messages = new Messages(doc, schema, defaultContentType);
     this.doc = doc;
-    this.schema = schema;
     this.names = names;
-    this.serverPaths = serverPaths;
-    this.defaultContentType = defaultContentType;
   }
 
   operations(): string[] {
@@ -81,16 +59,15 @@ export class Graph {
             "Operations must reference a root channel.",
           );
         }
-        let channel = this.channels.get(target.pointer);
+        let channel = this.channels.at(target.pointer);
         if (!channel) {
-          channel = this.channel(input.key, input.value, target.pointer);
-          this.channels.set(target.pointer, channel);
+          channel = this.channels.add(input.key, input.value, target.pointer);
         }
         return this.operation(key, operation, pointer, channel);
       },
     );
     for (const [pointer] of inputs) {
-      const channel = this.channels.get(pointer);
+      const channel = this.channels.at(pointer);
       if (!channel) {
         this.doc.warn(pointer, "Channel has no operations and is not emitted.");
         continue;
@@ -108,71 +85,7 @@ export class Graph {
   }
 
   warnUnusedMessages(input: unknown): void {
-    const at = "/components/messages";
-    for (const [key, value] of entries(input, at)) {
-      const path = child(at, key);
-      const { pointer } = this.doc.resolve(value, path);
-      if (!this.messages.has(pointer)) {
-        this.doc.warn(
-          path,
-          "Reusable message is not used by an imported operation.",
-        );
-      }
-    }
-  }
-
-  private channel(key: string, input: unknown, at: string): Channel {
-    const { value, pointer } = this.doc.resolve(input, at);
-    const address = text(value.address, child(pointer, "address"));
-    checkKey(address, child(pointer, "address"));
-    if (
-      [...this.channels.values()].some((channel) => channel.address === address)
-    ) {
-      fail(
-        child(pointer, "address"),
-        "Distinct channels with the same address are not supported.",
-      );
-    }
-    this.doc.fields(value, pointer, ["address", "messages", "servers"]);
-    if (pointer !== at) {
-      this.doc.warn(at, "Reusable channel is inlined.");
-    }
-    if (key !== address) {
-      this.doc.warn(at, "Channel key becomes its address.", "normalized-value");
-    }
-    const serverKeys =
-      value.servers === undefined
-        ? []
-        : list(value.servers, child(pointer, "servers")).map((item, index) => {
-            const path = child(child(pointer, "servers"), String(index));
-            const target = this.doc.lookup(object(item, path).$ref, path);
-            const serverKey = this.serverPaths.get(target.pointer);
-            if (!serverKey) {
-              return fail(path, "Channel servers must reference root servers.");
-            }
-            if (/[~/]/u.test(serverKey)) {
-              return fail(
-                path,
-                "The emitter cannot reference this server key.",
-              );
-            }
-            return serverKey;
-          });
-    const messagesPointer = child(pointer, "messages");
-    const messages = new Map(entries(value.messages, messagesPointer));
-    return {
-      messagesPointer,
-      address,
-      serverKeys,
-      messages,
-      messageKeysByPointer: new Map(
-        [...messages.keys()].map((name) => [
-          child(messagesPointer, name),
-          name,
-        ]),
-      ),
-      used: new Set(),
-    };
+    this.messages.warnUnused(input);
   }
 
   private operation(
@@ -265,117 +178,9 @@ export class Graph {
     for (const key of selected) {
       channel.used.add(key);
       models.add(
-        this.message(key, channel.messages.get(key), child(parent, key)),
+        this.messages.model(key, channel.messages.get(key), child(parent, key)),
       );
     }
     return models;
-  }
-
-  private message(alias: string, input: unknown, at: string): string {
-    const { value, pointer } = this.doc.resolve(input, at);
-    const existing = this.messages.get(pointer);
-    if (existing) {
-      if (existing.key !== alias) {
-        this.doc.warn(
-          at,
-          `Message alias becomes '${existing.key}'.`,
-          "normalized-value",
-        );
-      }
-      return existing.model;
-    }
-    checkKey(alias, at);
-    if (this.messageKeys.has(alias)) {
-      fail(
-        at,
-        "Distinct messages with the same emitted key are not supported.",
-      );
-    }
-    this.messageKeys.add(alias);
-    if (pointer !== at && pointer !== child("/components/messages", alias)) {
-      this.doc.warn(
-        at,
-        "Message is promoted using its channel-local key.",
-        "normalized-value",
-      );
-    }
-    const decorators = this.messageDecorators(value, pointer);
-    const model = this.schema.add(
-      value.payload,
-      child(pointer, "payload"),
-      alias,
-      decorators,
-    );
-    if (model !== alias) {
-      decorators.unshift(`@messageId(${literal(alias)})`);
-    }
-    this.messages.set(pointer, { key: alias, model });
-    return model;
-  }
-
-  private messageDecorators(value: RecordValue, at: string): string[] {
-    this.doc.fields(value, at, [
-      "payload",
-      "title",
-      "name",
-      "summary",
-      "contentType",
-      "examples",
-      "correlationId",
-    ]);
-    const title = optionalText(value.title, child(at, "title"));
-    const name = optionalText(value.name, child(at, "name"));
-    if (title && name && name !== title) {
-      this.doc.warn(
-        child(at, "name"),
-        "The emitter uses the title for both display fields.",
-      );
-    }
-    const contentType =
-      value.contentType === undefined
-        ? this.defaultContentType
-        : text(value.contentType, child(at, "contentType"));
-    const summary = optionalText(value.summary, child(at, "summary"));
-    const config: RecordValue = {};
-    for (const [key, item] of Object.entries({
-      title: title ?? name,
-      description: summary,
-      contentType,
-      examples: value.examples,
-    })) {
-      if (item !== undefined) {
-        config[key] = item;
-      }
-    }
-    const keys = Object.keys(config);
-    const decorators =
-      keys.length === 0
-        ? []
-        : [
-            `@message(${tspValue(
-              Object.fromEntries(keys.map((key) => [key, config[key]])),
-              at,
-            )})`,
-          ];
-    if (value.correlationId !== undefined) {
-      const path = child(at, "correlationId");
-      const { value: correlation, pointer } = this.doc.resolve(
-        value.correlationId,
-        path,
-      );
-      this.doc.fields(correlation, pointer, ["location"]);
-      if (pointer !== path) {
-        this.doc.warn(path, "Reusable correlation ID is inlined.");
-      }
-      const location = text(correlation.location, child(pointer, "location"));
-      if (!/^\$message\.(?:header|payload)(?:$|#(?:\/|$))/u.test(location)) {
-        fail(
-          child(pointer, "location"),
-          "Expected a message runtime expression.",
-        );
-      }
-      decorators.push(`@correlationId(${literal(location)})`);
-    }
-    return decorators;
   }
 }

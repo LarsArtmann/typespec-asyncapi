@@ -36,6 +36,20 @@ export function text(value: unknown, pointer: string): string {
   return value;
 }
 
+export function list(value: unknown, pointer: string): unknown[] {
+  if (!Array.isArray(value)) {
+    fail(pointer, "Expected an array.");
+  }
+  return value;
+}
+
+export function optionalText(
+  value: unknown,
+  pointer: string,
+): string | undefined {
+  return value === undefined || value === "" ? undefined : text(value, pointer);
+}
+
 function decodeRef(ref: string, pointer: string): string[] {
   if (!ref.startsWith("#")) {
     fail(pointer, "External references are not supported.");
