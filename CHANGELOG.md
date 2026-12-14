@@ -79,6 +79,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A numeric enum no longer declares `type: "string"` beside its values
+  (#344). The type follows the member values: all strings give `string`,
+  integers give `integer`, other numbers give `number`, and a mix gives no
+  `type`. String enums and string-literal unions are unchanged.
+- A nullable array property is an array beside `null` (#345).
+  `tags: string[] | null` used to be a map of strings. An integer indexer now
+  gives `{ type: "array", items }`, a string indexer keeps
+  `additionalProperties`, and `Record<T>` is unchanged.
 - `@visibility(Lifecycle.Delete)` and `@visibility(Lifecycle.Query)` are no
   longer silently ignored (#314). A `@visibility` or `@removeVisibility` value
   other than `Lifecycle.Read`, `Lifecycle.Create` and `Lifecycle.Update`,

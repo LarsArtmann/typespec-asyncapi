@@ -1,8 +1,8 @@
 /**
  * Property-Based Tests (fast-check) — payload shapes
  *
- * Continues `emitter-properties.test.ts` (P1–P8) with the three TypeSpec
- * shapes that once emitted dangling `$ref` pointers. Every generated spec
+ * Continues `emitter-properties.test.ts` (P1–P8) with the four TypeSpec
+ * shapes that once emitted a dangling `$ref` or a wrong schema. Every generated spec
  * must emit a SOUND document: no error diagnostic, valid against the
  * AsyncAPI 3.1 schema, and every local `$ref` resolvable.
  *  P9 non-object operation return types (array, scalar, record, tuple,
@@ -10,6 +10,7 @@
  *  P10 keys named like Object.prototype members survive emission
  *  P11 indexed models and their generic instantiations declare resolvable
  *     schemas
+ *  P12 a nullable array is the array plus null
  *
  * Reproduction: seeds are pinned via SEED below; override with FC_SEED
  * env var, then set `numRuns` higher locally to hunt. A failing seed is
