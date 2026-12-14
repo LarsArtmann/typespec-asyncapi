@@ -105,12 +105,13 @@ Plan:
 2. **Monitor:** the trigger is `openapi3`'s package.json gaining
    `@typespec/emitter-framework` (or asset-emitter being marked deprecated on
    npm). Check quarterly.
-3. **Rewrite (v0.4.0 headline or when trigger fires):** replace the
-   `TypeEmitter` subclass (18 overrides, `src/schema-emitter.ts`) with a
-   direct recursive type-to-JsonSchema walker. Kills `extract-value.ts`, the
-   Placeholder gotchas, the deprecation risk, and neutralizes the competing
-   emitter's only architectural differentiator. The test suite + golden
-   files + AJV validation de-risk this specifically. Must preserve:
+3. **Rewrite (when the trigger fires; a minor version, because the public
+   API is frozen since 1.0.0 and the output stays locked by golden files):**
+   replace the `TypeEmitter` subclass (18 overrides, `src/schema-emitter.ts`)
+   with a direct recursive type-to-JsonSchema walker. Kills `extract-value.ts`,
+   the Placeholder gotchas, the deprecation risk, and neutralizes the
+   competing emitter's only architectural differentiator. The test suite +
+   golden files + AJV validation de-risk this specifically. Must preserve:
    declaration dedup/naming (including template instantiation names — check
    golden files for current naming), circular-ref handling (in-progress set),
    and the `src/shared/` public API.
