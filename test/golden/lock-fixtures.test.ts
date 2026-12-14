@@ -1,14 +1,15 @@
 /**
  * Golden Locks: Named Unions, Template Instantiations, Protocol Bindings
  *
- * Byte-level locks (AST-compared) for outputs that previously had no golden:
+ * Golden locks for outputs that previously had no golden file:
  * - `oneOf` over all-Model union variants (named union)
  * - Generic instantiation declaration names (`Page<User>` → `PageUser`)
  * - `@protocol`-derived channel/operation bindings across kafka/http/ws
  * - intrinsic and nullable-union schemas, byte against the emitted text
  *
- * Regenerate the `.expected.yaml` files after an INTENTIONAL output change
- * by re-running the fixture compile and reviewing the diff.
+ * The first three are compared after parsing. None of these files has a
+ * generator: after an intentional output change, write the emitter's
+ * output over the affected `.expected.yaml` and review the diff.
  */
 
 import { compileAsyncAPISpecRaw } from "../utils/test-helpers";
@@ -160,17 +161,17 @@ op publishReading(): Reading;
 `;
 
 describe("golden locks", () => {
-  it("named union emits oneOf over named model refs (byte-locked)", async () => {
+  it("named union emits oneOf over named model refs (golden file)", async () => {
     const actual = await compileAndParse(NAMED_UNION_SOURCE);
     expect(actual).toStrictEqual(readGolden("named-union"));
   });
 
-  it("template instantiation emits framework-named declarations (byte-locked)", async () => {
+  it("template instantiation emits framework-named declarations (golden file)", async () => {
     const actual = await compileAndParse(TEMPLATE_INSTANTIATION_SOURCE);
     expect(actual).toStrictEqual(readGolden("template-instantiation"));
   });
 
-  it("@protocol bindings across kafka/http/ws (byte-locked)", async () => {
+  it("@protocol bindings across kafka/http/ws (golden file)", async () => {
     const actual = await compileAndParse(PROTOCOL_BINDINGS_SOURCE);
     expect(actual).toStrictEqual(readGolden("protocol-bindings"));
   });

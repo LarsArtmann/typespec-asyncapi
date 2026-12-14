@@ -108,10 +108,13 @@ requires updating the documented count (see `test/unit/diagnostic-count.test.ts`
 
 ### Golden Files
 
-`test/golden/` locks verified-correct output byte-for-byte. If your change
-intentionally alters output, regenerate with `bun run
-scripts/regenerate-golden.ts` and verify the new output is spec-compliant
-before committing the new fixtures.
+`test/golden/` holds verified-correct output in `*.expected.yaml` files.
+Each test compares its file with what the emitter writes for its fixture,
+after parsing, except the intrinsic lock, which compares the text. After
+an intentional output change, write the emitter's output over the affected
+file (compile the fixture in a throwaway script) and review the diff.
+`bun run scripts/regenerate-golden.ts` rewrites one file only,
+`test/realworld/golden/livesession-xyd.json`.
 
 ### Schema Validation
 

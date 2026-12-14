@@ -482,6 +482,12 @@ What remains is the gated release chain and the tail:
       invalid special characters (docs/status/2026-07-22_20-09:140).
 - [ ] Consolidate duplicated compileAndGetDoc-style helpers into one
       shared test utility (docs/status/2026-07-22_17-57:93).
+- [ ] Golden files as vitest file snapshots: eight tests under `test/golden/`
+      read their `*.expected.yaml` by hand and compare parsed YAML, and
+      `scripts/regenerate-golden.ts` rewrites only
+      `test/realworld/golden/livesession-xyd.json`. `toMatchFileSnapshot`
+      with `vitest run -u` would lock the text and give one update path;
+      check first which files are abridged by hand.
 - [ ] Audit all `extractValue`/`refOrFallback` consumers for in-place
       mutation of framework-interned schemas
       (docs/status/2026-08-22_00-17:73).
