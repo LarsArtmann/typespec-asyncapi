@@ -143,6 +143,7 @@ The decision above was implemented in 1.4.0 (PR #295, merged 2026-12-05). The ea
 - **Mapped:** root `info`, `defaultContentType`, servers with their variables, channels, send and receive operations, and named object payloads. Reusable definitions are inlined where they are used, with a warning. A named schema without a supported `type` is imported as an object when it carries object keywords (#316).
 - **Messages:** a namespace the importer rewrites is reported with one warning that names both names, a file it cannot read is one sentence with the path and the fix, and a document that is not valid YAML or JSON reports the parser's code and position instead of echoing the input (#329).
 - **Not shipped:** independent channel IDs (#319) and the split of `schema-adapter.ts` and `graph.ts` (#328).
+- **Added on 2026-12-14:** channel keys are kept (`@channel(address, key)`) and channels that share an address both import (#319); the two largest files were split at their seams into `channels.ts`, `messages.ts`, `schema-projection.ts` and `schema-annotation.ts`, with the CLI output proven byte-identical on 76 saved files (#328).
 - **Verification:** in-process tests under `test/importer/` (mapping, round trip, diagnostics), subprocess tests of the built executable in `test/importer/cli.test.ts`, and `test/importer/cli-reference.test.ts`, which locks the reference page to `--help`, the warning codes and the quoted rejection messages.
 
 [upstream]: https://github.com/microsoft/typespec/tree/3b98b20aef4f9765d74eb637a1b0cc3688800e37/packages/openapi3

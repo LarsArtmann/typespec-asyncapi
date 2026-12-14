@@ -22,6 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   schema with neither a supported type nor object keywords is still rejected,
   and an unsupported `type` such as `unset` is rejected even next to object
   keywords.
+- The Import CLI keeps the channel keys of a document (#319). A channel
+  whose key differs from its address is written as
+  `@channel("accounts/registered", "registrations")` instead of losing its
+  key with a warning, and two channels that share an address both import,
+  each with its own key. A key named like `constructor` or `toString`, or
+  empty, is rejected when it differs from its address.
 - `examples/imported-spec`: a hand-written AsyncAPI 3.1 document, the
   TypeSpec the Import CLI writes for it, and a README that walks the round
   trip and lists the four contract differences to the re-emitted document
@@ -117,6 +123,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the August comparison, and
   `docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md` records
   the evidence: six specs compiled with both emitters, every document valid.
+- Inside the Import CLI, the channel, message and schema code lives in six
+  files of at most 212 lines instead of two files at the 400-line limit
+  (#328); the output of the CLI is unchanged.
 - Lighthouse CI fails its job on the budgets that do not depend on the
   runner: accessibility (0.95), best-practices (0.9), SEO (0.9) and the two
   resource-size budgets were warnings and are errors now. The performance
