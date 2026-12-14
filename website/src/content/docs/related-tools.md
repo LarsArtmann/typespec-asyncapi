@@ -41,24 +41,28 @@ head:
 
 ## Alternative emitters
 
-| Tool                                                       | Approach                               | AsyncAPI version |
-| ---------------------------------------------------------- | -------------------------------------- | ---------------- |
-| typespec-asyncapi (this)                                   | TypeSpec emitter, output AJV-validated | 3.1.0            |
-| [tsp-asyncapi](https://www.npmjs.com/package/tsp-asyncapi) | TypeSpec emitter, direct-AST           | 3.0.0            |
-| Hand-written YAML                                          | none                                   | any              |
+| Tool | Approach | AsyncAPI version |
+| --- | --- | --- |
+| typespec-asyncapi (this) | TypeSpec emitter, output AJV-validated in the compliance suite | 3.1.0 |
+| [tsp-asyncapi](https://www.npmjs.com/package/tsp-asyncapi) | TypeSpec emitter, direct AST traversal | 3.1.0 |
+| Hand-written YAML | none | any |
 
-The [comparison table on the landing page](/) covers capability differences in detail. The short version, checked October 2026:
+The [comparison table on the landing page](/) covers capability differences in detail. The short version, checked 2026-12-13 against `tsp-asyncapi` 0.8.0 (npm, published 2026-10-12) at commit `44e2aee1f1` of its repository:
 
-| Capability           | typespec-asyncapi                      | tsp-asyncapi      |
-| -------------------- | -------------------------------------- | ----------------- |
-| AsyncAPI version     | 3.1.0                                  | 3.0.0             |
-| Output validation    | AJV against the official 3.1.0 schema  | 15 property tests |
-| Protocols / bindings | 22 protocols, 19 generated bindings    | 13, hand-written  |
-| Reusable components  | 11 decorators across 7 component slots | not supported     |
-| Multi-file output    | `split-schemas` with `$ref` rewriting  | not supported     |
-| Compile-time checks  | 36 diagnostics                         | deferred          |
+| Capability | typespec-asyncapi | tsp-asyncapi 0.8.0 |
+| --- | --- | --- |
+| AsyncAPI version | 3.1.0 | 3.1.0 |
+| Output validation | AJV against the official 3.1.0 schema, in the compliance suite | the official AsyncAPI parser, in its test suite |
+| Protocols and bindings | 22 protocols, 19 bindings with rules generated from `@asyncapi/specs` | 13 protocols with dedicated decorators and a generic `@binding`; field rules kept in TypeScript source files |
+| Reusable components | traits, parameters, correlation IDs and bindings declared with decorators (7 `components.*` slots) | no traits; the emitter writes parameter, correlation ID and binding components itself |
+| Multi-file output | `split-schemas` with `$ref` rewriting | one document; `.proto` or `.avsc` payload files with the Protobuf and Avro previews |
+| `@typespec/versioning` | `info.version` from the versioned enum | not supported (its README lists it as TBD) |
+| Payload formats | JSON Schema | JSON Schema, plus Protobuf and Avro previews |
+| Compile-time checks | diagnostics | diagnostics and a linter rule set |
+| Importing an existing document | `typespec-asyncapi-import` CLI | no importer in 0.8.0 |
+| Documentation site | this site, English | VitePress site, English and Traditional Chinese |
 
-Choose the other emitter if its 3.0 output or its docs site matters more than schema-validated 3.1 output; choose this one when validation, reusable components, and generated binding metadata are the priority.
+The two emitters differ in what they offer rather than in the AsyncAPI version: `tsp-asyncapi` has Protobuf and Avro payloads, a linter rule set, extensions on channel objects and a bilingual documentation site; this emitter has traits, `split-schemas`, `info.version` from `@typespec/versioning` and the Import CLI. The [evidence record](https://github.com/LarsArtmann/typespec-asyncapi/blob/master/docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md) lists the source of each cell and the six specs compiled with both emitters, whose documents all passed the official AsyncAPI 3.1.0 JSON Schema and the official AsyncAPI parser.
 
 ## Where to go next
 
