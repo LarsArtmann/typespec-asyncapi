@@ -106,6 +106,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The comparison with `tsp-asyncapi` is verified against a pin (#326). npm
+  0.8.0 (published 2026-10-12, commit `44e2aee1f1`) is a 3.1.0 emitter with
+  its own diagnostics and linter, `x-` extensions, generic model naming,
+  Protobuf and Avro payload previews and a documentation site; it has no
+  traits, no multi-file document output, no `@typespec/versioning` support
+  and no importer. The README table, the landing page, the FAQ, the
+  related-tools page and the migration guide state these facts instead of
+  the August comparison, and
+  `docs/analysis/2026-12-13_tsp-asyncapi-comparison-evidence.md` records
+  the evidence: six specs compiled with both emitters, every document valid.
 - Lighthouse CI fails its job on the budgets that do not depend on the
   runner: accessibility (0.95), best-practices (0.9), SEO (0.9) and the two
   resource-size budgets were warnings and are errors now. The performance

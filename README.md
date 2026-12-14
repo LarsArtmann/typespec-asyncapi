@@ -367,7 +367,7 @@ This emitter is built on the official `@typespec/asset-emitter` framework ("EFv1
 
 1. `generateSchemas()` in `src/schema-generator.ts` is the single `@typespec/asset-emitter` import seam — everything downstream is plain compiler AST types.
 2. The compliance suite + golden files pin exact output, so any framework drift breaks CI loudly, not silently.
-3. A direct-AST emitter (framework-free) is the v0.4.0 roadmap item; the schema-emitter surface is small enough that the migration is bounded.
+3. A direct-AST emitter (framework-free) is a planned internal rewrite with no release date; the schema-emitter surface is small enough that the migration is bounded, and the output stays locked by golden files.
 
 If you evaluate emitters on architecture, the deciding fact is output: every document this emitter ships validates against the AsyncAPI 3.1.0 JSON Schema.
 

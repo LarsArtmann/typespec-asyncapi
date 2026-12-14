@@ -1,6 +1,6 @@
 ---
 title: Reusable Components
-description: Traits, parameters, correlation IDs, and reusable bindings via 11 decorators across 7 components.* slots.
+description: Traits, parameters, correlation IDs, and reusable bindings via 12 decorators across 7 components.* slots.
 head:
   - tag: meta
     attrs:
