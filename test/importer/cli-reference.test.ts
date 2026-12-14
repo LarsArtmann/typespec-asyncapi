@@ -140,18 +140,16 @@ describe("import CLI reference page", () => {
           'Namespace "Account Notifications" is emitted as "Account_Notifications".',
         pointer: "/info/title",
       },
-      {
-        code: "normalized-value",
-        message: "Channel key becomes its address.",
-        pointer: "/channels/registrations",
-      },
     ]);
     expect(result.source).toBe(block("typespec"));
+    expect(result.source.match(/@channel\(/gu)).toHaveLength(2);
+    expect(result.source).toContain(
+      '@channel("accounts/registered", "registrations")',
+    );
     expect(page).toContain(
       'warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".',
     );
-    expect(page).toContain(
-      "warning normalized-value #/channels/registrations: Channel key becomes its address.",
-    );
+    expect(page).not.toContain("Channel key becomes its address.");
+    expect(page).toContain("so `@channel` takes the address and the key");
   });
 });

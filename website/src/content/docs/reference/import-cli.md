@@ -125,11 +125,10 @@ components:
           $ref: "#/components/schemas/AccountRegistration"
 ```
 
-Output of `typespec-asyncapi-import asyncapi.yaml --output-dir imported`. The title `Account Notifications` is written as the namespace `Account_Notifications`, and the channel key `registrations` differs from its address, so the command prints two warnings and uses the address as the channel identity:
+Output of `typespec-asyncapi-import asyncapi.yaml --output-dir imported`. The title `Account Notifications` is written as the namespace `Account_Notifications`, which is the one warning the command prints. The channel key `registrations` differs from its address, so `@channel` takes the address and the key:
 
 ```text
 warning normalized-value #/info/title: Namespace "Account Notifications" is emitted as "Account_Notifications".
-warning normalized-value #/channels/registrations: Channel key becomes its address.
 ```
 
 ```typespec
@@ -159,27 +158,27 @@ model AccountRegistration {
 }
 
 @publish
-@channel("accounts/registered")
+@channel("accounts/registered", "registrations")
 @useChannelServer("events")
 op sendRegistration(): AccountRegistration;
 
 @subscribe
-@channel("accounts/registered")
+@channel("accounts/registered", "registrations")
 @useChannelServer("events")
 op receiveRegistration(): AccountRegistration;
 ```
 
 ## What is imported
 
-| AsyncAPI                                                                                                                  | TypeSpec                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `info.title`, `info.version`                                                                                              | `@service`, `@apiVersion`, and the namespace name                                          |
-| `defaultContentType`                                                                                                      | `@defaultContentType` on the namespace                                                     |
-| `servers`: `host`, `protocol`, `protocolVersion`, `pathname`, `description`, `variables`                                  | `@server` on the namespace                                                                 |
-| `channels`: `address` and `servers`                                                                                       | `@channel` and `@useChannelServer` on each operation that uses the channel                 |
-| `operations`: `action`, `channel`, `messages`, `description`, `summary`                                                   | `op` with `@publish` or `@subscribe`                                                       |
-| Channel messages and reusable messages: `payload`, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId` | One model per message, carrying `@message` and `@correlationId`                            |
-| `components.schemas`                                                                                                      | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension` |
+| AsyncAPI                                                                                                                  | TypeSpec                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `info.title`, `info.version`                                                                                              | `@service`, `@apiVersion`, and the namespace name                                                                                                                       |
+| `defaultContentType`                                                                                                      | `@defaultContentType` on the namespace                                                                                                                                  |
+| `servers`: `host`, `protocol`, `protocolVersion`, `pathname`, `description`, `variables`                                  | `@server` on the namespace                                                                                                                                              |
+| `channels`: `address` and `servers`                                                                                       | `@channel` and `@useChannelServer` on each operation that uses the channel; `@channel` takes the channel key as a second argument when the key differs from the address |
+| `operations`: `action`, `channel`, `messages`, `description`, `summary`                                                   | `op` with `@publish` or `@subscribe`                                                                                                                                    |
+| Channel messages and reusable messages: `payload`, `title`, `name`, `summary`, `contentType`, `examples`, `correlationId` | One model per message, carrying `@message` and `@correlationId`                                                                                                         |
+| `components.schemas`                                                                                                      | Models, scalars, and unions, with JSON Schema keywords kept through `@jsonSchemaExtension`                                                                              |
 
 Reusable channels, operations, servers, server variables, and correlation IDs are supported: they are inlined where they are used, with a warning. Entries that nothing references are not imported and produce a warning.
 
@@ -204,7 +203,6 @@ Typical warnings:
 - Root, `info`, server, channel, message, or schema fields that have no TypeSpec equivalent, such as `tags` or bindings.
 - A channel with no operations, or a message that no imported operation uses.
 - A reusable definition under `components` that nothing references.
-- A channel whose key differs from its address: the address becomes the channel identity.
 - A server protocol alias such as `websocket`, written as `ws`.
 - A host variable that the host template uses but `variables` does not declare.
 
@@ -229,7 +227,7 @@ typespec-asyncapi-import #<pointer>: <message>
 | Two messages that share one payload model                                                                                       | `Multiple messages sharing one payload model are not supported.`                                                                     |
 | A payload using the AsyncAPI 3.1 Multi Format Schema Object                                                                     | `Multi Format Schema Objects are not supported.`                                                                                     |
 | A named schema with neither a supported, non-null `type` nor object keywords (`properties`, `required`, `additionalProperties`) | `A named schema requires a supported, explicit non-null type.`                                                                       |
-| A server key, operation key, channel address, or message key named like `constructor` or `toString`                             | `This key cannot be emitted safely.`                                                                                                 |
+| A server key, operation key, channel key or address, or message key named like `constructor` or `toString`                      | `This key cannot be emitted safely.`                                                                                                 |
 | A property named `""` or `__proto__`                                                                                            | `This property name cannot be emitted safely.`                                                                                       |
 | A tuple schema (`items` is an array)                                                                                            | `Tuple schemas are not supported.`                                                                                                   |
 | The schema `false`                                                                                                              | `Boolean false schemas are not supported.`                                                                                           |
@@ -257,5 +255,5 @@ The generated file compiles with this emitter, but the emitter does not express 
 
 - Bindings, tags, and protocol-specific fields are not imported.
 - An operation key that is not a valid TypeSpec identifier gets a safe declaration name and `@operationId` with the original key; `@doc` and `@summary` stay on that operation.
-- A channel key other than the address is not preserved: `@channel` uses the address.
+- A channel's `description`, `title`, and `parameters` are not imported; only its `address`, `servers`, and messages are.
 - Compare the emitted document with the original before replacing it. The [Migration guide](/getting-started/migration/) walks through the steps.

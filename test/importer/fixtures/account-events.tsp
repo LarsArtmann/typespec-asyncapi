@@ -24,11 +24,11 @@ model AccountRegistration {
 }
 
 @publish
-@channel("accounts/registered")
+@channel("accounts/registered", "registrations")
 @useChannelServer("events")
 op sendRegistration(): AccountRegistration;
 
 @subscribe
-@channel("accounts/registered")
+@channel("accounts/registered", "registrations")
 @useChannelServer("events")
 op receiveRegistration(): AccountRegistration;

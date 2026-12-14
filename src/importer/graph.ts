@@ -119,7 +119,9 @@ export class Graph {
     const name = this.names.allocate(key, "Operation");
     const decorators = [
       action === "send" ? "@publish" : "@subscribe",
-      `@channel(${literal(channel.address)})`,
+      channel.key === channel.address
+        ? `@channel(${literal(channel.address)})`
+        : `@channel(${literal(channel.address)}, ${literal(channel.key)})`,
     ];
     if (name !== key) {
       decorators.push(`@operationId(${literal(key)})`);

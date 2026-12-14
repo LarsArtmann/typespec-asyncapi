@@ -209,11 +209,10 @@ operations:
           'Namespace "Account Notifications" is emitted as "Account_Notifications".',
         pointer: "/info/title",
       },
-      expect.objectContaining({
-        code: "normalized-value",
-        pointer: "/channels/registrations",
-      }),
     ]);
+    expect(result.source).toContain(
+      '@channel("accounts/registered", "registrations")',
+    );
 
     const emitted = await compileAndValidateOrThrow(result.source);
     const address = "accounts/registered";
@@ -225,7 +224,10 @@ operations:
       host: "broker.example.test",
       protocol: "kafka",
     });
-    expect(emitted.channels?.[address]).toMatchObject({
+    expect(Object.keys(emitted.channels ?? {})).toStrictEqual([
+      "registrations",
+    ]);
+    expect(emitted.channels?.registrations).toMatchObject({
       address,
       servers: [{ $ref: "#/servers/events" }],
       messages: { Registered: { $ref: "#/components/messages/Registered" } },
@@ -233,10 +235,8 @@ operations:
     expect(emitted.operations).toMatchObject({
       sendRegistration: {
         action: "send",
-        channel: { $ref: "#/channels/accounts~1registered" },
-        messages: [
-          { $ref: "#/channels/accounts~1registered/messages/Registered" },
-        ],
+        channel: { $ref: "#/channels/registrations" },
+        messages: [{ $ref: "#/channels/registrations/messages/Registered" }],
       },
       receiveRegistration: { action: "receive" },
     });

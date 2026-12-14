@@ -197,11 +197,15 @@ describe("published importer command", () => {
       expect(run(...args)).toMatchObject({
         status: 0,
         stdout: "",
-        stderr: expect.stringContaining("#/channels/registrations"),
+        stderr:
+          'warning normalized-value: Namespace "CLI Service" is emitted as "CLI_Service".\n',
       });
       const file = join(output, "main.tsp");
       const saved = await readFile(file, "utf8");
       expect(saved).toContain("namespace CLI_Service;");
+      expect(
+        saved.match(/@channel\("accounts\/registered", "registrations"\)/gu),
+      ).toHaveLength(2);
       const sentinel = "// Existing file must remain unchanged.\n";
       await writeFile(file, sentinel, "utf8");
       expect(run(...args)).toMatchObject({

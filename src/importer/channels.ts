@@ -10,6 +10,7 @@ import {
 import { checkKey } from "./source.js";
 
 export interface Channel {
+  key: string;
   messagesPointer: string;
   address: string;
   messages: Map<string, unknown>;
@@ -42,6 +43,7 @@ export class Channels {
     const { value, pointer } = this.doc.resolve(input, at);
     const address = text(value.address, child(pointer, "address"));
     checkKey(address, child(pointer, "address"));
+    checkKey(key, at);
     if (
       [...this.channels.values()].some((channel) => channel.address === address)
     ) {
@@ -53,9 +55,6 @@ export class Channels {
     this.doc.fields(value, pointer, ["address", "messages", "servers"]);
     if (pointer !== at) {
       this.doc.warn(at, "Reusable channel is inlined.");
-    }
-    if (key !== address) {
-      this.doc.warn(at, "Channel key becomes its address.", "normalized-value");
     }
     const serverKeys =
       value.servers === undefined
@@ -78,6 +77,7 @@ export class Channels {
     const messagesPointer = child(pointer, "messages");
     const messages = new Map(entries(value.messages, messagesPointer));
     return {
+      key,
       messagesPointer,
       address,
       serverKeys,

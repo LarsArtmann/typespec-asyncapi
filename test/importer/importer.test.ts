@@ -541,3 +541,52 @@ operations:
     ).toThrow("Schema converter omitted declarations.");
   });
 });
+
+describe("channel keys", () => {
+  it.each([
+    ["constructor", "constructor"],
+    ["toString", "toString"],
+    ["an empty", ""],
+  ])(
+    "rejects %s channel key when it differs from its address",
+    async (_name, key) => {
+      await expect(
+        importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  ${JSON.stringify(key)}:
+    address: events
+    messages:
+      Event: { payload: { type: object } }
+operations:
+  sendEvent:
+    action: send
+    channel: { $ref: ${JSON.stringify(`#/channels/${key}`)} }`),
+      ).rejects.toMatchObject({
+        pointer: `/channels/${key}`,
+        message: "This key cannot be emitted safely.",
+      });
+    },
+  );
+
+  it("rejects an unsafe address before it looks at the key", async () => {
+    await expect(
+      importAsyncAPI(`
+asyncapi: 3.1.0
+info: { title: Events, version: '1' }
+channels:
+  events:
+    address: toString
+    messages:
+      Event: { payload: { type: object } }
+operations:
+  sendEvent:
+    action: send
+    channel: { $ref: '#/channels/events' }`),
+    ).rejects.toMatchObject({
+      pointer: "/channels/events/address",
+      message: "This key cannot be emitted safely.",
+    });
+  });
+});
