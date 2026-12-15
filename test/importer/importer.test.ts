@@ -933,3 +933,152 @@ describe("messages that share a payload model", () => {
     expect(result.source).toContain("op sendEvent(): Created | Deleted;");
   });
 });
+
+const notImported = (field: string) => ({
+  code: "unsupported-field",
+  pointer: `/channels/events/messages/Reading/${field}`,
+  message: "Field is not imported.",
+});
+
+function withReading(
+  message: Record<string, unknown>,
+  schemas: Record<string, unknown>,
+) {
+  return JSON.stringify({
+    asyncapi: "3.1.0",
+    info: { title: "Events", version: "1" },
+    channels: { events: { address: "events", messages: { Reading: message } } },
+    operations: {
+      publishReading: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+      },
+    },
+    components: { schemas },
+  });
+}
+
+describe("messages over a payload that is not a model", () => {
+  it("keeps a scalar payload and reports every other field of the message", async () => {
+    const result = await importAsyncAPI(
+      withReading(
+        {
+          payload: { $ref: "#/components/schemas/Reading" },
+          contentType: "application/json",
+          summary: "One reading",
+          headers: { id: { type: "string" } },
+        },
+        { Reading: { type: "string" } },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([
+      notImported("contentType"),
+      notImported("summary"),
+      notImported("headers"),
+    ]);
+    expect(result.source).toBe(
+      [
+        'import "@lars-artmann/typespec-asyncapi";',
+        "using TypeSpec.AsyncAPI;",
+        "",
+        '@service(#{ title: "Events" })',
+        '@apiVersion("1")',
+        "namespace Events;",
+        "",
+        "scalar Reading extends string;",
+        "",
+        "@publish",
+        '@channel("events")',
+        "op publishReading(): Reading;",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("writes no decorator when the message is named unlike its scalar payload", async () => {
+    const result = await importAsyncAPI(
+      withReading(
+        { payload: { $ref: "#/components/schemas/Measurement" } },
+        { Measurement: { type: "string" } },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain("scalar Measurement extends string;");
+    expect(result.source).toContain("op publishReading(): Measurement;");
+    expect(result.source).not.toContain("@messageId");
+    expect(result.source).not.toContain("@message");
+  });
+
+  it.each([
+    ["a nullable scalar", { type: ["string", "null"] }],
+    ["an enumerated string", { type: "string", enum: ["a", "b"] }],
+    ["an integer", { type: "integer" }],
+  ])("writes no decorator on %s", async (_name, schema) => {
+    const result = await importAsyncAPI(
+      withReading(
+        {
+          payload: { $ref: "#/components/schemas/Measurement" },
+          contentType: "application/json",
+        },
+        { Measurement: schema },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([notImported("contentType")]);
+    expect(result.source).toContain("op publishReading(): Measurement;");
+    expect(result.source).not.toContain("@messageId");
+    expect(result.source).not.toContain("@message");
+  });
+
+  it("reports every field of the message that it cannot carry", async () => {
+    const result = await importAsyncAPI(
+      withReading(
+        {
+          payload: { $ref: "#/components/schemas/Reading" },
+          title: "Reading",
+          name: "Reading taken",
+          summary: "One reading",
+          contentType: "application/json",
+          examples: [{ value: "1" }],
+          correlationId: { location: "$message.header#/eventId" },
+          headers: { id: { type: "string" } },
+          description: "Longer text",
+        },
+        { Reading: { type: "string" } },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([
+      notImported("title"),
+      notImported("name"),
+      notImported("summary"),
+      notImported("contentType"),
+      notImported("examples"),
+      notImported("correlationId"),
+      notImported("headers"),
+      notImported("description"),
+    ]);
+    expect(result.source).toContain("scalar Reading extends string;");
+    expect(result.source).not.toContain("@message");
+  });
+
+  it("keeps the metadata of a message over an array payload", async () => {
+    const result = await importAsyncAPI(
+      withReading(
+        {
+          payload: { $ref: "#/components/schemas/Measurement" },
+          title: "A reading",
+          contentType: "application/json",
+        },
+        { Measurement: { type: "array", items: { type: "string" } } },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+    expect(result.source).toContain(
+      [
+        '@messageId("Reading")',
+        '@message(#{ title: "A reading", contentType: "application/json" })',
+        "model Measurement is string[];",
+      ].join("\n"),
+    );
+    expect(result.source).toContain("op publishReading(): Measurement;");
+  });
+});

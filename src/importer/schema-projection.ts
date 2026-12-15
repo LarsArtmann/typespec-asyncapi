@@ -57,6 +57,15 @@ export function hasObjectKeywords(value: RecordValue): boolean {
   return objectKeywords.some((keyword) => Object.hasOwn(value, keyword));
 }
 
+export function isModelSchema(value: RecordValue): boolean {
+  const type = declaredType(value.type);
+  return (
+    type === "object" ||
+    type === "array" ||
+    (value.type === undefined && hasObjectKeywords(value))
+  );
+}
+
 export function projectSchema(
   input: unknown,
   at: string,

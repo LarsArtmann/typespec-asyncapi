@@ -11,6 +11,7 @@ import { child, isRecord, type ImportDocument } from "./input.js";
 import {
   declaredType,
   hasObjectKeywords,
+  isModelSchema,
   isSupportedType,
   projectSchema,
 } from "./schema-projection.js";
@@ -27,6 +28,7 @@ export interface MessageUse {
 }
 
 interface SchemaEntry extends SchemaAnnotations {
+  isModel: boolean;
   key: string;
   name: string;
   schema: OpenAPISchema3_1;
@@ -107,6 +109,7 @@ export class SchemaAdapter {
               ?.replaceAll("~1", "/")
               .replaceAll("~0", "~") ?? preferred);
       entry = {
+        isModel: isModelSchema(value),
         key,
         name: this.names.allocate(key, "Schema"),
         schema: {},
@@ -148,27 +151,36 @@ export class SchemaAdapter {
     return entry.name;
   }
 
+  carriesMessage(input: unknown, at: string): boolean {
+    if (!isRecord(input) || !Object.hasOwn(input, "$ref")) {
+      return true;
+    }
+    return isModelSchema(this.doc.resolve(input, at).value);
+  }
+
   assignMessageModels(): void {
     for (const entry of this.schemas.values()) {
-      const own = this.ownMessage(entry);
+      const own = entry.isModel ? this.ownMessage(entry) : undefined;
       if (own) {
         entry.messageDecorators = this.messageDecorators(own, entry.name);
       }
       for (const message of entry.messages) {
-        if (message === own) {
-          message.model.model = entry.name;
-          continue;
+        if (entry.isModel && message !== own) {
+          message.model.model = this.deriveModel(message, entry);
         }
-        const name = this.names.allocate(message.alias, "Schema");
-        (entry.derived ??= []).push(
-          [
-            ...this.messageDecorators(message, name),
-            `model ${name} extends ${entry.name} {}`,
-          ].join("\n"),
-        );
-        message.model.model = name;
       }
     }
+  }
+
+  private deriveModel(message: MessageUse, entry: SchemaEntry): string {
+    const name = this.names.allocate(message.alias, "Schema");
+    (entry.derived ??= []).push(
+      [
+        ...this.messageDecorators(message, name),
+        `model ${name} extends ${entry.name} {}`,
+      ].join("\n"),
+    );
+    return name;
   }
 
   private ownMessage(entry: SchemaEntry): MessageUse | undefined {

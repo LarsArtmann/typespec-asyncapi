@@ -58,11 +58,17 @@ export class Messages {
         "normalized-value",
       );
     }
-    const decorators = this.decorators(value, pointer);
+    const carries = this.schema.carriesMessage(
+      value.payload,
+      child(pointer, "payload"),
+    );
+    if (!carries) {
+      this.doc.fields(value, pointer, ["payload"]);
+    }
     const model: MessageModel = { model: "" };
     this.schema.add(value.payload, child(pointer, "payload"), alias, {
       alias,
-      decorators,
+      decorators: carries ? this.decorators(value, pointer) : [],
       model,
     });
     this.messages.set(pointer, { key: alias, model });

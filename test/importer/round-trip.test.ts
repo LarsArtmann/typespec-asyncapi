@@ -19,6 +19,35 @@ const sendsEvent = (key: string) => ({
   messages: [eventMessage(key)],
 });
 
+function readingDocument(
+  schema: string,
+  definition: Record<string, unknown>,
+  fields: Record<string, unknown>,
+) {
+  return JSON.stringify({
+    asyncapi: "3.1.0",
+    info: { title: "Events", version: "1" },
+    channels: {
+      events: {
+        address: "events",
+        messages: {
+          Reading: {
+            payload: { $ref: `#/components/schemas/${schema}` },
+            ...fields,
+          },
+        },
+      },
+    },
+    operations: {
+      publishReading: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+      },
+    },
+    components: { schemas: { [schema]: definition } },
+  });
+}
+
 async function expectSnapshot(source: string, name: string) {
   const expected = await readFile(
     new URL(`fixtures/${name}.tsp`, import.meta.url),
@@ -764,5 +793,103 @@ operations:
       "UserCreated",
       "sendDeleted",
     ]);
+  });
+
+  it("re-emits a message over a scalar payload with the payload and without its other fields", async () => {
+    const result = await importAsyncAPI(
+      readingDocument(
+        "Reading",
+        { type: "string" },
+        {
+          contentType: "application/xml",
+          summary: "One reading",
+        },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([
+      {
+        code: "unsupported-field",
+        pointer: "/channels/events/messages/Reading/contentType",
+        message: "Field is not imported.",
+      },
+      {
+        code: "unsupported-field",
+        pointer: "/channels/events/messages/Reading/summary",
+        message: "Field is not imported.",
+      },
+    ]);
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(emitted.channels?.events).toMatchObject({
+      address: "events",
+      messages: { Reading: { $ref: "#/components/messages/Reading" } },
+    });
+    expect(emitted.operations).toMatchObject({
+      publishReading: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+        messages: [{ $ref: "#/channels/events/messages/Reading" }],
+      },
+    });
+    expect(emitted.components?.schemas).toStrictEqual({
+      Reading: { type: "string" },
+    });
+    expect(emitted.components?.messages?.Reading).toMatchObject({
+      contentType: "application/json",
+      payload: { $ref: "#/components/schemas/Reading" },
+    });
+    expect(emitted.components?.messages?.Reading).not.toHaveProperty("summary");
+  });
+
+  it("names a message over a scalar payload after its payload schema", async () => {
+    const result = await importAsyncAPI(
+      readingDocument("Measurement", { type: "string" }, {}),
+    );
+    expect(result.warnings).toStrictEqual([]);
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(Object.keys(emitted.channels?.events?.messages ?? {})).toStrictEqual(
+      ["Measurement"],
+    );
+    expect(emitted.operations).toMatchObject({
+      publishReading: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+        messages: [{ $ref: "#/channels/events/messages/Measurement" }],
+      },
+    });
+    expect(emitted.components?.schemas).toStrictEqual({
+      Measurement: { type: "string" },
+    });
+    expect(emitted.components?.messages?.Measurement).toMatchObject({
+      payload: { $ref: "#/components/schemas/Measurement" },
+    });
+  });
+
+  it("keeps the metadata of a message over an array payload", async () => {
+    const result = await importAsyncAPI(
+      readingDocument(
+        "Measurement",
+        { type: "array", items: { type: "string" } },
+        { contentType: "application/xml" },
+      ),
+    );
+    expect(result.warnings).toStrictEqual([]);
+
+    const emitted = await compileAndValidateOrThrow(result.source);
+    expect(emitted.channels?.events?.messages).toStrictEqual({
+      Reading: { $ref: "#/components/messages/Reading" },
+    });
+    expect(emitted.operations).toMatchObject({
+      publishReading: {
+        action: "send",
+        channel: { $ref: "#/channels/events" },
+        messages: [{ $ref: "#/channels/events/messages/Reading" }],
+      },
+    });
+    expect(emitted.components?.messages?.Reading).toMatchObject({
+      contentType: "application/xml",
+      payload: { $ref: "#/components/schemas/Measurement" },
+    });
   });
 });
