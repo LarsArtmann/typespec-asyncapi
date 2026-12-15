@@ -33,7 +33,7 @@ int8-64, uint8-64, float32/64, `dateTime` (`format: date-time`), `duration`, `by
 Notable cases:
 
 - `unknown`, `void`, `never` emit `{}` — the unconstrained schema, not `type: "string"`
-- `null` emits `{ type: "null" }`, so `string | null` composes `anyOf: [{type: "string"}, {type: "null"}]`
+- `null` emits `{ type: "null" }`, so `string | null` composes `anyOf: [{type: "string"}, {type: "null"}]`; a nullable anonymous model, indexed generic or model that extends an array carries its full schema beside `null` (`lit: { a: string } | null`, `Lookup<{ a: string }> | null`), and a model that extends an array is that array (`model Ext<T> extends Array<T> {}`)
 - `decimal` emits `type: string` + `format: decimal` (JSON floats lose precision; the string form is the JSON Schema convention)
 - A custom scalar takes the JSON type of the scalar it extends; `@encode` on it overrides that type, so `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
 - `@encode` on a nullable property applies to the non-null variant, so `@encode(string) count: int32 | null` emits `anyOf: [{type: "string"}, {type: "null"}]`; on a union of two scalars it changes nothing
@@ -109,6 +109,9 @@ model UserDeleted extends User {}
 
 - All-model variants emit `oneOf` (exclusive); mixed variants (`string | int32`) emit `anyOf`
 - String-literal unions emit `enum`
+- A union with an `unknown` variant is `{}`, which accepts every value; equal variants are written once (`null | null`)
+- An enum member used as a type is its value: `Status.active | null` emits `anyOf: [{ const: "active" }, { type: "null" }]`
+- As the payload of an operation, a union whose variants all have a name gives one message per variant (`Item | null`); any other union, such as `{ x: string } | null` or `"a" | null`, gives one message whose payload is the schema of the union
 - Named unions are declared in `components.schemas` and receive `@doc`/`@summary` as `description`/`title`
 
 ## Generic models

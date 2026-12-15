@@ -16,7 +16,7 @@ A parameter whose name is a `{placeholder}` of the channel address (such as `ord
 
 ### Message
 
-A unit of data exchanged over a channel. Derived from the message parameters of an operation, or from its return type when the operation has none. A declared model is a message keyed by its name or `@messageId`; a discriminated base model expands to one message per derived variant; any other type (an array, scalar, record, tuple, anonymous model or union) is an inline payload keyed by the operation, or by the operation and parameter name. Two messages that share one payload model are two models that extend it without adding a property; the metadata of each message stays on its own `@message`. Maps to an AsyncAPI [Message Object](https://www.asyncapi.com/docs/reference/specification/v3.1.0#messageObject).
+A unit of data exchanged over a channel. Derived from the message parameters of an operation, or from its return type when the operation has none. A declared model is a message keyed by its name or `@messageId`; a discriminated base model expands to one message per derived variant; any other type (an array, scalar, record, tuple, anonymous model or union) is an inline payload keyed by the operation, or by the operation and parameter name. A union whose variants all have a name is one message per variant; any other union is one message whose payload is the schema of the union. Two messages that share one payload model are two models that extend it without adding a property; the metadata of each message stays on its own `@message`. Maps to an AsyncAPI [Message Object](https://www.asyncapi.com/docs/reference/specification/v3.1.0#messageObject).
 
 ### Server
 

@@ -83,6 +83,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A union with an unnamed variant keeps every variant in a message payload
+  (#353). `{ x: string } | null` as a return type or a parameter emitted a
+  payload of `{ type: "null" }`, and so did `"a" | null`; `"a" | "b"` and a
+  union of two anonymous models emitted an empty schema; `{ x: string } | Item`
+  emitted only the message `Item`. A union whose variants all have a name
+  still gives one message per variant (`Item | null`); any other union is one
+  message whose payload is the schema of the union, the same schema it has as
+  a property.
 - A nullable anonymous model, indexed generic or array base keeps its shape
   (#350). `lit: { a: string } | null` emitted the object without its
   properties, `Lookup<{ a: string }> | null` lost the instantiation beside
