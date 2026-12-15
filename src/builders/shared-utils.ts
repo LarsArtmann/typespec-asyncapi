@@ -159,9 +159,10 @@ export function operationAction(
 }
 
 /**
- * The declared models a type names: each named member of a union (`Bar | Baz`)
- * or the type itself when it is declared (`Bar`). An array, scalar, record,
- * anonymous model or union of unnamed members names none.
+ * The types that are each a message of their own: a named type (`Bar`), or
+ * the variants of a union when every variant is named (`Bar | null`). Any
+ * other union names none: it is one message whose payload is the schema of
+ * the whole union.
  */
 export function namedModelTypes(type: Type | undefined): Type[] {
   if (!type) {
@@ -170,13 +171,8 @@ export function namedModelTypes(type: Type | undefined): Type[] {
   if (type.kind !== "Union") {
     return isNamedModel(type) ? [type] : [];
   }
-  const named: Type[] = [];
-  for (const variant of type.variants.values()) {
-    if (isNamedModel(variant.type)) {
-      named.push(variant.type);
-    }
-  }
-  return named;
+  const variants = [...type.variants.values()].map((variant) => variant.type);
+  return variants.every((variant) => isNamedModel(variant)) ? variants : [];
 }
 
 function isNamedModel(type: Type): boolean {
