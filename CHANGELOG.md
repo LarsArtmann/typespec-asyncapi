@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-15
+
 ### Added
 
 - The Import CLI imports several messages that share one payload schema
@@ -142,8 +144,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   diagnostic. It is written as the text `"1.1"` now and reported once:
   `Emit option 'version' is the number 1.1; info.version is written as the
 text "1.1". Quote the value in tspconfig.yaml (version: "1.10.0"): an
-unquoted 1.10 is read as the number 1.1.` A value that is neither a string
-  nor a number is ignored and reported; the version then comes from
+unquoted 1.10 is read as the number 1.1.` A value that is neither a
+  string nor a number is ignored and reported; the version then comes from
   `@apiVersion` or is `1.0.0`. The option row of the reference page says
   that the option is the version of the document; it called it the AsyncAPI
   specification version. The registry now holds 45 diagnostic codes
@@ -180,8 +182,7 @@ unquoted 1.10 is read as the number 1.1.` A value that is neither a string
   `readOnly: true` and `Lifecycle.Create` or `Lifecycle.Update` still gives
   `writeOnly: true`. It is now documented as a table in the schema guide, and
   an expected case can be silenced with
-  `#suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility"`. The
-  registry now holds 44 diagnostic codes (26 error + 18 warning).
+  `#suppress "@lars-artmann/typespec-asyncapi/unmapped-visibility"`.
 - The emitter options reference page (`/reference/emitter-options`) listed 7
   of its 12 options: `contact`, `description`, `externalDocs`, `license` and
   `termsOfService` were missing. It lists every option now, and its drift

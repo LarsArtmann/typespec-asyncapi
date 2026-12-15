@@ -6,28 +6,31 @@
 
 ## Current State
 
-v1.0.0 shipped 2026-09-30 (npm `latest`, provenance-attested; public API
-frozen under semver). The emitter produces spec-compliant AsyncAPI 3.1
-output validated against the official JSON Schema. **1275 tests** pass
-across 105 files (0 fail) with **97.8% average coverage**; oxlint and ESLint
-both clean (0 errors, 0 warnings); **0 code duplication** (jscpd, 0%
-threshold). **36 diagnostic codes** (20 error + 16 warning), all
-compile-time validated. **30 decorators** declared in `lib/main.tsp` (19
-core + 11 reusable-component), plus **16 TypeSpec stdlib
-constraint/metadata mappings** in `src/constraint-mapper.ts`. Full protocol
-binding support for all **22 AsyncAPI protocols** (auto-generated from
-`@asyncapi/specs`) with auto-versioning, key normalization, field-level
-validation, placement validation, and spec-correct field placement for
-`@protocol` config (kafka/mqtt/ws). Model inheritance emits `allOf`,
-model-variant unions emit `oneOf`, `@discriminator` enables polymorphic
-patterns with auto-required enforcement, template instantiations emit under
-stable argument-derived names (`Page<User>` → `PageUser`). `@encodedName`,
-`@jsonSchemaExtension`, `@extension`, and `asyncapi-id` are supported.
-`@typespec/versioning` is integrated for `info.version`. Mixed programs
-(REST via `@typespec/http`/openapi3 + events via this emitter) get
-route-table-based ownership with signaled exclusions. Fourteen runnable
-examples compile clean in CI (`pnpm run check-examples`), and a fast-check
-property suite locks emitter invariants. Cross-emitter shared module
+v1.5.0 is the current release (public API frozen under semver since 1.0.0).
+The emitter produces AsyncAPI 3.1 output that is validated against the
+official JSON Schema in every test that reads a document. **32 decorators**
+are declared in `lib/main.tsp` (20 core + 12 reusable-component), plus
+**16 TypeSpec stdlib constraint and metadata mappings** in
+`src/constraint-mapper.ts`. **45 diagnostic codes** (26 error + 19 warning),
+all compile-time validated. Full protocol binding support for all **22
+AsyncAPI protocols** (auto-generated from `@asyncapi/specs`) with
+auto-versioning, key normalization, field-level validation, placement
+validation, and spec-correct field placement for `@protocol` config
+(kafka/mqtt/ws). Model inheritance emits `allOf`, a discriminated union
+emits `oneOf` with the `discriminator` keyword, template instantiations
+emit under stable argument-derived names (`Page<User>` → `PageUser`), and
+nullable, array, indexed and template shapes keep their schema. An
+operation's parameters that are not channel parameters are its messages,
+and its return type is the reply. `typespec-asyncapi-import` turns a local
+AsyncAPI 3.1 document into TypeSpec. `@encodedName`, `@jsonSchemaExtension`,
+`@extension`, and `asyncapi-id` are supported. `@typespec/versioning` is
+integrated for `info.version`. Mixed programs (REST via
+`@typespec/http`/openapi3 + events via this emitter) get
+route-table-based ownership with signaled exclusions. **16 runnable
+examples** compile clean in CI (`pnpm run check-examples`), and two
+fast-check property suites lock emitter invariants. Test and coverage
+figures are derived at every website build (`website/src/data/stats.ts`)
+and recorded per release in `FEATURES.md`. Cross-emitter shared module
 (`src/shared/`) exports `JsonSchema`, `extractValue`, `intrinsicToSchema`,
 and `AsyncAPISchemaEmitter` for reuse.
 
@@ -41,13 +44,13 @@ Push toward complete AsyncAPI 3.1 coverage — every field, every binding, every
 
 Raw ideas:
 
-- ~~Support multi-format schemas (`schemaFormat`, Avro/Protobuf payload)~~ SHIPPED 2026-11-23 (Unreleased): `@message` raw `payload` + `schemaFormat` emit the 3.1 Multi Format Schema Object wrapper; no separate decorator needed
-- ~~Reusable server definitions (`components.servers`)~~ SHIPPED 2026-11-23 (Unreleased): `@reusableServer` + `@useChannelServer` resolution preference
+- ~~Support multi-format schemas (`schemaFormat`, Avro/Protobuf payload)~~ SHIPPED 2026-11-23 (v1.5.0): `@message` raw `payload` + `schemaFormat` emit the 3.1 Multi Format Schema Object wrapper; no separate decorator needed
+- ~~Reusable server definitions (`components.servers`)~~ SHIPPED 2026-11-23 (v1.5.0): `@reusableServer` + `@useChannelServer` resolution preference
 - Reactive streaming patterns — server-sent events (SSE), WebSocket subprotocol negotiation, Kafka consumer group rebalance semantics
-- ~~Message correlation — support `@correlationId` on operations~~ SHIPPED 2026-11-23 (Unreleased): Operation target applies the correlation to every referenced message
+- ~~Message correlation — support `@correlationId` on operations~~ SHIPPED 2026-11-23 (v1.5.0): Operation target applies the correlation to every referenced message
 - ~~Top-level `defaultContentType` validation~~ SHIPPED (the MIME regex + `invalid-default-content-type` diagnostic exist; negative tests locked 2026-11-23)
 - Honor `@messageId` when `@publish` supplies `messageType` — publish/subscribe operations reuse the shared message-key resolution
-- ~~Dedicated `@externalDocs` decorator~~ SHIPPED 2026-11-23 (Unreleased): Operation/Model/Namespace targets
+- ~~Dedicated `@externalDocs` decorator~~ SHIPPED 2026-11-23 (v1.5.0): Operation/Model/Namespace targets
 
 ### 2. Developer Experience
 

@@ -30,6 +30,15 @@ The full changelog lives in the repository:
 
 ## Recent releases
 
+### 1.5.0 — 2026-12-15
+
+- Emitted schemas stay true to the TypeSpec: a nullable property, an array, a model with an array or indexed base, a union with an `unknown` or unnamed variant, an enum member used as a type and a numeric enum each emit their full schema (#344, #345, #350, #352, #353, #355, #356).
+- Operation parameters are messages (#332): a parameter that is not a channel parameter is a message of the operation, the return type is its reply, and `@reply` accepts the address of the reply channel.
+- Documents carry no text that nobody wrote: servers, server variables, channel parameters and messages without a description have none (#317, #340, #341), and `info.description` falls back to the `@doc` of the service namespace (#315).
+- New diagnostics: `unmapped-visibility` for a `@visibility` value without a mapping (#314), a warning for an unquoted `version` in `tspconfig.yaml` (#354), and a check for binding fields that must be a schema (#349). The registry holds 45 codes.
+- The Import CLI imports messages that share one payload (#318), infers `type: object` (#316), keeps channel keys (#319), compiles a message over a scalar (#351), prints its version with `--version` (#324) and says what it rewrote (#329).
+- The TypeSpec family moves to 1.18: the peer range of `@typespec/compiler` is `^1.18.0`.
+
 ### 1.4.1 — 2026-12-08
 
 - Fixes: an operation whose `@operationId` differs from its declaration name keeps every decorator (#312); `@security` without a `scheme` object reports `missing-security-scheme`, and `@operationSecurity` reports `unknown-security-scheme` instead of leaving a dangling `$ref` (#310); array, scalar, record and tuple return types get an inline payload schema (#311).
@@ -73,11 +82,11 @@ The full changelog lives in the repository:
 
 | Metric      | Value                                                                |
 | ----------- | -------------------------------------------------------------------- |
-| Version     | 1.4.1 (npm, `latest`)                                                |
+| Version     | 1.5.0 (npm, `latest`)                                                |
 | Test suite  | vitest, property-based tests, and an AsyncAPI 3.1.0 compliance suite |
 | Coverage    | Gated at 75% per file                                                |
 | Decorators  | 32                                                                   |
-| Diagnostics | 44 codes (26 error + 18 warning)                                     |
+| Diagnostics | 45 codes (26 error + 19 warning)                                     |
 | Protocols   | 22 (bindings auto-generated from `@asyncapi/specs`)                  |
 | Examples    | 16 runnable projects, all CI-validated                               |
 | Output      | Validates against official AsyncAPI 3.1.0 JSON Schema                |

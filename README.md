@@ -353,8 +353,8 @@ The emitter provides 45 compile-time diagnostics (26 error + 19 warning) that ca
 
 ### Rigor
 
-- **1259 tests** (vitest), including a **300+ test AsyncAPI 3.1.0 compliance suite** that validates every output against the official AsyncAPI 3.1.0 JSON Schema via AJV
-- **98% line coverage** (gated at 75% minimum per file in CI)
+- **More than 1700 tests** (vitest), including a **compliance suite of more than 450 tests** that validates every output against the official AsyncAPI 3.1.0 JSON Schema via AJV
+- **More than 95% line coverage** (gated at 75% minimum per file in CI)
 - **Zero code clones** (jscpd, 0% threshold enforced in CI)
 - **Strict TypeScript** — zero `any`, `noUncheckedIndexedAccess`, type-aware ESLint (`strictTypeChecked`) with zero errors and zero warnings
 - Real-world regression guards: canonical AsyncAPI specs (Streetlights MQTT, WebSocket Chat, Sensor IoT, Enterprise Notifications) and adapted model patterns from real GitHub projects compile and validate on every CI run
@@ -437,7 +437,7 @@ Run all commands inside `nix develop .#default` to get the right toolchain (pnpm
 
 ### Releasing
 
-Releases are published automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml): pushing a `v*` tag runs the full `pnpm run verify` gate (build, lint, 1236 tests, coverage ≥ 75%/file, zero code clones) and then publishes to npm with [provenance](https://docs.npmjs.com/generating-provenance-statements) attestation. After npm publishing succeeds, the workflow creates the GitHub Release and attaches the same tarball as `typespec-asyncapi.tgz`.
+Releases are published in two steps through [`.github/workflows/release.yml`](.github/workflows/release.yml). Pushing an annotated `v*` tag runs the full `pnpm run verify` gate (build, lint, tests, coverage of at least 75% per file, zero code clones), packs the tarball and stages it on npm with [provenance](https://docs.npmjs.com/generating-provenance-statements) attestation. A maintainer then approves the staged version on npmjs.com, and `gh workflow run finalize-release.yml -f version=X.Y.Z` checks that the version is live and creates the GitHub Release.
 
 ```bash
 # bump version in package.json and update CHANGELOG.md first
@@ -445,15 +445,15 @@ git tag -m "v1.0.0" v1.0.0
 git push origin v1.0.0
 ```
 
-The workflow also supports `workflow_dispatch` for dry runs (verify + `npm publish --dry-run`, no upload or publish credentials). Real releases pass the verified npm tarball to a separate [trusted publishing](https://docs.npmjs.com/trusted-publishers/#for-github-actions) job. Only that job gets GitHub Actions OIDC permission, and only the GitHub Release job gets repository write permission. In the npm package settings, authorize `LarsArtmann/typespec-asyncapi` with workflow filename `release.yml` and allow direct `npm publish`.
+The workflow can also be started by hand with `workflow_dispatch`: a dry run verifies the tree and the staged publish without writing to the registry. Staging uses [trusted publishing](https://docs.npmjs.com/trusted-publishers/#for-github-actions): the npm package settings authorize `LarsArtmann/typespec-asyncapi` with the workflow filename `release.yml`, and only the staging job gets the GitHub Actions OIDC permission. Approval on npmjs.com needs a one-time password, so it cannot run in a workflow, and `finalize-release.yml` is the only workflow with repository write permission.
 
 ## Status
 
 | Metric      | Value                                                 |
 | ----------- | ----------------------------------------------------- |
-| Version     | 1.0.0 (npm, `latest`)                                 |
-| Tests       | 1236 passing (vitest)                                 |
-| Coverage    | 98.0% average line coverage (gated at 75% per file)   |
+| Version     | 1.5.0 (npm, `latest`)                                 |
+| Tests       | more than 1700 passing (vitest)                       |
+| Coverage    | 96.2% average line coverage (gated at 75% per file)   |
 | Build       | 0 TypeScript errors (strict mode)                     |
 | Lint        | 0 errors, 0 warnings (ESLint + oxlint)                |
 | Decorators  | 30                                                    |
