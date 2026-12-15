@@ -184,6 +184,10 @@ unquoted 1.10 is read as the number 1.1.` A value that is neither a string
 
 ### Changed
 
+- The LLM files no longer carry Starlight's screen-reader heading anchors
+  (`[Section titled "…"]`), 119 of them in `llms-full.txt` and 119 in
+  `llms-small.txt`; `llms.txt` is unchanged. The website gate fails when
+  such an anchor reaches one of the three files.
 - More tests check emitted documents against data, not only against their
   shape. Two end-to-end suites (channel ids with split schemas, nested
   schemas) now validate their document against the AsyncAPI 3.1 schema, the
