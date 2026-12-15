@@ -11,7 +11,11 @@ op send(): { a: string } | { a: string; b: string };
 payload:
   oneOf:
     - { type: object, properties: { a: { type: string } }, required: [a] }
-    - { type: object, properties: { a: { type: string }, b: { type: string } }, required: [a, b] }
+    - {
+        type: object,
+        properties: { a: { type: string }, b: { type: string } },
+        required: [a, b],
+      }
 ```
 
 AJV rejects `{ a: "x", b: "y" }` (`must match exactly one schema in oneOf`), although it is a valid value of the second variant in TypeSpec. `{ a: "x", b: 1 }` passes, because only the first variant matches it.

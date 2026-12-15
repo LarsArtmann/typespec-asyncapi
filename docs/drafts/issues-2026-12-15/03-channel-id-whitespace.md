@@ -2,11 +2,11 @@
 
 On master `f3f70b2e`, with no diagnostic:
 
-| Decorator | Channel key in the document |
-| --- | --- |
-| `@channel(" events ", "my id")` | `my id` |
-| `@channel("events", "line\nbreak")` | a key that contains a newline |
-| `@channel("   ")` | `   ` (an address of three spaces) |
+| Decorator                           | Channel key in the document        |
+| ----------------------------------- | ---------------------------------- |
+| `@channel(" events ", "my id")`     | `my id`                            |
+| `@channel("events", "line\nbreak")` | a key that contains a newline      |
+| `@channel("   ")`                   | `   ` (an address of three spaces) |
 
 An empty address reports `missing-channel-path`, and an empty id reports `invalid-channel-id`. Nothing else is checked, so a channel can be keyed by whitespace only or by a string with a line break.
 
