@@ -91,6 +91,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   imported with its payload only (`scalar Reading extends string;`), and
   every other field is reported with an `unsupported-field` warning at its
   pointer. An array payload is a model and keeps its fields.
+- A model keeps the shape of a base that has no declaration (#355).
+  `model Sub extends Lookup<{ a: string }> {}` lost the record of its
+  base: the `allOf` entry listed the base's properties without
+  `additionalProperties`, so an object with extra keys failed validation.
+  An instantiation without a declarable name that has a base, such as
+  `A<{ x: string }>` where `A<T> extends B<T>`, lost the base altogether,
+  as a property type and as a message payload. Both carry the base's whole
+  schema now, its indexer, its array shape and its own base included.
 - A model declared with `is` over an array is emitted under its name (#356).
   `model Measurement is string[]` was referenced as
   `#/components/schemas/Measurement` by a message and by a property, but

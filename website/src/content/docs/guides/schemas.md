@@ -121,6 +121,7 @@ Generic instantiations get stable, argument-derived schema names:
 - `Page<User>` emits `components.schemas.PageUser`
 - `Box<int32>` emits `BoxInt32`, `Page<Page<User>>` emits `PagePageUser`
 - Anonymous or literal arguments (`Box<{ x: string }>`) inline instead of referencing
+- An inlined instantiation keeps its base: `A<{ x: string }>` where `A<T> extends B<T>` emits its own properties with the base's schema in `allOf`, and `model Sub extends Lookup<{ a: string }> {}` keeps the base's record (`additionalProperties`) in `allOf`
 - `Record<T>` maps to `{ type: "object", additionalProperties }`
 - A model with an indexer is named like any other model: `model Node { ...Record<Node> }` is declared as `Node` and referenced by `$ref`, also from its own indexer and from an indexed base model
 - Instantiations of your own indexed generics are named the same way (`StringMap<int32>` emits `StringMapInt32`); only the standard `Record<T>` stays inline
