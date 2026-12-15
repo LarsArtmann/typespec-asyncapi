@@ -81,15 +81,13 @@ describe("a union as the payload of a message", () => {
     const doc = await compileAndValidateOrThrow(SOURCE);
     const single = ["anonNull", "tupleNull", "literalNull", "numbers"];
     for (const name of single) {
-      const schema = payloadOf(doc, name);
-      expect(schema).toMatchObject({ anyOf: expect.any(Array) });
-      expect((schema as { anyOf: unknown[] }).anyOf).toHaveLength(
-        name === "numbers" ? 3 : 2,
-      );
+      const schema = payloadOf(doc, name) as { anyOf?: unknown[] };
+      expect(Array.isArray(schema.anyOf)).toBe(true);
+      expect(schema.anyOf).toHaveLength(name === "numbers" ? 3 : 2);
     }
-    expect(payloadOf(doc, "anonAnon")).toMatchObject({
-      oneOf: expect.any(Array),
-    });
+    const anonAnon = payloadOf(doc, "anonAnon") as { oneOf?: unknown[] };
+    expect(Array.isArray(anonAnon.oneOf)).toBe(true);
+    expect(anonAnon.oneOf).toHaveLength(2);
   });
 
   it("writes the same schema the union has as a property", async () => {
