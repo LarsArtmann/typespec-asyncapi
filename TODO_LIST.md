@@ -391,9 +391,12 @@ What remains is the gated release chain and the tail:
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
       (docs/status/2026-10-23_12-00:262).
-- [ ] Reduce llms.txt anchor noise — "Section titled" spam in the llms
+- [x] ~~Reduce llms.txt anchor noise — "Section titled" spam in the llms
       output; try starlight-llms-txt `customSelectors`
-      (docs/status/2026-10-23_14-13:206).
+      (docs/status/2026-10-23_14-13:206).~~ done at `15500b1a` and
+      `f65a3c22` (2026-12-15): `customSelectors: { all: [".sl-anchor-link"] }`
+      in `astro.config.mjs`, and the website gate fails when an anchor
+      reaches an LLM file (`check:llms`).
 - [ ] Visual QA of `guides/mixing-with-openapi` in a real browser; fix
       rendering/analytics gaps (docs/status/2026-10-03_13-58:261).
 - [ ] og:image / social card refresh for the new guide (fleet review
