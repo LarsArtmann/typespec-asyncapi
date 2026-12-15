@@ -486,9 +486,13 @@ What remains is the gated release chain and the tail:
       `Set<T>` stdlib shapes — none in
       `test/compliance/type-mapping-completeness.test.ts`
       (docs/status/2026-08-06_20-06:240).
-- [ ] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
+- [x] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
       from built `dist/` via the package exports map — current tests
       import from `src/` only (docs/status/2026-08-05_18-14:74).
+      DONE 2026-12-13 at `422cf662`: `test/integration/shared-subpath-export.test.ts`
+      installs the built package into a throwaway consumer project, imports
+      the shared entry through the exports map and generates schemas with
+      it; the test is skipped when `dist/` is not built.
 - [ ] Extend the mixed-ownership property suite to cover the http-route
       fallback path (docs/status/2026-10-03_13-58:281).
 - [ ] Integration test running BOTH emitters' outputs through AJV in one

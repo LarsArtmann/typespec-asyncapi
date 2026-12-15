@@ -197,7 +197,7 @@ All changes compiled, linted, and passed 679 tests on the first try after each s
 ~~37. **Set up CI matrix testing** — Bun + Node.js (if available) to catch runtime-specific issues.~~ done — in substance — CI runs Node for pnpm steps and Bun for native coverage in the same job (`.github/workflows/ci.yml`)
 ~~38. **Add a `bun run check` composite command** — build + lint + test + coverage gate in one step.~~ done — `pnpm run verify` is the composite gate (`package.json`)
 ~~39. **Consider migrating from vitest to Bun's test runner** — but only after Bun fixes the OOM issue documented in AGENTS.md.~~ **Won't implement — priority reversed — Bun is retained only for coverage; vitest stayed the runner (CHANGELOG 0.2.1-beta pnpm migration).**
-~~40. **Add a `docs/generated/` section with auto-generated API docs from TSDoc comments.**~~ **Won't implement — never built — the API surface is documented via FEATURES.md, AGENTS.md and `docs/guides/` instead.**
+~~40. **Add a `docs/generated/` section with auto-generated API docs from TSDoc comments.**~~ **Won't implement — never built — the API surface is documented via FEATURES.md, AGENTS.md and the guides instead.** Correction 2026-12-15: the verdict cited the guides folder in code formatting before; a folder of that name was removed on 2026-07-14 (`4de8f183`), and the guides live under `website/src/content/docs/guides/` now.
 
 #### Lower Priority (Future-Proofing)
 

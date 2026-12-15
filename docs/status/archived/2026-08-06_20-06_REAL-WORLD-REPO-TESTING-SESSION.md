@@ -282,7 +282,7 @@ No irreversible damage. No broken builds. No data loss. All changes are additive
 ~~37. **Compare output with other AsyncAPI emitters** if any exist for TypeSpec~~ done — `test/realworld/cross-emitter-milehimikey.test.ts`
 ~~38. **Add the real-world suite as an explicit CI step** in `.github/workflows/ci.yml`~~ **Won't implement — CI is one `pnpm run verify` gate by design — `.github/workflows/ci.yml`.**
 ~~39. **Add a pre-commit hook** that validates fixture outputs~~ done — `.husky/pre-commit` runs the full `pnpm run verify` gate including all realworld tests
-~~40. **Create a "real-world testing" section** in docs/testing/~~ **Won't implement — `docs/testing/` never created; test-suite docs live in `AGENTS.md` and the website docs.**
+~~40. **Create a "real-world testing" section** in docs/testing/~~ **Won't implement — docs/testing/ never created; test-suite docs live in `AGENTS.md` and the website docs.** Correction 2026-12-15: the verdict set docs/testing/ in code formatting before; a folder of that name existed until 2026-07-14 (`4de8f183`) and does not exist now.
 ~~41. **Document the fixture pattern coverage** in a matrix (pattern × fixture × test)~~ **Won't implement — no matrix exists; `FEATURES.md` §Testing summarizes coverage.**
 ~~42. **Add a script to auto-generate fixtures from external `.tsp` files** — extract model definitions and wrap in AsyncAPI operations~~ **Won't implement — `scripts/` has no fixture generator; `scripts/regenerate-golden.ts` is golden-only.**
 ~~43. **Test against TypeSpec 1.14+** when released (currently 1.13.0)~~ done — `package.json` pins `@typespec/compiler` at ^1.17.0

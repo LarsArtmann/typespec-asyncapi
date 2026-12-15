@@ -24,7 +24,7 @@ A task table (TODO_LIST item #1) claimed the `src/shared/` cross-emitter module 
 ~~4. **Added 4 barrel public-API contract tests** in a new `shared barrel public API surface` describe block: (a) all four runtime members are functions, (b) no unexpected runtime leaks via `Object.keys()`, (c) `AsyncAPISchemaEmitter.prototype` exposes expected `TypeEmitter` overrides, (d) type-only exports compile.~~ done — `test/unit/shared-schema-types.test.ts` describe block `shared module exports`
 ~~5. **Redirected all test imports through the public barrel** (`../../src/shared/index.js`) — previously tests imported each symbol from its internal module path, so deleting a barrel re-export would have left every test green. The barrel is now actually exercised.~~ done — tests import via the barrel at `src/shared/index.ts`
 ~~6. **Updated `TODO_LIST.md`** item #1 to 25 tests incl. barrel contract, with revised scope guidance.~~ **Superseded — ROADMAP.md Current State section.**
-~~7. **Verified dist output** carries the new honest JSDoc and the barrel resolves at the built path.~~ done — built barrel resolves at `dist/src/shared/index.js` — dist present today
+~~7. **Verified dist output** carries the new honest JSDoc and the barrel resolves at the built path.~~ done — built barrel resolves at dist/src/shared/index.js, a build output — dist present that day. Correction 2026-12-15: the verdict set that build output in code formatting before; its source is `src/shared/index.ts`.
 ~~8. **Full suite green**: 717/717, lint clean, coverage gate passed.~~ **NOT-DO — point-in-time gate result; today's gate is `pnpm run verify`.**
 
 ---
@@ -72,7 +72,7 @@ Scoped to the shared module + immediate surroundings (this session's area).
 
 ### High value
 
-1. Add an end-to-end test importing `generateSchemas` through the **built** `dist/src/shared/index.js` (not `src/`), proving the published subpath works. **→ TODO_LIST §Test-Suite Integrity (dist/ shared-subpath e2e import row)**
+~~1. Add an end-to-end test importing `generateSchemas` through the **built** `dist/src/shared/index.js` (not `src/`), proving the published subpath works. **→ TODO_LIST §Test-Suite Integrity (dist/ shared-subpath e2e import row)**~~ done at `422cf662` (2026-12-13: `test/integration/shared-subpath-export.test.ts` imports the shared entry from the built package as an external consumer and is skipped when dist is not built)
 ~~2. Add a test that calls `generateSchemas` via the barrel on a minimal TypeSpec program and asserts schemas are produced — closes the "AsyncAPI-bound tier not tested through barrel" gap.~~ **Won't implement — folded into the harvested dist subpath test — item 1.**
 ~~3. Replace the contrived compile-time type test with a meaningful `SchemaMap` assignability assertion.~~ **Won't implement — assignability assertion never replaced.**
 ~~4. Run a static analysis (e.g., `madge` or a custom trace) to prove the neutral-tier transitive runtime graph excludes `document-builder.ts`, `schema-generator.ts`, `$lib`, and `lib.ts`.~~ **Won't implement — no import-graph proof was added.**
