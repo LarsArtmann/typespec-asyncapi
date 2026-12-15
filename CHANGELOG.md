@@ -83,6 +83,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A nullable anonymous model, indexed generic or array base keeps its shape
+  (#350). `lit: { a: string } | null` emitted the object without its
+  properties, `Lookup<{ a: string }> | null` lost the instantiation beside
+  `additionalProperties`, and a model that extends an array
+  (`model Ext<T> extends Array<T> {}`) was an empty object. Each carries its
+  full schema now, and a model that extends an array is that array, declared
+  under its own name when it has one. No `allOf` is written for it: the
+  compiler forbids properties beside the array. The YAML text of a document
+  that uses one array type both on its own and as nullable can differ in
+  anchors and aliases; the parsed document is the same.
+- A union with an `unknown` variant accepts every value (#352).
+  `unknown | null` was emitted as `anyOf: [{ type: string }, { type: null }]`,
+  so a number failed validation; it is `{}` now. Equal variants are written
+  once (`null | null`, `Item | Item`, an enum with two equal values), and a
+  union left with one variant is emitted as that variant: a named union of
+  one model is a `$ref` instead of `oneOf: [{ $ref }]`.
+- An enum member used as a type is emitted as its value (#352).
+  `op send(): Status.active` gave `{ type: "string" }`, which accepts any
+  string and the string form of a numeric member; it gives
+  `{ const: "active" }` now, and `Status.code | null` with a numeric member
+  gives `anyOf: [{ const: 7 }, { type: "null" }]`. A type the emitter cannot
+  map is `{}` now instead of a fabricated `{ type: "string" }`.
 - An unquoted `version` in `tspconfig.yaml` no longer breaks the document
   (#354). `version: 1.10` is read as the number 1.1 and was written as
   `version: 1.1`, a number where AsyncAPI 3.1 requires a string, with no
