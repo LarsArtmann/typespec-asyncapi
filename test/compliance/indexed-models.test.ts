@@ -12,6 +12,7 @@ import type {
   JsonSchema,
   ParsedAsyncAPIDocument,
 } from "../../src/domain/models/asyncapi-document.js";
+import { danglingRefs } from "../utils/ref-integrity.js";
 import { inlineObject } from "../utils/type-guards.js";
 import { compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
@@ -197,6 +198,33 @@ describe("spec Compliance: Models with an Indexer", () => {
       $ref: "#/components/schemas/StringMapString",
     });
     expect(schemas.StringMap).toBeUndefined();
+  });
+
+  it("declares a model that is an array under its name", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      model Reading is string[];
+      model Box { readings: Reading }
+
+      @channel("events")
+      op publishReading(): Reading;
+    `);
+    const schemas = schemaOf(doc);
+    expect(schemas.Reading).toStrictEqual({
+      items: { type: "string" },
+      type: "array",
+    });
+    expect(schemas.Box).toStrictEqual({
+      properties: { readings: { $ref: "#/components/schemas/Reading" } },
+      required: ["readings"],
+      type: "object",
+    });
+    const message = inlineObject(doc.components!.messages!.Reading, "Reading");
+    expect(message.payload).toStrictEqual({
+      $ref: "#/components/schemas/Reading",
+    });
+    expect(danglingRefs(doc)).toStrictEqual([]);
+    expect(accepts(schemas, schemas.Reading, ["a", "b"])).toBe(true);
+    expect(accepts(schemas, schemas.Reading, "a")).toBeFalsy();
   });
 
   it("keeps stdlib Record instantiations inline", async () => {

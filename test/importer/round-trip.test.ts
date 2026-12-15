@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { importAsyncAPI } from "../../src/importer/convert.js";
+import { danglingRefs } from "../utils/ref-integrity.js";
 import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
 import { inlineObject } from "../utils/type-guards.js";
 
@@ -891,5 +892,10 @@ operations:
       contentType: "application/xml",
       payload: { $ref: "#/components/schemas/Measurement" },
     });
+    expect(emitted.components?.schemas?.Measurement).toStrictEqual({
+      items: { type: "string" },
+      type: "array",
+    });
+    expect(danglingRefs(emitted)).toStrictEqual([]);
   });
 });

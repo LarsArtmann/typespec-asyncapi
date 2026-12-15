@@ -177,10 +177,11 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   booleanLiteral = (literal: BooleanLiteral): EmitterOutput<JsonSchema> =>
     constSchema(literal.value);
   arrayDeclaration = (
-    _array: Type,
-    _name: string,
+    array: Model,
+    name: string,
     elementType: Type,
-  ): EmitterOutput<JsonSchema> => this.arraySchema(elementType);
+  ): EmitterOutput<JsonSchema> =>
+    this.declareSchema(name, array, this.arraySchema(elementType));
   arrayLiteral = (_array: Type, elementType: Type): EmitterOutput<JsonSchema> =>
     this.arraySchema(elementType);
   private arraySchema(elementType: Type): JsonSchema {
