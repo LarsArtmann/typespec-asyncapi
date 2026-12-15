@@ -210,4 +210,43 @@ describe("import CLI reference page", () => {
     const limits = page.slice(page.indexOf("## Limits of the result"));
     expect(limits).toContain("composes the shared schema through `allOf`");
   });
+
+  it("documents what a message over a payload that is not a model keeps", async () => {
+    const result = await importAsyncAPI(
+      JSON.stringify({
+        asyncapi: "3.1.0",
+        info: { title: "Events", version: "1" },
+        channels: {
+          events: {
+            address: "events",
+            messages: {
+              Reading: {
+                payload: { $ref: "#/components/schemas/Reading" },
+                contentType: "application/json",
+              },
+            },
+          },
+        },
+        operations: {
+          publishReading: {
+            action: "send",
+            channel: { $ref: "#/channels/events" },
+          },
+        },
+        components: { schemas: { Reading: { type: "string" } } },
+      }),
+    );
+    expect(result.warnings.map((warning) => warning.pointer)).toStrictEqual([
+      "/channels/events/messages/Reading/contentType",
+    ]);
+    expect(result.source).toContain("scalar Reading extends string;");
+    expect(result.source).not.toContain("@message");
+    const limits = page.slice(page.indexOf("## Limits of the result"));
+    expect(limits).toContain(
+      "A message whose payload is not a model, such as a string or a nullable schema, keeps its payload and nothing else",
+    );
+    expect(page).toContain(
+      "Every field but `payload` of a message whose payload is not a model",
+    );
+  });
 });
