@@ -67,10 +67,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
       return this.indexedModelSchema(model);
     }
     if (name === undefined) {
-      return (
-        this.arraySchemaOf(model) ??
-        this.withIndexer(model, this.collectPropertiesSchema(model, false))
-      );
+      return this.inlineModelSchema(model);
     }
     return this.declareModelSchema(model, name);
   }
@@ -86,15 +83,8 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     if (array) {
       return this.declareSchema(name, model, array);
     }
+    const schema = this.objectSchemaOf(model);
     const program = this.emitter.getProgram();
-    const base = model.baseModel ? this.baseSchemaOf(model.baseModel) : null;
-    const schema = this.withIndexer(
-      model,
-      this.collectPropertiesSchema(model, base === null),
-    );
-    if (base) {
-      schema.allOf = [base];
-    }
     const disc = getDiscriminator(program, model);
     if (disc) {
       const discProp = model.properties.get(disc.propertyName);
@@ -114,6 +104,24 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
       schema.additionalProperties = this.elementTypeToSchema(
         model.indexer.value,
       );
+    }
+    return schema;
+  }
+
+  /** The schema of a model with no declaration of its own: its array shape, else its object schema. */
+  private inlineModelSchema(model: Model): JsonSchema {
+    return this.arraySchemaOf(model) ?? this.objectSchemaOf(model);
+  }
+
+  /** A model's own properties and indexer, beside its base when the base keeps a schema of its own. */
+  private objectSchemaOf(model: Model): JsonSchema {
+    const base = model.baseModel ? this.baseSchemaOf(model.baseModel) : null;
+    const schema = this.withIndexer(
+      model,
+      this.collectPropertiesSchema(model, base === null),
+    );
+    if (base) {
+      schema.allOf = [base];
     }
     return schema;
   }
@@ -287,16 +295,14 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
   }
 
   /**
-   * Composition schema for a base model: `$ref` when named; inline
-   * properties when an unspeakable instantiation (`extends Base<{ ... }>`,
+   * Composition schema for a base model: `$ref` when named; the base's
+   * whole schema when an unspeakable instantiation (`extends Base<{ ... }>`,
    * no declarable name); `null` to flatten the base into the derived model.
    */
   private baseSchemaOf(base: Model): JsonSchema | null {
     return (
       this.refEnsuringDeclaration(base) ??
-      (isTemplateInstance(base)
-        ? this.collectPropertiesSchema(base, true)
-        : null)
+      (isTemplateInstance(base) ? this.inlineModelSchema(base) : null)
     );
   }
 

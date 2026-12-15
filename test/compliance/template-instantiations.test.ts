@@ -14,6 +14,7 @@ import {
   compileAsyncAPISpecWithoutErrors,
   compileAsyncAPIWithoutErrors,
 } from "../utils/test-helpers.js";
+import { inlineObject } from "../utils/type-guards.js";
 
 describe("spec Compliance: Template Instantiations", () => {
   it("declares Page<User> as PageUser with items $ref to User", async () => {
@@ -182,6 +183,71 @@ describe("spec Compliance: Template Instantiations", () => {
     });
     expect(schemas.EnvelopeString.properties.value).toStrictEqual({
       type: "string",
+    });
+  });
+
+  it("keeps the base of an unspeakable instantiation", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      model Base<T> { own: T; name: string }
+      model Derived<T> extends Base<T> { extra: boolean }
+      model Holder { value: Derived<{ x: string }> };
+      op read(): Derived<{ x: string }>;
+    `);
+
+    const expected = {
+      type: "object",
+      properties: { extra: { type: "boolean" } },
+      required: ["extra"],
+      allOf: [
+        {
+          type: "object",
+          properties: {
+            own: {
+              type: "object",
+              properties: { x: { type: "string" } },
+              required: ["x"],
+            },
+            name: { type: "string" },
+          },
+          required: ["own", "name"],
+        },
+      ],
+    };
+    expect(doc.components!.schemas!.Holder.properties.value).toStrictEqual(
+      expected,
+    );
+    const message = inlineObject(doc.components!.messages!.read, "read");
+    expect(message.payload).toStrictEqual(expected);
+    expect(Object.keys(doc.components!.schemas!)).toStrictEqual(["Holder"]);
+  });
+
+  it("carries the whole base chain of an unspeakable instantiation", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      model Zero<T> { zero: T }
+      model One<T> extends Zero<T> { one: T }
+      model Two<T> extends One<T> { two: T[] }
+      model Holder { value: Two<{ x: string }> };
+    `);
+
+    const item = {
+      type: "object",
+      properties: { x: { type: "string" } },
+      required: ["x"],
+    };
+    expect(doc.components!.schemas!.Holder.properties.value).toStrictEqual({
+      type: "object",
+      properties: { two: { type: "array", items: item } },
+      required: ["two"],
+      allOf: [
+        {
+          type: "object",
+          properties: { one: item },
+          required: ["one"],
+          allOf: [
+            { type: "object", properties: { zero: item }, required: ["zero"] },
+          ],
+        },
+      ],
     });
   });
 });

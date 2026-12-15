@@ -227,6 +227,38 @@ describe("spec Compliance: Models with an Indexer", () => {
     expect(accepts(schemas, schemas.Reading, "a")).toBeFalsy();
   });
 
+  it("keeps the indexer of a base that has no declaration", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      model Lookup<T> { name: string; ...Record<T> }
+      model Sub extends Lookup<{ a: string }> {}
+    `);
+    const schemas = schemaOf(doc);
+    expect(Object.keys(schemas)).toStrictEqual(["Sub"]);
+    expect(schemas.Sub).toStrictEqual({
+      type: "object",
+      properties: {},
+      allOf: [
+        {
+          type: "object",
+          properties: { name: { type: "string" } },
+          required: ["name"],
+          additionalProperties: {
+            type: "object",
+            properties: { a: { type: "string" } },
+            required: ["a"],
+          },
+        },
+      ],
+    });
+    expect(accepts(schemas, schemas.Sub, { name: "n", any: { a: "x" } })).toBe(
+      true,
+    );
+    expect(
+      accepts(schemas, schemas.Sub, { name: "n", any: "not an object" }),
+    ).toBeFalsy();
+    expect(accepts(schemas, schemas.Sub, { any: { a: "x" } })).toBeFalsy();
+  });
+
   it("keeps stdlib Record instantiations inline", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
