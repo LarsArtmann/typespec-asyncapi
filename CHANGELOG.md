@@ -91,6 +91,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   imported with its payload only (`scalar Reading extends string;`), and
   every other field is reported with an `unsupported-field` warning at its
   pointer. An array payload is a model and keeps its fields.
+- A model declared with `is` over an array is emitted under its name (#356).
+  `model Measurement is string[]` was referenced as
+  `#/components/schemas/Measurement` by a message and by a property, but
+  never declared, so the document carried a dangling reference. It is
+  `{ type: "array", items: { type: "string" } }` now. The Import CLI writes
+  this shape for a message over an array payload, so an imported document
+  with one round-trips.
 - A union with an unnamed variant keeps every variant in a message payload
   (#353). `{ x: string } | null` as a return type or a parameter emitted a
   payload of `{ type: "null" }`, and so did `"a" | null`; `"a" | "b"` and a

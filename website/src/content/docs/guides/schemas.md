@@ -131,6 +131,7 @@ Generic instantiations get stable, argument-derived schema names:
 - `Item[]` emits `items: { $ref: "#/components/schemas/Item" }`
 - `Record<Item>` emits `additionalProperties: { $ref }`
 - `Record<string>` maps to `{ type: "object", additionalProperties: { type: "string" } }`
+- A model declared with `is` over an array is declared under its name: `model Reading is string[]` emits `components.schemas.Reading: { type: "array", items: { type: "string" } }`
 
 ## Custom JSON Schema keywords
 
