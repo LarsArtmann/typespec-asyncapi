@@ -20,7 +20,8 @@ removal.
       one real `pnpm run release:preflight` on the pushed master, then the
       tag, the staged publish, the owner approval, finalize and the website
       deploy. Nothing is cut or tagged on 2026-12-15; 1.4.1 is on npm
-      (docs/status/2026-12-12_02-16:134 and :135).
+      (docs/status/2026-12-12_02-16:134 and :135; also from
+      docs/status/2026-12-10_21-10:125 and :127).
 - [x] **Finish the 1.4.0 release** — DONE 2026-12-05: staged by Release run
       47556297850, approved by Lars, finalize run 47563232977 created the
       GitHub release; npm `latest` = 1.4.0, website redeployed.
@@ -235,6 +236,7 @@ What remains is the gated release chain and the tail:
       replay GREEN over live-RED; `nix profile install` same-URL no-op) plus
       the 5 pre-existing BuildFlow-repo lint issues. Ownership question open
       (file in BuildFlow tracker vs hand to the baseline session).
+      (also from docs/status/2026-12-12_02-16:156 and 2026-12-10_21-10:144).
 - [ ] **⏳ crush-config lessons commit** — worktree placement for relative
       replaces; result-cache masking; lossy-grep failures.
 
@@ -247,7 +249,7 @@ What remains is the gated release chain and the tail:
       the minimatch dismissal.
 - [x] ~~Lychee 99 findings triage (mostly sandboxed-network false positives in BuildFlow runs; fix or archive genuinely dead links).~~ done at `1a2fbc11`: a run on the host passes 217 links; `docs/_archive` (35 dead links of archived records) and npm website links (403 to scripted clients) are excluded in `lychee.toml`
 - [ ] Evaluate knip adoption for the frozen public API surface.
-      (also from docs/status/2026-12-12_02-16:155).
+      (also from docs/status/2026-12-12_02-16:155 and 2026-12-10_21-10:143).
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
       (also from docs/status/2026-12-12_02-16:155).
@@ -311,7 +313,7 @@ What remains is the gated release chain and the tail:
 - [ ] Refresh ROADMAP to the current era — Current State exists but no
       1.2.0-era mentions yet; upstream-watch section references #12105
       (docs/status/2026-10-03_16-48:53,128).
-      (also from docs/status/2026-12-12_02-16:154).
+      (also from docs/status/2026-12-12_02-16:154 and 2026-12-10_21-10:142).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
       (docs/status/2026-10-03_16-48:134).
@@ -340,7 +342,7 @@ What remains is the gated release chain and the tail:
       `go-finding-src` follow; v1.15.0/v1.15.1 tags exist upstream, verified
       via `git ls-remote` 2026-11-19). Release md-go-validator, then
       `nix flake update md-go-validator` here + `nix flake check` both sides.
-      (also from docs/status/2026-12-12_02-16:141).
+      (also from docs/status/2026-12-12_02-16:141 and 2026-12-10_21-10:131).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
       (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
@@ -411,7 +413,7 @@ What remains is the gated release chain and the tail:
       above 100 KB.
 - [ ] Package-manager tabs on install snippets
       (docs/status/2026-10-23_12-00:260).
-      (also from docs/status/2026-12-12_02-16:145).
+      (also from docs/status/2026-12-12_02-16:145 and 2026-12-10_21-10:134).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
       (docs/status/2026-10-23_12-00:262).
@@ -500,7 +502,7 @@ What remains is the gated release chain and the tail:
       `Set<T>` stdlib shapes — none in
       `test/compliance/type-mapping-completeness.test.ts`
       (docs/status/2026-08-06_20-06:240).
-      (also from docs/status/2026-12-12_02-16:150).
+      (also from docs/status/2026-12-12_02-16:150 and 2026-12-10_21-10:139).
 - [x] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
       from built `dist/` via the package exports map — current tests
       import from `src/` only (docs/status/2026-08-05_18-14:74).
@@ -530,7 +532,7 @@ What remains is the gated release chain and the tail:
       `extractValue` places its result into a fresh container. Locked by
       "keeps a property's constraint and doc to itself when the type is
       shared" (`test/compliance/type-mapping-completeness.test.ts`).
-      (also from docs/status/2026-12-12_02-16:151).
+      (also from docs/status/2026-12-12_02-16:151 and 2026-12-10_21-10:140).
 - [x] ~~Root-cause the transient `bun test` / vitest exit-with-zero-failures
       (suspected worker/coverage race; last observed 2026-09-13 once in
       `vitest run test/golden/` — immediate re-run passed). The defensive
@@ -597,6 +599,7 @@ pnpm run verify` + clean-tree check — one command before tagging, so a
 - [ ] **Daemon guard for toolchain files** — auto-commits of
       package.json/tsconfig/pnpm-lock.yaml should pass at least a build
       before committing (the TS 7 drift entered via a 151-file auto-commit).
+      (also from docs/status/2026-12-10_21-10:154).
 - [ ] **Provenance verification instructions in README** — how consumers
       verify the npm attestation.
 
@@ -614,10 +617,10 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       maintenance commitment, direct question; `verify-before-filing` +
       `github-voice` passes before posting; ping bterlson/mikekistler/
       timotheeguerin + mario-guerra/fmvilas (T02-T03).
-      (also from docs/status/2026-12-12_02-16:158).
+      (also from docs/status/2026-12-12_02-16:158 and 2026-12-10_21-10:146).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
-      (also from docs/status/2026-12-12_02-16:159).
+      (also from docs/status/2026-12-12_02-16:159 and 2026-12-10_21-10:147).
 - [x] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
       specs, AJV both outputs against AsyncAPI 3.1; factual tone only (T05).
       DONE 2026-12-14 at `612c1f96`: the evidence record
