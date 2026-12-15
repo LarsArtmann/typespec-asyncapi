@@ -83,6 +83,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The Import CLI writes a document that compiles when a message carries more
+  than its payload over a scalar (#351). `@message`, `@messageId` and the
+  other message fields apply to models only, so a message with a
+  `contentType`, `summary` or `headers` over a scalar payload produced
+  `@message` on a scalar, which the compiler rejects. Such a message is
+  imported with its payload only (`scalar Reading extends string;`), and
+  every other field is reported with an `unsupported-field` warning at its
+  pointer. An array payload is a model and keeps its fields.
 - A union with an unnamed variant keeps every variant in a message payload
   (#353). `{ x: string } | null` as a return type or a parameter emitted a
   payload of `{ type: "null" }`, and so did `"a" | null`; `"a" | "b"` and a
