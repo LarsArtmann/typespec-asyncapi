@@ -88,6 +88,7 @@ export default defineConfig({
           ],
           demote: ["404"],
           exclude: ["404"],
+          customSelectors: { all: [".sl-anchor-link"] },
         }),
       ],
       // The custom 404 lives at src/content/docs/404.md. Starlight injects its own
