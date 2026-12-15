@@ -102,21 +102,27 @@ finalize-release.yml -f version=1.3.0` (v1.2.0's GitHub release
       finding fixed in a cited commit). `@typespec/openapi3` stays an optional
       peer dependency, needed only when schemas are imported. Reference page:
       `website/src/content/docs/reference/import-cli.md`.
-- [ ] **Emitter: honor `@operationId` in metadata lookups** (#312) — when the ID
+- [x] ~~**Emitter: honor `@operationId` in metadata lookups** (#312) — when the ID
       differs from the operation's declaration name, summary, tags, traits,
       bindings, security refs and replies are dropped because builders find
       the operation by declaration name (`operationOfType` in
       `src/builders/types.ts`). Key the lookups by the effective name or the
       Operation type, then lift the importer's "summary dropped" warning and
-      its documentation.
-- [ ] **Importer: infer `type: object` for untyped nested schemas** (#316) — today a
+      its documentation.~~ DONE, released in 1.4.1: operations are found by
+      their TypeSpec type (`operationOfType`), and the importer writes
+      `@operationId` and `@summary` side by side (2026-12-15).
+- [x] ~~**Importer: infer `type: object` for untyped nested schemas** (#316) — today a
       nested schema without `type` becomes `unknown` and loses its
       properties with a warning; the `@typespec/openapi3` converter already
-      infers an object from `properties`.
-- [ ] **`@security` without a `scheme` emits a dangling reference or a
+      infers an object from `properties`.~~ DONE at `620638b3` (2026-12-14,
+      unreleased at 1.4.1): a schema with object keywords and no `type` is
+      imported as an object with one `normalized-value` warning.
+- [x] ~~**`@security` without a `scheme` emits a dangling reference or a
       misleading error** (#310) — `#{ name: "x" }` emits a `$ref` to a scheme
       that was never registered with no diagnostic; inline scheme fields
-      report "Unsupported security scheme type 'undefined'".
+      report "Unsupported security scheme type 'undefined'".~~ DONE, released
+      in 1.4.1 (`missing-security-scheme` with its two message variants,
+      `unknown-security-scheme` at emit time).
 - [x] **CI alerting on daemon-push failures** — DONE 2026-11-19:
       `.github/workflows/ci-alert.yml` (workflow_run on CI/Release) opens or
       comments on a single `ci-alert`-labeled tracking issue for every failed
@@ -297,7 +303,9 @@ What remains is the gated release chain and the tail:
       the posting procedure (repo: crush-config)
       (docs/status/2026-10-03_16-48:134).
 - [ ] Decide `global.out.css` policy (11-20 report g)3).
-- [ ] Harmonize AGENTS pin wording (`^6.0.3` prose vs exact `6.0.3` manifest).
+- [x] ~~Harmonize AGENTS pin wording (`^6.0.3` prose vs exact `6.0.3` manifest).~~
+      DONE: no `^6.0.3` wording remains in AGENTS.md, CONTRIBUTING.md or
+      README.md (checked 2026-12-15).
 - [ ] Note or upstream: website `@astrojs/check` wants TS `^5||^6` while
       website pins TS 7 (Astro-side mismatch, pre-existing).
 - [ ] Dependabot watch: config/lockfile divergence pattern recurred 2026-10-03
@@ -467,9 +475,11 @@ What remains is the gated release chain and the tail:
 - [x] ~~Order-asserting variant for P8 (or document the suite is sorted-by-design) (docs/status/2026-11-19_21-17:184).~~ done at `0b189d64`: the operation lists the variants in declaration order
 - [x] ~~Watch the coverage-average trend (96.9% and drifting) (docs/status/2026-11-19_21-17:189).~~ NOT-DO as a standing task: the gate prints the average on every run (96.1% on 2026-12-14), `FEATURES.md` states it once, and the floor stays 75% per file
 - [x] ~~Intrinsic-output hardening tests: golden lock for unknown/nullable unions, e2e never/void mapping tests, AJV negative `type: null` tests (docs/status/2026-08-22_00-17:85-93).~~ done at `0b189d64`: `test/golden/intrinsic-mappings.expected.yaml` and `test/compliance/instance-validation.test.ts`
-- [ ] Lock the diagnostic-code count with a unit test — `src/lib.ts`
+- [x] ~~Lock the diagnostic-code count with a unit test — `src/lib.ts`
       diagnostics registry otherwise grows silently
-      (docs/status/2026-10-03_13-58:243).
+      (docs/status/2026-10-03_13-58:243).~~ DONE:
+      `test/unit/diagnostic-count.test.ts` locks the total, the severity
+      split and the code shape (last updated `d99d3ea5`, 2026-12-14).
 - [ ] Type-mapping tests for enum arrays (`Status[]`) plus `Map<T>` /
       `Set<T>` stdlib shapes — none in
       `test/compliance/type-mapping-completeness.test.ts`
@@ -494,11 +504,16 @@ What remains is the gated release chain and the tail:
 - [ ] Audit all `extractValue`/`refOrFallback` consumers for in-place
       mutation of framework-interned schemas
       (docs/status/2026-08-22_00-17:73).
-- [ ] Root-cause the transient `bun test` / vitest exit-with-zero-failures
+- [x] ~~Root-cause the transient `bun test` / vitest exit-with-zero-failures
       (suspected worker/coverage race; last observed 2026-09-13 once in
       `vitest run test/golden/` — immediate re-run passed). The defensive
       `rm -rf coverage` already exists in `test:coverage`; needs a captured
-      failing run to diagnose.
+      failing run to diagnose.~~ NOT-DO pending evidence (2026-12-15): the
+      pattern has not been reported since 2026-09-13, and
+      `scripts/coverage-run.ts` keeps the log of every unhealthy coverage
+      attempt under `coverage/flake-logs/` (three real failures were
+      captured there on 2026-12-15). Re-open when a captured log shows a
+      run that exits 0 with failing tests.
 
 ## Tooling / Environment
 
