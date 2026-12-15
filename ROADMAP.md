@@ -158,7 +158,7 @@ Raw ideas:
 
 C37 of the 2026-12-06 plan (`docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`). One message to Lars Artmann, who decides each one; every answer becomes a task or a close. The rows to change are in TODO_LIST.md.
 
-- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips).
+- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips), and where the question of decision 3 (2026-12-11) goes, because GitHub Discussions are switched off on the repository (docs/status/2026-12-12_02-16:123 and :164).
 
 ## Non-Goals
 

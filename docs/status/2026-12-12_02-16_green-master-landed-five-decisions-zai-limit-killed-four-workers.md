@@ -5,6 +5,8 @@
 **Origin CI at `f4baf6f6`:** GREEN, run 48911175407. `format`, `build-and-test`, `audit` and `video-install` all passed. Alert issue #338 closed itself at 02:14 CET. Master had been red since 2026-12-09 17:39 UTC except for `48f4a99a`
 **Plan:** `docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`
 
+**Note 2026-12-15, added at the harvest:** three statements below are out of date. Every issue this report lists as open is closed now except #322 and #323, including the importer half of #318 (`d62771ca`). The scratch worktrees `tsa-csswhat`, `tsa-c12`, `tsa-changelog` and `tsa-332` no longer exist, and `tsa-agents-probe` is a directory there that `git worktree list` does not know. Release 1.5.0 is still not cut.
+
 ## Scope line
 
 This report covers one manager session. It reports what the session did, what it left behind and what it noticed on the way. Nothing else was re-researched. The docs-gates battery was run once, read-only, and not acted upon.
@@ -115,12 +117,12 @@ This report covers one manager session. It reports what the session did, what it
 | # | Task | Size | Tier | Value |
 | - | ---- | ---- | ---- | ----- |
 | ~~1~~ | ~~Close #314, #317, #315 and #324 with voice-checked comments~~ done — CLOSED on GitHub since 2026-12-12 02:45 UTC, each with a closing comment that names its fix commits (#314 at 7071132d and c89dc9be, #315 at 48f4a99a, #317 at 1da8f0c5, #324 at baad475a); state checked on 2026-12-13 and on 2026-12-14 with gh issue view | ~~XS~~ | ~~High~~ | ~~Hygiene~~ |
-| 2 | CHANGELOG.md `[Unreleased]` entries for the ten changes since 1.4.1 | S | High | Release |
-| 3 | AGENTS.md correction pass: the nine stale claims, the preflight script, the daemon and worktree rule, the `stats.ts` rule, css-what, `audit.ignore` | S | High | Memory |
+| ~~2~~ | ~~CHANGELOG.md `[Unreleased]` entries for the ten changes since 1.4.1~~ done — every one of the ten entries stands under Unreleased in `CHANGELOG.md` on master, read 2026-12-15: the importer type inference, the info.description fallback, the two texts nobody wrote, the visibility warning, the peer range 1.18, the emitter options page, the preflight script, the three CI jobs, the css-what override and --version | ~~S~~ | ~~High~~ | ~~Release~~ |
+| ~~3~~ | ~~AGENTS.md correction pass: the nine stale claims, the preflight script, the daemon and worktree rule, the `stats.ts` rule, css-what, `audit.ignore`~~ done at `d2881ee5`, `6f33b2b4`, `60c44994`, `04444ebd`, `02b99ec3`, `8a4629ca`, `3039a708`, `fb44ca50`, `a4e7ff27` | ~~S~~ | ~~High~~ | ~~Memory~~ |
 | ~~4~~ | ~~Move the audit dismissal from `auditConfig.ignoreGhsas` to `audit.ignore` (pnpm 12.9.0 deprecation)~~ done at `ae3ce959` | ~~XS~~ | ~~High~~ | ~~Toolchain~~ |
 | ~~5~~ | ~~#332 per decision 2: parameters are messages, the return type is the reply; tests, README reply pattern, quick start, domain language, FEATURES.md~~ done at `ab1c74f2`, `73d74066` | ~~M~~ | ~~High~~ | ~~Correctness~~ |
 | ~~6~~ | ~~#329: rewritten `--namespace` warning, file error sentences, YAML error without raw bytes~~ done at `e4e7f884`, `54d719cc`, `9d365653` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
-| 7 | C14 per decision 3: state the copy in the decorators guide, close #313, open the Discussion (needs question 1) | S | Medium | Docs |
+| 7 | C14 per decision 3: state the copy in the decorators guide, close #313, open the Discussion (needs question 1) **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row: decision 3 wants a Discussion kept open and GitHub Discussions are switched off on the repository; the copy itself is stated at `e3a31842` and #313 is closed** | S | Medium | Docs |
 | ~~8~~ | ~~Fabricated channel parameter descriptions: file it, then take the description from the parameter's `@doc` and write none otherwise~~ done at `a05ba877` | ~~S~~ | ~~Medium~~ | ~~Honesty~~ |
 | ~~9~~ | ~~`--version` against `--help` precedence test~~ done at `56e40634` | ~~XS~~ | ~~Low~~ | ~~CLI~~ |
 | ~~10~~ | ~~C10 · #326: FAQ converter sentence and comparison answer~~ done at `203347dc`, `2d10148e` (2026-12-13 and 2026-12-14: the FAQ states the optional peer, and its tsp-asyncapi answer names the Import CLI) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
@@ -131,38 +133,38 @@ This report covers one manager session. It reports what the session did, what it
 | 15 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: the plan's C-tasks and section f of the 01-03, 21-10 and this report | S | Medium | Docs |
 | ~~16~~ | ~~Annotate the "17 tar dismissals" count error in the 02-27 report~~ done at `8b5efee5` (2026-12-14: correction notes now stand beside both wrong sentences) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | ~~17~~ | ~~Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (43)~~ done at `67e6a756` (2026-12-13: the page now says 44 codes, 26 error + 18 warning) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
-| 18 | Release 1.5.0 once 1 to 6 are green: bump, website changelog and FAQ, tag, stage, approval, finalize, deploy | M | High | Release |
-| 19 | One real `pnpm run release:preflight` on a synced tree before the tag | XS | Medium | Release |
-| 20 | C13 · #322: fix the two spacing findings, then one report per sitting (annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table), 25 reports | M × 25 | Medium | Docs |
-| 21 | Remove the six scratch worktrees under `~/.cache/worktrees/` once their commits are landed (`tsa-int`, `tsa-csswhat`, `tsa-c12` are landed; `tsa-agents`, `tsa-changelog`, `tsa-332` are empty) | XS | Low | Hygiene |
+| 18 | Release 1.5.0 once 1 to 6 are green: bump, website changelog and FAQ, tag, stage, approval, finalize, deploy **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row** | M | High | Release |
+| 19 | One real `pnpm run release:preflight` on a synced tree before the tag **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row: the script has existed since `c4f3a823`, and the one real run on a synced tree is its first step** | XS | Medium | Release |
+| 20 | C13 · #322: fix the two spacing findings, then one report per sitting (annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table), 25 reports **→ tracked as issue #322, which is open; the harvest runs one bounded round at a time, and this report was harvested on 2026-12-15** <!-- fresh:skip: tracked as GitHub issue #322, open --> | M × 25 | Medium | Docs |
+| 21 | Remove the six scratch worktrees under `~/.cache/worktrees/` once their commits are landed (`tsa-int`, `tsa-csswhat`, `tsa-c12` are landed; `tsa-agents`, `tsa-changelog`, `tsa-332` are empty) **→ routed to TODO_LIST.md §Tooling / Environment, the "Remove the finished scratch worktrees" row** | XS | Low | Hygiene |
 | ~~22~~ | ~~C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts`~~ done at `68246deb`, `a29bb2eb`, `b2d4bdd8` | ~~M~~ | ~~Medium~~ | ~~Importer~~ |
 | ~~23~~ | ~~C18 · #327: `examples/imported-spec/` wired into `check-examples`~~ done at `1810b4d9` | ~~S~~ | ~~Low~~ | ~~Adoption~~ |
 | ~~24~~ | ~~C19 · #318: RFC for messages that share one payload model~~ done at `e10954b7` (2026-12-13: ADR 0004 answers the RFC; the importer half stays open as issue #318, which is filed and in flight) | ~~M~~ | ~~Low~~ | ~~Modelling~~ |
-| 25 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` | S | Low | Website |
+| 25 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row: issue #323 is open and needs the owner** | S | Low | Website |
 | 26 | `stats.ts` drift guard inside `pnpm run verify` **→ routed to TODO_LIST.md §Tooling / Environment, the "Drift guard for the generated website statistics" row** | S | Low | Toolchain |
-| 27 | Dependabot: confirm a grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp | S | Low | Toolchain |
-| 28 | C21 website QA A: `.ico` fallback, manifest `id` and scope, `og.png` compression, llms anchor noise | S × 7 | Low | Site |
-| 29 | C22 website QA B: package-manager tabs, copy page, JSON-LD, visual QA | S × 8 | Low | Site |
+| ~~27~~ | ~~Dependabot: confirm a grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp~~ done — the minor-and-patch group of Dependabot opened pull request #348 with 22 updates on 2026-12-14; it replaces #309, closed on 2026-12-09, and is still open | ~~S~~ | ~~Low~~ | ~~Toolchain~~ |
+| ~~28~~ | ~~C21 website QA A: `.ico` fallback, manifest `id` and scope, `og.png` compression, llms anchor noise~~ done — the manifest id and scope are on master since `5d110d13`, the compressed social image at `19a5cec9`, the LLM anchor fix at `15500b1a` and `f65a3c22`; the `.ico` fallback was decided against on 2026-12-14, evergreen browsers only | ~~S × 7~~ | ~~Low~~ | ~~Site~~ |
+| 29 | C22 website QA B: package-manager tabs, copy page, JSON-LD, visual QA **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row, next to the copy page, JSON-LD, visual QA and playground browser rows** | S × 8 | Low | Site |
 | ~~30~~ | ~~C23 Lighthouse budgets to measured scores~~ done at `3b2f66f7`, `b110324e` | ~~S~~ | ~~Low~~ | ~~Site~~ |
-| 31 | C24 `scripts/check-live-headers.mjs` as the last deploy step | S | Low | Deploy |
-| 32 | C25 hero contract tests | S | Low | Landing |
-| 33 | C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions | S × 6 | Low | Tests |
-| 34 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators | S × 9 | Low | Tests |
-| 35 | C28 mutation audit, exit-zero flake, numeric `info.version` probe | S × 3 | Low | Tests |
+| ~~31~~ | ~~C24 `scripts/check-live-headers.mjs` as the last deploy step~~ done at `90097a11` | ~~S~~ | ~~Low~~ | ~~Deploy~~ |
+| ~~32~~ | ~~C25 hero contract tests~~ done at `dd83b681`, `37cabf52` | ~~S~~ | ~~Low~~ | ~~Landing~~ |
+| ~~33~~ | ~~C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions~~ done — the negative proofs for P7 and P8, the order assertion and the golden locks for unknown and nullable unions landed at `0b189d64` (2026-12-14); the coverage trend note was decided against as a standing task, the gate prints the average on every run | ~~S × 6~~ | ~~Low~~ | ~~Tests~~ |
+| 34 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators **→ routed to TODO_LIST.md §Test-Suite Integrity, the "Type-mapping tests for enum arrays" row; landed on master are the shared entry test at `422cf662`, the http-route fallback at `acb47fd8` and the both-emitters check at `ee8f816f`** | S × 9 | Low | Tests |
+| 35 | C28 mutation audit, exit-zero flake, numeric `info.version` probe **→ routed to TODO_LIST.md §Test-Suite Integrity, the "Audit all `extractValue`/`refOrFallback` consumers for in-place" row; the exit-zero flake row was decided as NOT-DO pending evidence, and the numeric `info.version` probe has its own row** | S × 3 | Low | Tests |
 | ~~36~~ | ~~C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire~~ done at `afa08d28`, `7ad9242d` | ~~S × 5~~ | ~~Low~~ | ~~Toolchain~~ |
-| 37 | C30 deliberate bump pass | S | Low | Toolchain |
-| 38 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts | S × 6 | Low | Contributors |
-| 39 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint | S × 4 | Low | Repo |
+| 37 | C30 deliberate bump pass **→ routed to TODO_LIST.md §Dependency & Toolchain Refresh: the "Track typescript-eslint#10940" row holds the TypeScript 7 un-pin rule, the website `npm ci` job landed at `225c2bec`, and the bump pass itself is the "Re-attempt the reverted minor bumps as ONE verified pass" row** | S | Low | Toolchain |
+| 38 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts **→ routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row, next to the CONTRIBUTING refresh and the typed test counts rows** | S × 6 | Low | Contributors |
+| 39 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint **→ routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row, next to the nix-checker row; the lychee triage and the gitleaks, codespell and markdownlint sweep landed at `1a2fbc11`** | S × 4 | Low | Repo |
 | 40 | C33 cross-repository items **→ routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row and its eight sibling rows** | S × 6 | Low | Fleet |
 | ~~41~~ | ~~C34 baseline evidence against `tsp-asyncapi`~~ done at `612c1f96` | ~~M~~ | ~~Low~~ | ~~Ecosystem~~ |
-| 42 | C35 proposal on microsoft/typespec#2463 | S | Low | Ecosystem |
-| 43 | C36 response watch, demo spec, typespec.io listing | M | Low | Ecosystem |
+| 42 | C35 proposal on microsoft/typespec#2463 **→ routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row** | S | Low | Ecosystem |
+| 43 | C36 response watch, demo spec, typespec.io listing **→ routed to TODO_LIST.md §Upstream Adoption, the "14-day response watch → D1 verdict" row, next to the killer demo spec and the typespec.io listing rows** | M | Low | Ecosystem |
 | 44 | C37 owner decisions in one sitting **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row** | S | Direction | Owner |
 
 ## g) Questions I can not answer myself
 
-1. **Discussions are switched off on the repository** (`hasDiscussionsEnabled` is false, checked through the GraphQL API). Decision 3 needs one. May I switch them on through the GitHub API, or do you do it in the repository settings?
-2. **Worker settings under the shared Z.ai quota.** Four GLM-5.4 workers at high or max reasoning exhausted the five-hour quota in about four hours and all four died mid-item. Which do you prefer: one or two heavy workers at a time, `glm-5.3-flash` wherever the item is mechanical, or a lower reasoning level?
+1. **Discussions are switched off on the repository** (`hasDiscussionsEnabled` is false, checked through the GraphQL API). Decision 3 needs one. May I switch them on through the GitHub API, or do you do it in the repository settings? **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row: switching GitHub Discussions on, or naming another place for the question of decision 3**
+2. ~~**Worker settings under the shared Z.ai quota.** Four GLM-5.4 workers at high or max reasoning exhausted the five-hour quota in about four hours and all four died mid-item. Which do you prefer: one or two heavy workers at a time, `glm-5.3-flash` wherever the item is mechanical, or a lower reasoning level?~~ done — settled on 2026-12-14, the owner ruled that one worker runs at a time (recorded in the 2026-12-15 08:05 status report)
 
 ## State to hand over
 

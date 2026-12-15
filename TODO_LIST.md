@@ -15,6 +15,12 @@ removal.
 
 ## Release
 
+- [ ] **Release 1.5.0** — once code and CHANGELOG are green (decision 4 of
+      2026-12-11): version bump in five files, website changelog and FAQ,
+      one real `pnpm run release:preflight` on the pushed master, then the
+      tag, the staged publish, the owner approval, finalize and the website
+      deploy. Nothing is cut or tagged on 2026-12-15; 1.4.1 is on npm
+      (docs/status/2026-12-12_02-16:134 and :135).
 - [x] **Finish the 1.4.0 release** — DONE 2026-12-05: staged by Release run
       47556297850, approved by Lars, finalize run 47563232977 created the
       GitHub release; npm `latest` = 1.4.0, website redeployed.
@@ -179,6 +185,7 @@ dependency-name: minimatch` to the root npm updater in
       ≥24h soaked (no `minimumReleaseAgeExclude`), regenerate
       `pnpm-lock.yaml`, run the full gate, `npm ci` in `website/video`, and
       keep `typescript` exact 6.0.3 (`astro check` refuses TS 7).
+      (also from docs/status/2026-12-12_02-16:153).
 - [ ] **File the pnpm-update drift upstream in LarsArtmann/BuildFlow** —
       it bumps manifests without regenerating pnpm-lock.yaml and writes
       `minimumReleaseAgeExclude` bypasses (observed 2026-10-03 and
@@ -240,8 +247,10 @@ What remains is the gated release chain and the tail:
       the minimatch dismissal.
 - [x] ~~Lychee 99 findings triage (mostly sandboxed-network false positives in BuildFlow runs; fix or archive genuinely dead links).~~ done at `1a2fbc11`: a run on the host passes 217 links; `docs/_archive` (35 dead links of archived records) and npm website links (403 to scripted clients) are excluded in `lychee.toml`
 - [ ] Evaluate knip adoption for the frozen public API surface.
+      (also from docs/status/2026-12-12_02-16:155).
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
+      (also from docs/status/2026-12-12_02-16:155).
 - [x] ~~On-demand sweeps now the gate is green: gitleaks, codespell, markdownlint.~~ done at `1a2fbc11`: gitleaks finds no secret (seven 2025 test fixtures are ignored by fingerprint) and codespell one typo; markdownlint NOT RUN, the repo has no config for it
 - [x] Add `BUILDFLOW_NO_RESULT_CACHE=1` to the CI final-gate job
       (cache-masking defense). NOT PLANNED (decided 2026-12-14): there is
@@ -298,9 +307,11 @@ What remains is the gated release chain and the tail:
       unconstrained-schema semantics (docs/status/2026-08-22_00-17:99).~~
       DONE: `examples/unknown-payload` (2026-12-16), compiled by
       `pnpm run check-examples`.
+      (also from docs/status/2026-12-12_02-16:154).
 - [ ] Refresh ROADMAP to the current era — Current State exists but no
       1.2.0-era mentions yet; upstream-watch section references #12105
       (docs/status/2026-10-03_16-48:53,128).
+      (also from docs/status/2026-12-12_02-16:154).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
       (docs/status/2026-10-03_16-48:134).
@@ -329,6 +340,7 @@ What remains is the gated release chain and the tail:
       `go-finding-src` follow; v1.15.0/v1.15.1 tags exist upstream, verified
       via `git ls-remote` 2026-11-19). Release md-go-validator, then
       `nix flake update md-go-validator` here + `nix flake check` both sides.
+      (also from docs/status/2026-12-12_02-16:141).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
       (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
@@ -338,6 +350,7 @@ What remains is the gated release chain and the tail:
       docs/status/2026-11-02_12-09:156).
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
       (docs/status/2026-11-02_12-09:166).
+      (also from docs/status/2026-12-12_02-16:154).
 - [ ] Refresh `website/video` storyboard `270+` copy and the
       `04-receipt.html` counter (docs/status/2026-11-02_12-09:160).
 - [ ] Clean the dead `~/.npmrc` auth token line on the local machine
@@ -398,6 +411,7 @@ What remains is the gated release chain and the tail:
       above 100 KB.
 - [ ] Package-manager tabs on install snippets
       (docs/status/2026-10-23_12-00:260).
+      (also from docs/status/2026-12-12_02-16:145).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
       (docs/status/2026-10-23_12-00:262).
@@ -486,6 +500,7 @@ What remains is the gated release chain and the tail:
       `Set<T>` stdlib shapes — none in
       `test/compliance/type-mapping-completeness.test.ts`
       (docs/status/2026-08-06_20-06:240).
+      (also from docs/status/2026-12-12_02-16:150).
 - [x] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
       from built `dist/` via the package exports map — current tests
       import from `src/` only (docs/status/2026-08-05_18-14:74).
@@ -515,6 +530,7 @@ What remains is the gated release chain and the tail:
       `extractValue` places its result into a fresh container. Locked by
       "keeps a property's constraint and doc to itself when the type is
       shared" (`test/compliance/type-mapping-completeness.test.ts`).
+      (also from docs/status/2026-12-12_02-16:151).
 - [x] ~~Root-cause the transient `bun test` / vitest exit-with-zero-failures
       (suspected worker/coverage race; last observed 2026-09-13 once in
       `vitest run test/golden/` — immediate re-run passed). The defensive
@@ -525,6 +541,10 @@ What remains is the gated release chain and the tail:
       attempt under `coverage/flake-logs/` (three real failures were
       captured there on 2026-12-15). Re-open when a captured log shows a
       run that exits 0 with failing tests.
+
+- [ ] Probe a numeric `info.version` and a scalar payload that goes through
+      `$ref`: file an issue or fix it (C28.3 of the 2026-12-06 plan;
+      docs/status/2026-12-12_02-16:151).
 
 ## Tooling / Environment
 
@@ -542,6 +562,15 @@ What remains is the gated release chain and the tail:
       stale at 42 diagnostic codes for days
       (docs/status/2026-12-12_02-16 section f, item 26).
 
+- [ ] **Remove the finished scratch worktrees under `~/.cache/worktrees/`**
+      once nothing unlanded sits in them. State on 2026-12-15: `tsa-csswhat`,
+      `tsa-c12`, `tsa-changelog` and `tsa-332` are gone; `tsa-int` stands at
+      master and holds the gate script; `tsa-c13` and `tsa-355` are in use;
+      one more directory there is not registered as a worktree (its name is
+      in the dated note of the 2026-12-12 report). The `tc-*` directories
+      are older and not this project's workers
+      (docs/status/2026-12-12_02-16:137).
+
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 
 - [ ] **Branch protection on master requiring green CI** — the Dependabot
@@ -558,6 +587,7 @@ pnpm run verify` + clean-tree check — one command before tagging, so a
       (^6.0.3) and typescript-eslint (8.70.x) must be un-pinned TOGETHER in
       one PR when TS 7 support lands; decline Dependabot bumps of either
       until then (8.71.0 hard-blocks TS 7).
+      (also from docs/status/2026-12-12_02-16:153).
 - [ ] **Website 1.0 truth-sync** — `website/src/content/docs/changelog.md`
       ("Current status") still tells the beta story; full docs-content pass
       for 1.0.
@@ -584,8 +614,10 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       maintenance commitment, direct question; `verify-before-filing` +
       `github-voice` passes before posting; ping bterlson/mikekistler/
       timotheeguerin + mario-guerra/fmvilas (T02-T03).
+      (also from docs/status/2026-12-12_02-16:158).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
+      (also from docs/status/2026-12-12_02-16:159).
 - [x] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
       specs, AJV both outputs against AsyncAPI 3.1; factual tone only (T05).
       DONE 2026-12-14 at `612c1f96`: the evidence record
@@ -596,11 +628,13 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       corrected from it (`b4732e3a`, `4753aa61`, `2d10148e`, `10eb4a75`).
 - [ ] **Killer demo spec + annotated output** — kafka + polymorphism +
       versioning + split-schemas; Studio render (T06, video T07 optional).
+      (also from docs/status/2026-12-12_02-16:159).
 - [ ] **Pre-alignment dry-run (scratch branch, merge nothing)** —
       `gen-extern-signature` over 30 decorators, `library-linter`,
       `api-extractor`; produce remediation memo (T12, coverage memo T13).
 - [ ] **typespec.io third-party listing** — the "no" fallback; PR/issue to
       their docs (T10, README section T11).
+      (also from docs/status/2026-12-12_02-16:159).
 - [ ] **Release/upstream interplay** — flipped 2026-09-30: ship v1.0.0
       FIRST, then post the proposal ("adopt a proven 1.0" beats "beta seeking
       verdict"). Do not block the tag on D1.
