@@ -5,12 +5,15 @@
 **Origin CI at `48f4a99a`:** green, run 48421021913, all four jobs (`build-and-test`, `video-install`, `audit`, `format`)
 **Plan:** `docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`
 
+**Note 2026-12-16, added at the harvest:** most of what this report calls open, red or local has moved since. The C09 and C15 changes are on master (`e6d20d32`, `7071132d`, `3c913605`), every issue it lists as open is closed except #322 and #323, and the owner decisions of 2026-12-11 answered its three questions except the peer range one: Z.ai is the only provider, the channel copy stays, and 1.5.0 may ship once code and CHANGELOG are green. Release 1.5.0 was tagged on 2026-12-15 (`d102abf2`) and is staged; the approval on npmjs.com, finalize and the website deploy are open.
+
 ## Scope line
 
 This report covers the session that started on 2026-12-09 at 12:36 CET and ended at 01:03 on 2026-12-10. It reports only what this session did, what it left behind, and what it noticed on the way. Nothing in it was re-researched.
 
 ## Session timeline (CET)
 
+<!-- check-rows:ledger -->
 | Time | Event |
 | ---- | ----- |
 | 12:36 | Session start. origin/master `054efe31` red (six failing C08 tests), ci-alert issue #335 open |
@@ -27,6 +30,7 @@ This report covers the session that started on 2026-12-09 at 12:36 CET and ended
 
 ## a) FULLY DONE
 
+<!-- check-rows:ledger -->
 | Item | Evidence |
 | ---- | -------- |
 | **C08 · #316 importer infers `type: object`** | Source `fcca1ae7` (`src/importer/schema-adapter.ts`, 397 lines), test expectations `d69eae1d`, page `import-cli.md` bullet "Types on named schemas" and the rejected-input row. Pushed in `3d6ea26e`, CI green. #316 closed |
@@ -45,12 +49,12 @@ This report covers the session that started on 2026-12-09 at 12:36 CET and ended
 
 | Item | State | What is missing |
 | ---- | ----- | --------------- |
-| **C09 · #317 no fabricated text** | Done and green LOCALLY, not pushed: source `1da8f0c5` (`src/state-writers.ts`, `src/decorator-helpers.ts`, `src/builders/server-builder.ts`), test `test/compliance/no-fabricated-text.test.ts` (`ec188024`, four cases), three golden lines removed (`b0d03ee0`). Subset run: 108 files, 1126 tests, all pass | Full gate, push, close #317. `Server variable: <name>` in `src/builders/server-builder.ts:22` is a similar default and was not touched |
-| **C15 · #314 visibility warning** | Test written and red: `test/compliance/visibility-unmapped.test.ts` (`2c7c1e3b`), two of four cases fail | The source: diagnostic code `unmapped-visibility` in `src/lib.ts`, the report in `src/constraint-mapper.ts` (`applyConstraints`, lines 162 to 174, through `reportProgramDiagnostic` from `src/schema-ref.ts`), `test/unit/diagnostic-count.test.ts`, `pnpm run references:generate`, the mapping table in `website/src/content/docs/guides/schemas.md`. **The local tree is red right now** |
-| **C12 · #324 `--version`** | Prompt written, worker died before any edit | All of it |
-| **C07 release preflight** | Script exists; the only real run stopped at step 2 (local ahead of origin) | One real run on a synced tree; add the script to the AGENTS.md release checklist |
+| ~~**C09 · #317 no fabricated text**~~ done — pushed with `e6d20d32` (2026-12-10, the 21-10 report); #317 is closed (2026-12-12) and its entry is in the 1.5.0 section of `CHANGELOG.md` | ~~Done and green LOCALLY, not pushed: source `1da8f0c5` (`src/state-writers.ts`, `src/decorator-helpers.ts`, `src/builders/server-builder.ts`), test `test/compliance/no-fabricated-text.test.ts` (`ec188024`, four cases), three golden lines removed (`b0d03ee0`). Subset run: 108 files, 1126 tests, all pass~~ | ~~Full gate, push, close #317. `Server variable: <name>` in `src/builders/server-builder.ts:22` is a similar default and was not touched~~ |
+| ~~**C15 · #314 visibility warning**~~ done — the source is on master since `7071132d` and `c89dc9be` (2026-12-10), the clone fix at `3c913605`; #314 is closed | ~~Test written and red: `test/compliance/visibility-unmapped.test.ts` (`2c7c1e3b`), two of four cases fail~~ | ~~The source: diagnostic code `unmapped-visibility` in `src/lib.ts`, the report in `src/constraint-mapper.ts` (`applyConstraints`, lines 162 to 174, through `reportProgramDiagnostic` from `src/schema-ref.ts`), `test/unit/diagnostic-count.test.ts`, `pnpm run references:generate`, the mapping table in `website/src/content/docs/guides/schemas.md`. **The local tree is red right now**~~ |
+| ~~**C12 · #324 `--version`**~~ done at `baad475a` | ~~Prompt written, worker died before any edit~~ | ~~All of it~~ |
+| **C07 release preflight** **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row: the script exists since `c4f3a823`, the release contract in AGENTS.md names it since `6f33b2b4`, and whether it ran before the `v1.5.0` tag is not recorded (read 2026-12-16)** | Script exists; the only real run stopped at step 2 (local ahead of origin) | One real run on a synced tree; add the script to the AGENTS.md release checklist |
 | **C11 harvest** | Nothing harvested | `TODO_LIST.md` and `ROADMAP.md` do not know about anything done since 2026-12-05 |
-| **AGENTS.md** | Unchanged all session, now wrong in many places (see e) | Release state, deploy workflow, pnpm version, audit note, family versions, diagnostic count, fabricated text, importer type rule |
+| ~~**AGENTS.md**~~ done at `d2881ee5`, `6f33b2b4`, `60c44994`, `3b246e15`, `8a4629ca`, `3039a708`, `fb44ca50` (2026-12-12) | ~~Unchanged all session, now wrong in many places (see e)~~ | ~~Release state, deploy workflow, pnpm version, audit note, family versions, diagnostic count, fabricated text, importer type rule~~ |
 
 ## c) NOT STARTED
 
@@ -97,49 +101,49 @@ This report covers the session that started on 2026-12-09 at 12:36 CET and ended
 
 | # | Task | Size | Tier | Value |
 | - | ---- | ---- | ---- | ----- |
-| 1 | Apply the C15 source change (diagnostic, report, count test, references, schema guide), full gate, push together with C09, close #314 and #317 | S | High | Correctness |
-| 2 | Close #315 with a one-line comment | XS | High | Hygiene |
-| 3 | CHANGELOG.md: Unreleased entries for the importer type inference, `info.description`, no fabricated text, peer range `^1.18.0`, options page, preflight, CI jobs | S | High | Release |
-| 4 | AGENTS.md correction pass: the nine false claims listed in d)3, the preflight script in the release checklist, the worker rule (red work stays outside the tree) | S | High | Memory |
-| 5 | C12 · #324 `--version`: `src/importer/cli.ts`, Options table row, `test/importer/cli.test.ts` | S | Medium | CLI |
-| 6 | C12 · #329: `normalized-value` warning for a rewritten `--namespace`; one sentence each for `ENOENT`, `EISDIR`, `EACCES`; no raw bytes in the YAML error | S | Medium | CLI |
-| 7 | `#332` parameters as messages: decide the rule (parameters are the operation's messages, the return type is the reply), tests, quick start and README | M | High | Correctness |
-| 8 | C14 · #313: stop copying operation documentation onto the channel, regression test, remove the importer warning; needs the answer to question 2 | M | Medium | Honesty |
-| 9 | `nix fmt` and check whether the realworld golden churn disappears; if not, revert that one file | XS | Medium | Hygiene |
-| 10 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: every C-task done, the nine §f items of the 02-27 report and the nine of this report | S | Medium | Docs |
-| 11 | Annotate the "17 tar dismissals" error in the 02-27 report (16 plus minimatch) | XS | Low | Docs |
-| 12 | C10 · #326: FAQ converter note and comparison answer; `docs/DOMAIN_LANGUAGE.md` importer terms; ADR 0003 status; nullable `@encode` note; FEATURES.md indexer rule; date-stamped comparison tables; README heading "30 Decorators" to 32 | S each | Medium | Docs |
-| 13 | Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (42 today) | XS | Low | Docs |
-| 14 | C13 · #322: fix the two spacing findings, then one report per worker: annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table | M × 23 | Medium | Docs |
-| 15 | One real `pnpm run release:preflight` on a synced tree | XS | Medium | Release |
-| 16 | C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts` | M | Medium | Importer |
-| 17 | C18 · #327: `examples/imported-spec/` wired into `check-examples` | S | Low | Adoption |
-| 18 | C19 · #318: RFC for messages that share one payload model | M | Low | Modelling |
-| 19 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` | S | Low | Website |
-| 20 | Version bump to 1.5.0, website changelog and FAQ, tag, stage, approval, finalize, deploy | M | High | Release |
-| 21 | Dependabot: confirm a new grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp; deliberate bump pass (C30.1) | S | Low | Toolchain |
-| 22 | C21 website QA A (`.ico` fallback, manifest, `og.png`, llms anchor noise) | S × 7 | Low | Site |
-| 23 | C22 website QA B (package-manager tabs, copy page, JSON-LD, visual QA) | S × 8 | Low | Site |
-| 24 | C23 Lighthouse budgets to measured scores | S | Low | Site |
-| 25 | C24 `scripts/check-live-headers.mjs` as the last deploy step | S | Low | Deploy |
-| 26 | C25 hero contract tests | S | Low | Landing |
-| 27 | C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions | S × 6 | Low | Tests |
-| 28 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators (TODO:405 remainder) | S × 9 | Low | Tests |
-| 29 | C28 mutation audit, exit-zero flake, numeric `info.version` probe | S × 3 | Low | Tests |
-| 30 | C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire | S × 5 | Low | Toolchain |
-| 31 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts | S × 6 | Low | Contributors |
-| 32 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint | S × 4 | Low | Repo |
-| 33 | C33 cross-repository items (BuildFlow upstream, crush-config lessons, SKILLS items) | S × 6 | Low | Fleet |
-| 34 | C34 baseline evidence against `tsp-asyncapi` | M | Low | Ecosystem |
-| 35 | C35 proposal on microsoft/typespec#2463 | S | Low | Ecosystem |
-| 36 | C36 response watch, demo spec, typespec.io listing | M | Low | Ecosystem |
-| 37 | C37 owner decisions in one sitting | S | Direction | Owner |
+| ~~1~~ | ~~Apply the C15 source change (diagnostic, report, count test, references, schema guide), full gate, push together with C09, close #314 and #317~~ done — the C15 source reached master with `7071132d` and `c89dc9be` (2026-12-10) and the clone fix at `3c913605`; the 21-10 and 2026-12-12 reports record the green gate and the push, and #314 and #317 are closed | ~~S~~ | ~~High~~ | ~~Correctness~~ |
+| ~~2~~ | ~~Close #315 with a one-line comment~~ done — CLOSED on GitHub since 2026-12-12 02:45 UTC, with a closing comment (#315) | ~~XS~~ | ~~High~~ | ~~Hygiene~~ |
+| ~~3~~ | ~~CHANGELOG.md: Unreleased entries for the importer type inference, `info.description`, no fabricated text, peer range `^1.18.0`, options page, preflight, CI jobs~~ done — the entries stand in the 1.5.0 section of `CHANGELOG.md` on master, read 2026-12-16: the importer type inference, the info.description fallback, the texts nobody wrote, the peer range 1.18, the emitter options page, the preflight script and the CI jobs | ~~S~~ | ~~High~~ | ~~Release~~ |
+| ~~4~~ | ~~AGENTS.md correction pass: the nine false claims listed in d)3, the preflight script in the release checklist, the worker rule (red work stays outside the tree)~~ done at `d2881ee5`, `6f33b2b4`, `60c44994`, `3b246e15`, `8a4629ca`, `3039a708`, `fb44ca50` | ~~S~~ | ~~High~~ | ~~Memory~~ |
+| ~~5~~ | ~~C12 · #324 `--version`: `src/importer/cli.ts`, Options table row, `test/importer/cli.test.ts`~~ done at `baad475a` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
+| ~~6~~ | ~~C12 · #329: `normalized-value` warning for a rewritten `--namespace`; one sentence each for `ENOENT`, `EISDIR`, `EACCES`; no raw bytes in the YAML error~~ done at `e4e7f884`, `54d719cc`, `9d365653` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
+| ~~7~~ | ~~`#332` parameters as messages: decide the rule (parameters are the operation's messages, the return type is the reply), tests, quick start and README~~ done at `ab1c74f2`, `73d74066` | ~~M~~ | ~~High~~ | ~~Correctness~~ |
+| ~~8~~ | ~~C14 · #313: stop copying operation documentation onto the channel, regression test, remove the importer warning; needs the answer to question 2~~ **Won't implement — decision 3 of 2026-12-11 keeps the copy; the behaviour is locked by `test/compliance/doc-propagation.test.ts` and stated in the decorators guide at `e3a31842`, and #313 is closed as not planned.** | ~~M~~ | ~~Medium~~ | ~~Honesty~~ |
+| ~~9~~ | ~~`nix fmt` and check whether the realworld golden churn disappears; if not, revert that one file~~ done — the 21-10 report records that `nix fmt` turned the realworld golden file back and that its diff against `48f4a99a` is empty (commits `70f7d3c8`, `9a5610b5`, `1f488262`) | ~~XS~~ | ~~Medium~~ | ~~Hygiene~~ |
+| 10 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: every C-task done, the nine §f items of the 02-27 report and the nine of this report **→ the C-tasks and the section f rows of the 01-03, 21-10 and 2026-12-12 reports are harvested (2026-12-15 and 2026-12-16); the 46 rows of the 02-27 report still have no verdict and wait for their own round under issue #322** <!-- fresh:skip: the 02-27 report is tracked under GitHub issue #322, open --> | S | Medium | Docs |
+| ~~11~~ | ~~Annotate the "17 tar dismissals" error in the 02-27 report (16 plus minimatch)~~ done at `8b5efee5` | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
+| ~~12~~ | ~~C10 · #326: FAQ converter note and comparison answer; `docs/DOMAIN_LANGUAGE.md` importer terms; ADR 0003 status; nullable `@encode` note; FEATURES.md indexer rule; date-stamped comparison tables; README heading "30 Decorators" to 32~~ done at `203347dc`, `2d10148e`, `8fdc2232`, `35187c87`, `fb627447`, `3c779a35`, `7d245ce0`, `b4732e3a`, `4753aa61` | ~~S each~~ | ~~Medium~~ | ~~Docs~~ |
+| ~~13~~ | ~~Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (42 today)~~ done at `67e6a756` | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
+| 14 | C13 · #322: fix the two spacing findings, then one report per worker: annotate, `check-rows --strict`, banner, `git mv`, manifest row, README table **→ tracked as issue #322, which is open; the harvest runs one bounded round at a time, and this report was harvested on 2026-12-16** <!-- fresh:skip: tracked as GitHub issue #322, open --> | M × 23 | Medium | Docs |
+| 15 | One real `pnpm run release:preflight` on a synced tree **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row: the script has existed since `c4f3a823`, and whether it ran before the `v1.5.0` tag is not recorded** | XS | Medium | Release |
+| ~~16~~ | ~~C17 · #319 and #328: `@channel(address, id)` from the importer, same-address channels, split `schema-adapter.ts` and `graph.ts`~~ done at `68246deb`, `a29bb2eb`, `b2d4bdd8` | ~~M~~ | ~~Medium~~ | ~~Importer~~ |
+| ~~17~~ | ~~C18 · #327: `examples/imported-spec/` wired into `check-examples`~~ done at `1810b4d9` | ~~S~~ | ~~Low~~ | ~~Adoption~~ |
+| ~~18~~ | ~~C19 · #318: RFC for messages that share one payload model~~ done at `e10954b7`, `d62771ca` | ~~M~~ | ~~Low~~ | ~~Modelling~~ |
+| 19 | C20 · #323: bump `go-finding-src` in `md-go-validator`, then `nix flake update md-go-validator` **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row: issue #323 is open and needs the owner** | S | Low | Website |
+| 20 | Version bump to 1.5.0, website changelog and FAQ, tag, stage, approval, finalize, deploy **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row: `v1.5.0` is tagged on `d102abf2` and staged; the approval on npmjs.com, finalize and the website deploy are open** | M | High | Release |
+| 21 | Dependabot: confirm a new grouped PR replaces #309 for eslint, oxlint, typescript-eslint, starlight, sharp; deliberate bump pass (C30.1) **→ routed to TODO_LIST.md §Dependency & Toolchain Refresh, the "Re-attempt the reverted minor bumps as ONE verified pass" row: the grouped pull request exists (#348, opened 2026-12-14, still open) and the deliberate bump pass is still open** | S | Low | Toolchain |
+| ~~22~~ | ~~C21 website QA A (`.ico` fallback, manifest, `og.png`, llms anchor noise)~~ done — the manifest id and scope are on master since `5d110d13`, the compressed social image at `19a5cec9`, the LLM anchor fix at `15500b1a` and `f65a3c22`; the `.ico` fallback was decided against on 2026-12-14, evergreen browsers only | ~~S × 7~~ | ~~Low~~ | ~~Site~~ |
+| 23 | C22 website QA B (package-manager tabs, copy page, JSON-LD, visual QA) **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row, next to the copy page, JSON-LD, visual QA and playground browser rows** | S × 8 | Low | Site |
+| ~~24~~ | ~~C23 Lighthouse budgets to measured scores~~ done at `3b2f66f7`, `b110324e` | ~~S~~ | ~~Low~~ | ~~Site~~ |
+| ~~25~~ | ~~C24 `scripts/check-live-headers.mjs` as the last deploy step~~ done at `90097a11` | ~~S~~ | ~~Low~~ | ~~Deploy~~ |
+| ~~26~~ | ~~C25 hero contract tests~~ done at `dd83b681`, `37cabf52` | ~~S~~ | ~~Low~~ | ~~Landing~~ |
+| ~~27~~ | ~~C26 test-suite A: negative proof for P7 and P8, golden locks for unknown and nullable unions~~ done — the negative proofs for P7 and P8, the order assertion and the golden locks for unknown and nullable unions landed at `0b189d64` (2026-12-14); the coverage trend note was decided against as a standing task, the gate prints the average on every run | ~~S × 6~~ | ~~Low~~ | ~~Tests~~ |
+| 28 | C27 test-suite B: `Status[]`, `Map<T>`, `Set<T>`, `./shared` end-to-end, parameter generators (TODO:405 remainder) **→ routed to TODO_LIST.md §Test-Suite Integrity, the "Type-mapping tests for enum arrays" row; landed on master are the shared entry test at `422cf662`, the http-route fallback at `acb47fd8` and the both-emitters check at `ee8f816f`** | S × 9 | Low | Tests |
+| 29 | C28 mutation audit, exit-zero flake, numeric `info.version` probe **→ routed to TODO_LIST.md §Test-Suite Integrity, the "Audit all `extractValue`/`refOrFallback` consumers for in-place" row; the exit-zero flake row was decided as NOT-DO pending evidence, and the numeric `info.version` probe has its own row** | S × 3 | Low | Tests |
+| ~~30~~ | ~~C29 toolchain guards: `packageManager` pin, retire `tsx`, `minimumReleaseAgeExclude` tripwire~~ done at `afa08d28`, `7ad9242d` | ~~S × 5~~ | ~~Low~~ | ~~Toolchain~~ |
+| 31 | C31 documentation refresh: ROADMAP to the 1.4 era, CONTRIBUTING, derived counts **→ routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row, next to the CONTRIBUTING refresh and the typed test counts rows; the Current State of the roadmap was refreshed with the 1.5.0 release documents at `8cd17567`** | S × 6 | Low | Contributors |
+| 32 | C32 hygiene sweeps: lychee, knip, nix-checker, gitleaks, codespell, markdownlint **→ routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row, next to the nix-checker row; the lychee triage and the gitleaks, codespell and markdownlint sweep landed at `1a2fbc11`** | S × 4 | Low | Repo |
+| 33 | C33 cross-repository items (BuildFlow upstream, crush-config lessons, SKILLS items) **→ routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row and its eight sibling rows** | S × 6 | Low | Fleet |
+| ~~34~~ | ~~C34 baseline evidence against `tsp-asyncapi`~~ done at `612c1f96` | ~~M~~ | ~~Low~~ | ~~Ecosystem~~ |
+| 35 | C35 proposal on microsoft/typespec#2463 **→ routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row** | S | Low | Ecosystem |
+| 36 | C36 response watch, demo spec, typespec.io listing **→ routed to TODO_LIST.md §Upstream Adoption, the "14-day response watch → D1 verdict" row, next to the killer demo spec and the typespec.io listing rows** | M | Low | Ecosystem |
+| 37 | C37 owner decisions in one sitting **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row** | S | Direction | Owner |
 
 ## g) Questions I can not answer myself
 
-1. **Fallback provider.** When Z.ai returns its five-hour limit (three times in five days now), which provider and model may workers use, which may I use, and is there a budget ceiling? Until answered, the queue stops for hours every time.
-2. **Channel documentation (C14 · #313).** Removing the implicit copy leaves the emitter unable to document a channel at all. May I add three decorators on the operation that declares the channel, `@channelDoc("...")`, `@channelSummary("...")` and `@channelTags([...])`, mirroring the core `@doc`, `@summary` and `@tags`, with an error when two operations declare different values for one channel? Or should the implicit copy stay?
-3. **Release 1.5.0.** The plan lets 1.5.0 wait for a green docs-gates battery (23 reports to annotate and archive). May 1.5.0 ship as soon as the code items are green, with the archive loop continuing after? And do you accept the narrowed compiler peer range `^1.18.0` in a minor release?
+1. ~~**Fallback provider.** When Z.ai returns its five-hour limit (three times in five days now), which provider and model may workers use, which may I use, and is there a budget ceiling? Until answered, the queue stops for hours every time.~~ done — settled on 2026-12-11 by decision 5: Z.ai only
+2. ~~**Channel documentation (C14 · #313).** Removing the implicit copy leaves the emitter unable to document a channel at all. May I add three decorators on the operation that declares the channel, `@channelDoc("...")`, `@channelSummary("...")` and `@channelTags([...])`, mirroring the core `@doc`, `@summary` and `@tags`, with an error when two operations declare different values for one channel? Or should the implicit copy stay?~~ done — settled on 2026-12-11 by decision 3: the copy stays, it is stated in the decorators guide at `e3a31842`, and #313 is closed as not planned
+3. **Release 1.5.0.** The plan lets 1.5.0 wait for a green docs-gates battery (23 reports to annotate and archive). May 1.5.0 ship as soon as the code items are green, with the archive loop continuing after? And do you accept the narrowed compiler peer range `^1.18.0` in a minor release? **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row: the first part is settled by decision 4 of 2026-12-11 (1.5.0 ships once code and CHANGELOG are green); whether the owner accepts the narrowed compiler peer range is not answered**
 
 ## State to hand over
 
