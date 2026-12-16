@@ -503,9 +503,14 @@ What remains is the gated release chain and the tail:
       `test/realworld/golden/livesession-xyd.json`. `toMatchFileSnapshot`
       with `vitest run -u` would lock the text and give one update path;
       check first which files are abridged by hand.
-- [ ] Audit all `extractValue`/`refOrFallback` consumers for in-place
+- [x] ~~Audit all `extractValue`/`refOrFallback` consumers for in-place
       mutation of framework-interned schemas
-      (docs/status/2026-08-22_00-17:73).
+      (docs/status/2026-08-22_00-17:73).~~ DONE (2026-12-16): two mutation
+      sites only, `declareSchema` on a fresh container and
+      `propertyToSchema` on a shallow clone; every consumer of
+      `extractValue` places its result into a fresh container. Locked by
+      "keeps a property's constraint and doc to itself when the type is
+      shared" (`test/compliance/type-mapping-completeness.test.ts`).
 - [x] ~~Root-cause the transient `bun test` / vitest exit-with-zero-failures
       (suspected worker/coverage race; last observed 2026-09-13 once in
       `vitest run test/golden/` — immediate re-run passed). The defensive

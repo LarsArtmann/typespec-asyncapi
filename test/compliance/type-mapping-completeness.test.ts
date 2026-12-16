@@ -355,6 +355,38 @@ describe("comprehensive type mapping through compilation", () => {
       expect(props.documented!.description).toBe("Documented value");
       expect(props.plain!.description).toBeUndefined();
     });
+
+    it("keeps a property's constraint and doc to itself when the type is shared", async () => {
+      // The framework interns the schema of one type once.
+      // Two properties of that type must not see each other's decorators.
+      const doc = await compileAndValidateOrThrow(`
+        namespace Test;
+        alias Literal = { a: string };
+        model Event {
+          @minItems(1)
+          @doc("At least one tag")
+          tags: string[];
+          plain: string[];
+          @doc("Documented literal")
+          documented: Literal;
+          plainLiteral: Literal;
+        }
+        @channel("events")
+        op publish(): Event;
+      `);
+      const props = getSchema(doc, "Event").properties!;
+      expect(props.tags!.minItems).toBe(1);
+      expect(props.tags!.description).toBe("At least one tag");
+      expect(props.plain!.minItems).toBeUndefined();
+      expect(props.plain!.description).toBeUndefined();
+      expect(props.documented!.description).toBe("Documented literal");
+      expect(props.plainLiteral!.description).toBeUndefined();
+      expect(asJsonSchema(props.plainLiteral, "plainLiteral")).toStrictEqual({
+        type: "object",
+        properties: { a: { type: "string" } },
+        required: ["a"],
+      });
+    });
   });
 
   describe("tuple types", () => {

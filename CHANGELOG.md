@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A regression test keeps a property's constraint and doc to itself when two
+  properties share one type: the emitter clones a shared schema before it
+  applies a property's decorators, and the test fails when that clone is
+  removed.
 - `semver` is overridden to `^7.8.6` (GHSA-rfgr-cjwv-66j6, ReDoS in range
   parsing). `@typespec/compiler` pins 7.8.5 exactly; 7.8.6 is the first
   patched version. The override reaches the development tree only.
