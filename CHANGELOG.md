@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A channel cannot be keyed by whitespace only or by a string with a line
+  break (#359). `@channel("   ")` reports `missing-channel-path` with
+  `Operation 'publish' has a @channel address of whitespace only. Give the
+channel a real address.`, and a control character in the address or in the
+  ID reports `invalid-channel-id` and names the code point, for example
+  `U+000A`. Both used to become the channel key of the document with no
+  diagnostic. An ID with spaces stays allowed.
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

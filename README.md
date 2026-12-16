@@ -172,7 +172,7 @@ The importer accepts local AsyncAPI 3.1 YAML or JSON and writes `imported/main.t
 | `@publish` / `@subscribe`      | Operation | Marks operation as send / receive         |
 | `@reply(replyModel, address?)` | Operation | Operation reply with message reference    |
 
-`@channel` uses the address as the channel ID when the second argument is omitted. Use distinct IDs to describe connections at the same address with different handshake bindings, such as `@channel("/v1/realtime", "conversation")` and `@channel("/v1/realtime", "transcription")`. Reuse an ID to pair send and receive operations at the same address. Empty IDs or conflicting addresses for one ID are reported as errors.
+`@channel` uses the address as the channel ID when the second argument is omitted. Use distinct IDs to describe connections at the same address with different handshake bindings, such as `@channel("/v1/realtime", "conversation")` and `@channel("/v1/realtime", "transcription")`. Reuse an ID to pair send and receive operations at the same address. Empty IDs, conflicting addresses for one ID, an address of whitespace only and a control character in the address or the ID are reported as errors; an ID may contain spaces.
 
 **Servers**
 
