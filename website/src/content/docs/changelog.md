@@ -88,7 +88,7 @@ The full changelog lives in the repository:
 | Decorators  | 32                                                                   |
 | Diagnostics | 45 codes (26 error + 19 warning)                                     |
 | Protocols   | 22 (bindings auto-generated from `@asyncapi/specs`)                  |
-| Examples    | 16 runnable projects, all CI-validated                               |
+| Examples    | 17 runnable projects, all CI-validated                               |
 | Output      | Validates against official AsyncAPI 3.1.0 JSON Schema                |
 
 ## Where to go next

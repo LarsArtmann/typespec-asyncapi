@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `examples/unknown-payload`: an `unknown` payload as a message and as a
+  property, emitted as `{}`, the schema that accepts every value. Its README
+  states when to use `unknown` and what a consumer must do with such a
+  payload.
+
 ### Changed
 
 - `semver` is overridden to `^7.8.6` (GHSA-rfgr-cjwv-66j6, ReDoS in range

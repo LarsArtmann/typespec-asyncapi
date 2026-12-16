@@ -55,7 +55,7 @@ Tests run via vitest, but coverage runs via `bun test --coverage`: the TypeSpec 
 - `src/` — the emitter (schema generation, document builders, decorators, validation)
 - `lib/main.tsp` — the TypeSpec library surface (32 decorators, `EmitterOptions` model)
 - `test/` — compliance, golden, property, integration, e2e, realworld suites
-- `examples/` — 16 runnable examples, all CI-validated
+- `examples/` — 17 runnable examples, all CI-validated
 - `website/` — this documentation site (Astro + Starlight)
 
 ## Releasing

@@ -15,14 +15,15 @@ Each directory is a self-contained TypeSpec project that compiles with the local
 
 ## More examples
 
-| Example                                                                         | What it shows                                                                    |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`simple`](./simple/) / [`smoke`](./smoke/) / [`basic-events`](./basic-events/) | Minimal getting-started specs (custom `output-file`, `include-source-info`)      |
-| [`kafka`](./kafka/)                                                             | Kafka bindings with a schema-keyed payload                                       |
-| [`multi-channel`](./multi-channel/)                                             | Multiple channels sharing models                                                 |
-| [`comprehensive-protocols`](./comprehensive-protocols/)                         | Many protocols in one document                                                   |
-| [`advanced`](./advanced/)                                                       | Advanced decorator combinations                                                  |
-| [`real-world`](./real-world/)                                                   | Four realistic multi-file event systems (HTTP, Kafka, WebSocket, multi-protocol) |
+| Example                                                                         | What it shows                                                                                               |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`simple`](./simple/) / [`smoke`](./smoke/) / [`basic-events`](./basic-events/) | Minimal getting-started specs (custom `output-file`, `include-source-info`)                                 |
+| [`kafka`](./kafka/)                                                             | Kafka bindings with a schema-keyed payload                                                                  |
+| [`multi-channel`](./multi-channel/)                                             | Multiple channels sharing models                                                                            |
+| [`unknown-payload`](./unknown-payload/)                                         | An `unknown` payload: the message and the property are emitted as `{}`, the schema that accepts every value |
+| [`comprehensive-protocols`](./comprehensive-protocols/)                         | Many protocols in one document                                                                              |
+| [`advanced`](./advanced/)                                                       | Advanced decorator combinations                                                                             |
+| [`real-world`](./real-world/)                                                   | Four realistic multi-file event systems (HTTP, Kafka, WebSocket, multi-protocol)                            |
 
 ## Run the examples
 

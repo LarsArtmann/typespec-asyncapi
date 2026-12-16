@@ -294,8 +294,10 @@ What remains is the gated release chain and the tail:
 - [ ] Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
       to pnpm + Vitest (Bun stays for coverage)
       (docs/status/2026-07-22_03-46:267).
-- [ ] Add an unknown-payload runnable example documenting the
-      unconstrained-schema semantics (docs/status/2026-08-22_00-17:99).
+- [x] ~~Add an unknown-payload runnable example documenting the
+      unconstrained-schema semantics (docs/status/2026-08-22_00-17:99).~~
+      DONE: `examples/unknown-payload` (2026-12-16), compiled by
+      `pnpm run check-examples`.
 - [ ] Refresh ROADMAP to the current era — Current State exists but no
       1.2.0-era mentions yet; upstream-watch section references #12105
       (docs/status/2026-10-03_16-48:53,128).

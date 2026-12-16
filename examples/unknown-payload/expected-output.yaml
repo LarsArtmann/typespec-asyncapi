@@ -1,0 +1,63 @@
+asyncapi: 3.1.0
+info:
+  title: Generated API
+  version: 1.0.0
+servers:
+  broker:
+    host: "{env}.broker.example.com"
+    protocol: mqtt
+    variables:
+      env:
+        default: staging
+        description: Deployment environment
+channels:
+  device/heartbeat:
+    address: device/heartbeat
+    messages:
+      receiveHeartbeat:
+        $ref: "#/components/messages/receiveHeartbeat"
+  device/envelope:
+    address: device/envelope
+    messages:
+      Envelope:
+        $ref: "#/components/messages/Envelope"
+operations:
+  receiveHeartbeat:
+    action: receive
+    channel:
+      $ref: "#/channels/device~1heartbeat"
+    messages:
+      - $ref: "#/channels/device~1heartbeat/messages/receiveHeartbeat"
+  receiveEnvelope:
+    action: receive
+    channel:
+      $ref: "#/channels/device~1envelope"
+    messages:
+      - $ref: "#/channels/device~1envelope/messages/Envelope"
+components:
+  messages:
+    receiveHeartbeat:
+      name: receiveHeartbeat
+      contentType: application/json
+      title: receiveHeartbeat
+      payload: {}
+    Envelope:
+      name: Envelope
+      contentType: application/json
+      title: Envelope
+      payload:
+        $ref: "#/components/schemas/Envelope"
+  schemas:
+    Envelope:
+      properties:
+        deviceId:
+          type: string
+        sentAt:
+          format: date-time
+          type: string
+        payload: {}
+      type: object
+      required:
+        - deviceId
+        - sentAt
+        - payload

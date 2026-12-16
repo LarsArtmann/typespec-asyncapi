@@ -26,7 +26,7 @@ AsyncAPI 3.1 document into TypeSpec. `@encodedName`, `@jsonSchemaExtension`,
 `@extension`, and `asyncapi-id` are supported. `@typespec/versioning` is
 integrated for `info.version`. Mixed programs (REST via
 `@typespec/http`/openapi3 + events via this emitter) get
-route-table-based ownership with signaled exclusions. **16 runnable
+route-table-based ownership with signaled exclusions. **17 runnable
 examples** compile clean in CI (`pnpm run check-examples`), and two
 fast-check property suites lock emitter invariants. Test and coverage
 figures are derived at every website build (`website/src/data/stats.ts`)

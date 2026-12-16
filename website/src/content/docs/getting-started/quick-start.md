@@ -135,4 +135,4 @@ The Kafka binding is auto-versioned (`bindingVersion: 0.5.0`), field-validated, 
 - [Decorators](/guides/decorators/) — the full 30-decorator reference
 - [Schema Generation](/guides/schemas/) — scalars, constraints, unions, generics
 - [Security](/guides/security/) — OAuth2, API keys, SASL schemes
-- [Examples in the repo](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples) — 16 runnable examples, all CI-validated
+- [Examples in the repo](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples) — 17 runnable examples, all CI-validated
