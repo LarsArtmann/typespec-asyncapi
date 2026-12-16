@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `semver` is overridden to `^7.8.6` (GHSA-rfgr-cjwv-66j6, ReDoS in range
+  parsing). `@typespec/compiler` pins 7.8.5 exactly; 7.8.6 is the first
+  patched version. The override reaches the development tree only.
+
 ### Fixed
 
 - A channel cannot be keyed by whitespace only or by a string with a line
