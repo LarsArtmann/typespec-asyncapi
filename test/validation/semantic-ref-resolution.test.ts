@@ -18,6 +18,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { compileAsyncAPI } from "../utils/test-helpers.js";
+import { asJsonSchema } from "../utils/type-guards.js";
 
 const examplesRoot = join(import.meta.dirname, "..", "..", "examples");
 
@@ -152,9 +153,14 @@ describe("semantic Validation: $ref Resolution", () => {
         }
       }
 
-      // Component message payloads must reference schemas
-      for (const [, msg] of Object.entries<any>(componentMessages)) {
+      // Component message payloads must reference a schema or be an inline schema
+      for (const [msgId, msg] of Object.entries<any>(componentMessages)) {
         const payloadRef = msg?.payload?.$ref;
+        if (payloadRef === undefined) {
+          // An inline payload (an array, a scalar, a record or `unknown`) is a schema of its own.
+          asJsonSchema(msg?.payload, `payload of message ${msgId}`);
+          continue;
+        }
         expect(payloadRef).toMatch(/^#\/components\/schemas\//);
         const schemaId = unescapeRefToken(
           payloadRef.replace("#/components/schemas/", ""),

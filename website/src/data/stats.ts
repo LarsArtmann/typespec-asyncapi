@@ -6,7 +6,7 @@ export const stats = {
   "protocols": 22,
   "bindings": 19,
   "diagnostics": 45,
-  "examples": 16,
+  "examples": 17,
   "complianceTests": 466
 } as const;
 
