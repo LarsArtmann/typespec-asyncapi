@@ -91,12 +91,14 @@ export const $lib = createTypeSpecLibrary({
     "missing-channel-path": {
       messages: {
         default: paramMessage`Operation '${"operationName"}' missing @channel decorator path.`,
+        blank: paramMessage`Operation '${"operationName"}' has a @channel address of whitespace only. Give the channel a real address.`,
       },
       severity: "error",
     },
     "invalid-channel-id": {
       messages: {
         default: paramMessage`@channel on operation '${"operationName"}' must use a non-empty channel ID.`,
+        "control-character": paramMessage`@channel on operation '${"operationName"}' has a control character (${"codePoint"}) in its ${"field"}. Remove it: the ${"field"} becomes a channel key in the document.`,
       },
       severity: "error",
     },

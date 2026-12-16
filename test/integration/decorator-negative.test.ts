@@ -131,6 +131,48 @@ describe("decorator negative tests: @channel", () => {
       hasDiagnostic(result.diagnostics, "missing-channel-path"),
     ).toBeFalsy();
   });
+
+  it("reports missing-channel-path for an address of whitespace only", async () => {
+    const result = await compileAsyncAPI(`
+      namespace Test;
+      model Event { id: string; }
+      @channel("   ") op publish(): Event;
+    `);
+    const diagnostic = result.diagnostics.find(
+      (d) => d.code === `${LIB_PREFIX}/missing-channel-path`,
+    );
+    expect(diagnostic?.message).toBe(
+      "Operation 'publish' has a @channel address of whitespace only. Give the channel a real address.",
+    );
+  });
+
+  it("reports invalid-channel-id for a control character in the address or the ID", async () => {
+    const result = await compileAsyncAPI(`
+      namespace Test;
+      model Event { id: string; }
+      @channel("eve\\nnts") op breakAddress(): Event;
+      @channel("events", "a\\tb") op breakId(): Event;
+    `);
+    const messages = result.diagnostics
+      .filter((d) => d.code === `${LIB_PREFIX}/invalid-channel-id`)
+      .map((d) => d.message);
+    expect(messages).toStrictEqual([
+      "@channel on operation 'breakAddress' has a control character (U+000A) in its address. Remove it: the address becomes a channel key in the document.",
+      "@channel on operation 'breakId' has a control character (U+0009) in its ID. Remove it: the ID becomes a channel key in the document.",
+    ]);
+  });
+
+  it("accepts an ID that contains spaces", async () => {
+    const result = await compileAsyncAPI(`
+      namespace Test;
+      model Event { id: string; }
+      @channel("events", "my id") op publish(): Event;
+    `);
+    expect(hasDiagnostic(result.diagnostics, "invalid-channel-id")).toBeFalsy();
+    expect(
+      hasDiagnostic(result.diagnostics, "missing-channel-path"),
+    ).toBeFalsy();
+  });
 });
 
 describe("decorator negative tests: @protocol", () => {

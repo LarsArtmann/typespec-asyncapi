@@ -51,18 +51,58 @@ import type { BindingTargetKind } from "./constants/binding-versions.js";
 
 // === DECORATORS ===
 
+/** The code point of the first control character (C0 or DEL), which must not reach a channel key. */
+function controlCodePointOf(value: string): number | undefined {
+  for (let index = 0; index < value.length; index += 1) {
+    const codePoint = value.codePointAt(index);
+    if (codePoint !== undefined && (codePoint < 32 || codePoint === 127)) {
+      return codePoint;
+    }
+  }
+  return undefined;
+}
+
+/** `U+000A` for a code point. */
+function codePointLabel(codePoint: number): string {
+  return `U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
 export function $channel(
   context: DecoratorContext,
   target: Operation,
   path: string,
   id?: string,
 ): void {
-  if (!path || id === "") {
-    const code = path ? "invalid-channel-id" : "missing-channel-path";
-    reportDiagnostic(context, code, target, {
-      operationName: target.name,
-    });
+  const format = { operationName: target.name };
+  if (!path || path.trim() === "") {
+    reportDiagnostic(
+      context,
+      "missing-channel-path",
+      target,
+      format,
+      path ? "blank" : "default",
+    );
     return;
+  }
+  if (id === "") {
+    reportDiagnostic(context, "invalid-channel-id", target, format);
+    return;
+  }
+  for (const [field, value] of [
+    ["address", path],
+    ["ID", id ?? ""],
+  ] as const) {
+    const codePoint = controlCodePointOf(value);
+    if (codePoint !== undefined) {
+      reportDiagnostic(
+        context,
+        "invalid-channel-id",
+        target,
+        { ...format, field, codePoint: codePointLabel(codePoint) },
+        "control-character",
+      );
+      return;
+    }
   }
   storeChannelState(context.program, target, path, id);
 }

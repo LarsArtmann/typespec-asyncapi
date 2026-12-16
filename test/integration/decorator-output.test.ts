@@ -125,6 +125,16 @@ describe("decorator Output: channel identity", () => {
       '@channel("first", "shared") op first(): Event; @channel("second", "shared") op second(): Event;',
       "conflicting-channel-address",
     ],
+    [
+      "an address of whitespace only",
+      '@channel("   ") op receive(): Event;',
+      "missing-channel-path",
+    ],
+    [
+      "an address with a line break",
+      String.raw`@channel("eve\nnts") op receive(): Event;`,
+      "invalid-channel-id",
+    ],
   ])("rejects %s", async (_, source, code) => {
     const result = await compileAsyncAPI(`
       model Event { id: string; }
@@ -135,6 +145,17 @@ describe("decorator Output: channel identity", () => {
         .filter((d) => d.severity === "error")
         .map((d) => d.code),
     ).toContain(`@lars-artmann/typespec-asyncapi/${code}`);
+  });
+});
+
+describe("decorator Output: channel IDs", () => {
+  it("keeps an ID that contains spaces", async () => {
+    const doc = await compileAndGetDoc(`
+      model Event { id: string; }
+      @channel(" events ", "my id") op receive(): Event;
+    `);
+    expect(Object.keys(doc.channels)).toStrictEqual(["my id"]);
+    expect(doc.channels["my id"].address).toBe(" events ");
   });
 });
 
