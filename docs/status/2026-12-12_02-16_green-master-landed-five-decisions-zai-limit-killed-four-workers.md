@@ -7,12 +7,15 @@
 
 **Note 2026-12-15, added at the harvest:** three statements below are out of date. Every issue this report lists as open is closed now except #322 and #323, including the importer half of #318 (`d62771ca`). The scratch worktrees `tsa-csswhat`, `tsa-c12`, `tsa-changelog` and `tsa-332` no longer exist, and `tsa-agents-probe` is a directory there that `git worktree list` does not know. Release 1.5.0 is still not cut.
 
+**Note 2026-12-16:** the release moved after the note above was written. `v1.5.0` is tagged on `d102abf2` (2026-12-15) and release run 49629483875 staged the package; the owner approval on npmjs.com, finalize and the website deploy are open, so rows 18 and 19 keep their arrow.
+
 ## Scope line
 
 This report covers one manager session. It reports what the session did, what it left behind and what it noticed on the way. Nothing else was re-researched. The docs-gates battery was run once, read-only, and not acted upon.
 
 ## Owner decisions of 2026-12-11 (given through the question tool; binding until changed)
 
+<!-- check-rows:ledger -->
 | # | Question | Decision |
 | - | -------- | -------- |
 | 1 | Replace the red daemon commits on origin with clean commits? | **Keep the split history.** No force push |
@@ -23,6 +26,7 @@ This report covers one manager session. It reports what the session did, what it
 
 ## Session timeline (CET, 2026-12-11 unless noted)
 
+<!-- check-rows:ledger -->
 | Time | Event |
 | ---- | ----- |
 | 03:20 | Session start. origin `6192c7f3`, CI red. `flake.lock` (nixpkgs and treefmt-nix bumps) sits uncommitted in the main tree; the daemon commits it at 03:21 as `02c1eef8` |
@@ -40,6 +44,7 @@ This report covers one manager session. It reports what the session did, what it
 
 ## a) FULLY DONE
 
+<!-- check-rows:ledger -->
 | Item | Evidence |
 | ---- | -------- |
 | **Green master** | origin/master `f4baf6f6`, CI run 48911175407 green in all four jobs, #338 closed. Commits: `3c913605` (clone fix), `baad475a` (`--version`), `8fb99306` (css-what 8.1.0), `f4baf6f6` (regenerated `stats.ts`) |
@@ -55,14 +60,14 @@ This report covers one manager session. It reports what the session did, what it
 
 | Item | State | What is missing |
 | ---- | ----- | --------------- |
-| **C15 · #314** | Code, 15 tests and docs are on a green master | Issue open. CHANGELOG entry missing |
-| **C09 · #317, C16 · #315** | Fixed and on a green master | Issues open. CHANGELOG entries missing |
-| **C12 · #324 and #329** | #324 done and on master | #329 not started (the follow-up was never sent because no worker slot freed up before the limit hit). CHANGELOG entry for #324 missing |
-| **audit config** | css-what override landed | The move from `auditConfig.ignoreGhsas` to `audit.ignore` died with the worker. pnpm 12.9.0 still warns in every CI run |
-| **AGENTS.md** | Unchanged this session | The correction pass (nine stale claims, preflight script, daemon rule, css-what and `audit.ignore` notes) died with the worker |
-| **CHANGELOG.md** | Unchanged this session | `[Unreleased]` entries for ten changes: the eight of the 21-10 report plus `--version` and the css-what override. The worker died before committing |
-| **#332** | Rule decided by the owner; a full worker prompt was written | No code, no tests. The worker died. Not started in the tree |
-| **C14 · #313** | Decision taken (keep the copy) | Nothing executed: the behaviour is already locked by `test/compliance/doc-propagation.test.ts`; the docs do not state the copy, the issue is open, and no Discussion exists because Discussions are switched off on the repository (`hasDiscussionsEnabled: false`) |
+| ~~**C15 · #314**~~ done — #314 is closed (2026-12-12; the closing comment names `7071132d` and `c89dc9be`) and the entry is in the 1.5.0 section of `CHANGELOG.md` | ~~Code, 15 tests and docs are on a green master~~ | ~~Issue open. CHANGELOG entry missing~~ |
+| ~~**C09 · #317, C16 · #315**~~ done — #317 and #315 are closed (2026-12-12) and both entries are in the 1.5.0 section of `CHANGELOG.md` | ~~Fixed and on a green master~~ | ~~Issues open. CHANGELOG entries missing~~ |
+| ~~**C12 · #324 and #329**~~ done — #329 landed at `e4e7f884`, `54d719cc` and `9d365653` and is closed; the entries for #324 and #329 are in the 1.5.0 section of `CHANGELOG.md` | ~~#324 done and on master~~ | ~~#329 not started (the follow-up was never sent because no worker slot freed up before the limit hit). CHANGELOG entry for #324 missing~~ |
+| ~~**audit config**~~ done at `ae3ce959` (2026-12-12, the dismissal moved to the audit ignore list of `pnpm-workspace.yaml`) | ~~css-what override landed~~ | ~~The move from `auditConfig.ignoreGhsas` to `audit.ignore` died with the worker. pnpm 12.9.0 still warns in every CI run~~ |
+| ~~**AGENTS.md**~~ done at `d2881ee5`, `6f33b2b4`, `60c44994`, `3b246e15`, `8a4629ca`, `3039a708` and `fb44ca50` (2026-12-12); the release contract in `AGENTS.md` names the preflight script | ~~Unchanged this session~~ | ~~The correction pass (nine stale claims, preflight script, daemon rule, css-what and `audit.ignore` notes) died with the worker~~ |
+| ~~**CHANGELOG.md**~~ done — the entries are in the 1.5.0 section of `CHANGELOG.md` on master (read 2026-12-16) | ~~Unchanged this session~~ | ~~`[Unreleased]` entries for ten changes: the eight of the 21-10 report plus `--version` and the css-what override. The worker died before committing~~ |
+| ~~**#332**~~ done at `1a2950c1`, `12b5a783` and `67e6a756` (2026-12-12 and 2026-12-13); #332 is closed | ~~Rule decided by the owner; a full worker prompt was written~~ | ~~No code, no tests. The worker died. Not started in the tree~~ |
+| ~~**C14 · #313**~~ done — settled by decision 3 of 2026-12-11: the copy stays, the decorators guide states it at `e3a31842`, #313 is closed (not planned), and the question of decision 3 is routed to ROADMAP §7 | ~~Decision taken (keep the copy)~~ | ~~Nothing executed: the behaviour is already locked by `test/compliance/doc-propagation.test.ts`; the docs do not state the copy, the issue is open, and no Discussion exists because Discussions are switched off on the repository (`hasDiscussionsEnabled: false`)~~ |
 
 ## c) NOT STARTED
 
@@ -130,7 +135,7 @@ This report covers one manager session. It reports what the session did, what it
 | ~~12~~ | ~~C10 · #326: ADR 0003 status, wording and option list~~ done at `35187c87` (2026-12-13: status Proposed to Accepted; the new Outcome section lists the shipped CLI with --version) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~13~~ | ~~C10 · #326: schema guide nullable `@encode`; FEATURES.md indexer rule~~ done at `fb627447`, `3c779a35` | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~14~~ | ~~C10 · #326: README heading "30 Decorators" to 32; date-stamp both comparison tables~~ done at `7d245ce0`, `b4732e3a`, `4753aa61` (2026-12-13 and 2026-12-14: the heading says 32; the README and landing page tables name tsp-asyncapi 0.8.0 and the check date 2026-12-13) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
-| 15 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: the plan's C-tasks and section f of the 01-03, 21-10 and this report | S | Medium | Docs |
+| ~~15~~ done 2026-12-16: every open item of the 01-03, 21-10 and 2026-12-12 reports has a verdict or a living row in `TODO_LIST.md` or `ROADMAP.md`, and the work that is still open is routed row by row | ~~Harvest into `TODO_LIST.md` and `ROADMAP.md`: the plan's C-tasks and section f of the 01-03, 21-10 and this report~~ | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~16~~ | ~~Annotate the "17 tar dismissals" count error in the 02-27 report~~ done at `8b5efee5` (2026-12-14: correction notes now stand beside both wrong sentences) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | ~~17~~ | ~~Website changelog page: "Diagnostics 40 codes" is hardcoded and wrong (43)~~ done at `67e6a756` (2026-12-13: the page now says 44 codes, 26 error + 18 warning) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | 18 | Release 1.5.0 once 1 to 6 are green: bump, website changelog and FAQ, tag, stage, approval, finalize, deploy **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row** | M | High | Release |

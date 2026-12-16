@@ -8,6 +8,8 @@
 
 **Note 2026-12-15, added at the harvest:** most of what this report calls red or open has moved since. The clone is fixed (`3c913605`), the css-what override is in (`8fb99306`), origin CI has been green since `f4baf6f6` (2026-12-12) and #338 closed itself. Every issue this report lists as open is closed now except #322 and #323. The owner decisions of 2026-12-11 answered the history question (the split history stays), the channel documentation question (the copy stays) and, from the 01-03 report, the fallback provider (Z.ai only) and the 1.5.0 condition (code and CHANGELOG green). Release 1.5.0 is still not cut.
 
+**Note 2026-12-16:** the release moved after the note above was written. `v1.5.0` is tagged on `d102abf2` (2026-12-15) and release run 49629483875 staged the package; the owner approval on npmjs.com, finalize and the website deploy are open, so the routed release rows keep their arrow.
+
 ## Scope line
 
 This report covers the session of 2026-12-10 that started at about 06:05 CET and was paused from about 07:20 to 17:44. It reports only what this session did, what it left behind, and what it noticed on the way. Nothing else was re-researched. The docs-gates battery was not run in this session.
@@ -114,7 +116,7 @@ This report covers the session of 2026-12-10 that started at about 06:05 CET and
 | ~~9~~ | ~~C12 · #324 `--version`: `src/importer/cli.ts`, Options table row, CLI test~~ done at `baad475a` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
 | ~~10~~ | ~~C12 · #329: `normalized-value` warning for a rewritten `--namespace`; one sentence each for `ENOENT`, `EISDIR`, `EACCES`; no raw bytes in the YAML error~~ done at `e4e7f884`, `54d719cc`, `9d365653` | ~~S~~ | ~~Medium~~ | ~~CLI~~ |
 | ~~11~~ | ~~#332 parameters as messages, return type as reply: tests, quick start, README~~ done at `ab1c74f2`, `73d74066` | ~~M~~ | ~~High~~ | ~~Correctness~~ |
-| 12 | Harvest into `TODO_LIST.md` and `ROADMAP.md`: every C-task done, the §f items of the 01-03 report and of this report | S | Medium | Docs |
+| ~~12~~ done 2026-12-16: the C-tasks and the section f items of the 01-03 report and of this report each have a verdict or a living row in `TODO_LIST.md` or `ROADMAP.md` | ~~Harvest into `TODO_LIST.md` and `ROADMAP.md`: every C-task done, the §f items of the 01-03 report and of this report~~ | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~13~~ | ~~Annotate the "17 tar dismissals" error in the 02-27 report (16 plus minimatch)~~ done at `8b5efee5` | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | ~~14~~ | ~~C10 · #326: FAQ converter sentence and comparison answer~~ done at `203347dc`, `2d10148e` | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | ~~15~~ | ~~C10 · #326: `docs/DOMAIN_LANGUAGE.md` importer terms~~ done at `8fdc2232` | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
