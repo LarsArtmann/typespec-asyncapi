@@ -1,4 +1,25 @@
 # Status Report: master is green again (four gated commits landed), the owner decided five open questions, and the Z.ai usage limit killed four of five worker items
+> **Live remainder:** archived 2026-12-16. Every item of this report has a verdict or a living row; the lines below name each item that is still open and where the work lives now.
+>
+> - Row 7: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Row 18: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 19: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 20: tracked as GitHub issue #322.
+> - Row 21: routed to TODO_LIST.md §Tooling / Environment, the "Remove the finished scratch worktrees" row.
+> - Row 25: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row.
+> - Row 26: routed to TODO_LIST.md §Tooling / Environment, the "Drift guard for the generated website statistics" row.
+> - Row 29: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row.
+> - Row 34: routed to TODO_LIST.md §Test-Suite Integrity, the "Type-mapping tests for enum arrays" row.
+> - Row 35: routed to TODO_LIST.md §Test-Suite Integrity, the "Audit all `extractValue`/`refOrFallback` consumers for in-place" row.
+> - Row 37: routed to TODO_LIST.md §Dependency & Toolchain Refresh: the "Track typescript-eslint#10940" row.
+> - Row 38: routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row.
+> - Row 39: routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row.
+> - Row 40: routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row.
+> - Row 42: routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row.
+> - Row 43: routed to TODO_LIST.md §Upstream Adoption, the "14-day response watch → D1 verdict" row.
+> - Row 44: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Question 1: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+
 
 **Written:** 2026-12-12 02:16 CET · Crush (glm-5.4), manager session of 2026-12-11 03:20 to 2026-12-12 02:16
 **HEAD:** origin/master `f4baf6f6`, pushed at about 02:10 CET. Four real commits on top of the daemon history (which stays, see decision 1)

@@ -1,4 +1,24 @@
 # Status Report: master green on origin with the family bump and two new CI jobs, 1.4.1 finalized and deployed, C09 finished locally, C15 half done and red in the local tree
+> **Live remainder:** archived 2026-12-16. Every item of this report has a verdict or a living row; the lines below name each item that is still open and where the work lives now.
+>
+> - C07 release preflight: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 10: tracked as GitHub issue #322, which also holds the 46 rows of the 02-27 report; they are not harvested.
+> - Row 14: tracked as GitHub issue #322.
+> - Row 15: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 19: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row.
+> - Row 20: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 21: routed to TODO_LIST.md §Dependency & Toolchain Refresh, the "Re-attempt the reverted minor bumps as ONE verified pass" row.
+> - Row 23: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row.
+> - Row 28: routed to TODO_LIST.md §Test-Suite Integrity, the "Type-mapping tests for enum arrays" row.
+> - Row 29: routed to TODO_LIST.md §Test-Suite Integrity, the "Audit all `extractValue`/`refOrFallback` consumers for in-place" row.
+> - Row 31: routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row.
+> - Row 32: routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row.
+> - Row 33: routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row.
+> - Row 35: routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row.
+> - Row 36: routed to TODO_LIST.md §Upstream Adoption, the "14-day response watch → D1 verdict" row.
+> - Row 37: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Question 3: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+
 
 **Written:** 2026-12-10 01:03 CET · Crush (glm-5.4), manager session of 2026-12-09
 **HEAD:** local `2c7c1e3b` (five daemon commits ahead of origin), origin/master `48f4a99a`

@@ -1,4 +1,22 @@
 # Status Report: C15 implemented and on origin, CI red on three counts (one clone, format, new css-what advisories), C09 on origin, nothing closed
+> **Live remainder:** archived 2026-12-16. Every item of this report has a verdict or a living row; the lines below name each item that is still open and where the work lives now.
+>
+> - Row 20: tracked as GitHub issue #322.
+> - Row 21: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 22: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Row 23: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 27: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row.
+> - Row 30: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row.
+> - Row 35: routed to TODO_LIST.md §Test-Suite Integrity, the "Type-mapping tests for enum arrays" row.
+> - Row 36: routed to TODO_LIST.md §Test-Suite Integrity, the "Audit all `extractValue`/`refOrFallback` consumers for in-place" row.
+> - Row 38: routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row.
+> - Row 39: routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row.
+> - Row 40: routed to TODO_LIST.md §Mixed-Emitter Ownership Track, §Hygiene and §Website QA & Brand Follow-ups, the "BuildFlow upstream handoff" row.
+> - Row 42: routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row.
+> - Row 43: routed to TODO_LIST.md §Upstream Adoption, the "14-day response watch → D1 verdict" row.
+> - Row 44: routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Question 2: routed to TODO_LIST.md §Release Hardening, the "Daemon guard for toolchain files" row.
+
 
 **Written:** 2026-12-10 21:10 CET · Crush (glm-5.4), manager session of 2026-12-10
 **HEAD:** local `1f488262` (three daemon commits ahead of origin, formatted files, not pushed), origin/master `72335dc1`
