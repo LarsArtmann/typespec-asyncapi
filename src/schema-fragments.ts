@@ -10,9 +10,8 @@ import type {
   ModelIndexer,
   Program,
   Type,
-  Union,
 } from "@typespec/compiler";
-import { getDiscriminator, isNumericType } from "@typespec/compiler";
+import { isNumericType } from "@typespec/compiler";
 import type { JsonSchema } from "./domain/models/asyncapi-document.js";
 
 /** Build a `{ const: value }` literal schema. */
@@ -81,31 +80,20 @@ export function arrayElementOf(
 }
 
 /**
- * Compose union variants into oneOf/anyOf, applying the discriminator when all
- * variants are models. A union with an unconstrained variant is unconstrained,
- * equal variants are written once, and one variant stands alone.
+ * Compose union variants into `anyOf`. A TypeSpec union is inclusive: a value
+ * belongs to it when it matches at least one variant, and a `oneOf` would
+ * reject a value that matches two. `markExclusiveUnions` turns a tagged union
+ * into `oneOf` once the variants' schemas exist. A union with an
+ * unconstrained variant is unconstrained, equal variants are written once,
+ * and one variant stands alone.
  */
-export function composeUnionVariants(
-  variants: JsonSchema[],
-  union: Union,
-  program: Program,
-): JsonSchema {
+export function composeUnionVariants(variants: JsonSchema[]): JsonSchema {
   const distinct = distinctSchemas(variants);
   if (distinct.some((variant) => Object.keys(variant).length === 0)) {
     return {};
   }
-  const allModelVariants = [...union.variants.values()].every(
-    (v) => (v.type as { kind: string }).kind === "Model",
-  );
-  const disc = allModelVariants ? getDiscriminator(program, union) : undefined;
-  if (disc) {
-    return { oneOf: distinct, discriminator: disc.propertyName };
-  }
   const only = onlyVariant(distinct);
-  if (only) {
-    return { ...only };
-  }
-  return allModelVariants ? { oneOf: distinct } : { anyOf: distinct };
+  return only ? { ...only } : { anyOf: distinct };
 }
 
 function distinctSchemas(variants: JsonSchema[]): JsonSchema[] {

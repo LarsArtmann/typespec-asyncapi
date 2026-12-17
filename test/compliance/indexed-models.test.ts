@@ -7,7 +7,6 @@
  * progress. Stdlib `Record<T>` instantiations stay inline.
  */
 
-import Ajv from "ajv";
 import type {
   JsonSchema,
   ParsedAsyncAPIDocument,
@@ -15,22 +14,13 @@ import type {
 import { danglingRefs } from "../utils/ref-integrity.js";
 import { inlineObject } from "../utils/type-guards.js";
 import { compileAsyncAPIWithoutErrors } from "../utils/test-helpers.js";
-import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
+import {
+  acceptsInstance,
+  compileAndValidateOrThrow,
+} from "../utils/schema-validator.js";
 
 function schemaOf(doc: ParsedAsyncAPIDocument): Record<string, JsonSchema> {
   return doc.components!.schemas!;
-}
-
-function accepts(
-  schemas: Record<string, JsonSchema>,
-  schema: JsonSchema | undefined,
-  instance: unknown,
-): boolean {
-  const validate = new Ajv({ strict: false }).compile({
-    components: { schemas: structuredClone(schemas) },
-    ...structuredClone(schema ?? {}),
-  });
-  return validate(structuredClone(instance));
 }
 
 async function compileNullablePair(
@@ -223,8 +213,8 @@ describe("spec Compliance: Models with an Indexer", () => {
       $ref: "#/components/schemas/Reading",
     });
     expect(danglingRefs(doc)).toStrictEqual([]);
-    expect(accepts(schemas, schemas.Reading, ["a", "b"])).toBe(true);
-    expect(accepts(schemas, schemas.Reading, "a")).toBeFalsy();
+    expect(acceptsInstance(schemas, schemas.Reading, ["a", "b"])).toBe(true);
+    expect(acceptsInstance(schemas, schemas.Reading, "a")).toBeFalsy();
   });
 
   it("keeps the indexer of a base that has no declaration", async () => {
@@ -250,13 +240,18 @@ describe("spec Compliance: Models with an Indexer", () => {
         },
       ],
     });
-    expect(accepts(schemas, schemas.Sub, { name: "n", any: { a: "x" } })).toBe(
-      true,
-    );
     expect(
-      accepts(schemas, schemas.Sub, { name: "n", any: "not an object" }),
+      acceptsInstance(schemas, schemas.Sub, { name: "n", any: { a: "x" } }),
+    ).toBe(true);
+    expect(
+      acceptsInstance(schemas, schemas.Sub, {
+        name: "n",
+        any: "not an object",
+      }),
     ).toBeFalsy();
-    expect(accepts(schemas, schemas.Sub, { any: { a: "x" } })).toBeFalsy();
+    expect(
+      acceptsInstance(schemas, schemas.Sub, { any: { a: "x" } }),
+    ).toBeFalsy();
   });
 
   it("keeps stdlib Record instantiations inline", async () => {
@@ -494,13 +489,13 @@ describe("spec Compliance: Models with an Indexer", () => {
         const schema = schemas[name];
         for (const instance of accepted) {
           expect(
-            accepts(schemas, schema, instance),
+            acceptsInstance(schemas, schema, instance),
             `${name} must accept ${JSON.stringify(instance)}`,
           ).toBe(true);
         }
         for (const instance of rejected) {
           expect(
-            accepts(schemas, schema, instance),
+            acceptsInstance(schemas, schema, instance),
             `${name} must reject ${JSON.stringify(instance)}`,
           ).toBeFalsy();
         }
@@ -511,10 +506,10 @@ describe("spec Compliance: Models with an Indexer", () => {
       const schemas = schemaOf(await compileArrayBase());
       const { unspeak } = schemas.Holder.properties ?? {};
 
-      expect(accepts(schemas, unspeak, [{ a: "x" }])).toBe(true);
-      expect(accepts(schemas, unspeak, "x")).toBeFalsy();
-      expect(accepts(schemas, unspeak, {})).toBeFalsy();
-      expect(accepts(schemas, unspeak, [{}])).toBeFalsy();
+      expect(acceptsInstance(schemas, unspeak, [{ a: "x" }])).toBe(true);
+      expect(acceptsInstance(schemas, unspeak, "x")).toBeFalsy();
+      expect(acceptsInstance(schemas, unspeak, {})).toBeFalsy();
+      expect(acceptsInstance(schemas, unspeak, [{}])).toBeFalsy();
     });
   });
 });

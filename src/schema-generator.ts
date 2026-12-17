@@ -9,6 +9,7 @@ import { reportProgramDiagnostic } from "./decorator-helpers.js";
 import { getOwn, setOwn } from "./domain/name-map.js";
 import { AsyncAPISchemaEmitter } from "./schema-emitter.js";
 import { extractValue } from "./extract-value.js";
+import { markExclusiveUnions } from "./union-exclusivity.js";
 
 /**
  * The inline JSON Schema of a type that is not declared as a named schema,
@@ -62,7 +63,18 @@ export function createSchemaSource(
       }
     }
 
-    return { declarations, inlineSchemaOf: inlineSchemaOfWith(assetEmitter) };
+    const inlineSchemaOf = inlineSchemaOfWith(assetEmitter);
+    for (const schema of Object.values(declarations)) {
+      markExclusiveUnions(schema, declarations);
+    }
+    return {
+      declarations,
+      inlineSchemaOf: (type) => {
+        const schema = inlineSchemaOf(type);
+        markExclusiveUnions(schema, declarations);
+        return schema;
+      },
+    };
   } catch (error) {
     report("schema-generation-failed", { error: String(error) });
     return { declarations, inlineSchemaOf: () => ({}) };

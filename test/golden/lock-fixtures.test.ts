@@ -2,7 +2,7 @@
  * Golden Locks: Named Unions, Template Instantiations, Protocol Bindings
  *
  * Golden locks for outputs that previously had no golden file:
- * - `oneOf` over all-Model union variants (named union)
+ * - `anyOf` over all-Model union variants (a named union without a tag)
  * - Generic instantiation declaration names (`Page<User>` → `PageUser`)
  * - `@protocol`-derived channel/operation bindings across kafka/http/ws
  * - intrinsic and nullable-union schemas, byte against the emitted text
@@ -161,7 +161,7 @@ op publishReading(): Reading;
 `;
 
 describe("golden locks", () => {
-  it("named union emits oneOf over named model refs (golden file)", async () => {
+  it("named union emits anyOf over named model refs (golden file)", async () => {
     const actual = await compileAndParse(NAMED_UNION_SOURCE);
     expect(actual).toStrictEqual(readGolden("named-union"));
   });

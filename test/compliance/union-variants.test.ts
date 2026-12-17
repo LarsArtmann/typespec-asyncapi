@@ -3,8 +3,8 @@
  *
  * A union whose variants all have a name is one message per variant (`Item |
  * null`). Any other union is one message whose payload is the schema of the
- * union, the same schema the union has as a property: `oneOf` when every
- * variant is a model, `anyOf` otherwise, an `enum` for string literals.
+ * union, the same schema the union has as a property: `anyOf`, or `oneOf`
+ * for a tagged union, an `enum` for string literals.
  * Before, a union with one named variant dropped the unnamed ones, and a
  * union of two anonymous models was written as an empty schema.
  */
@@ -20,6 +20,7 @@ const ONE_MESSAGE = {
   literalNull: '"a" | null',
   numbers: "1 | 2 | null",
   anonAnon: "{ a: string } | { b: int32 }",
+  tagged: '{ kind: "a", x: string } | { kind: "b", y: int32 }',
   anonNamed: "{ x: string } | Item",
   strings: '"a" | "b"',
 } as const;
@@ -86,8 +87,11 @@ describe("a union as the payload of a message", () => {
       expect(schema.anyOf).toHaveLength(name === "numbers" ? 3 : 2);
     }
     const anonAnon = payloadOf(doc, "anonAnon") as { oneOf?: unknown[] };
-    expect(Array.isArray(anonAnon.oneOf)).toBe(true);
-    expect(anonAnon.oneOf).toHaveLength(2);
+    expect(anonAnon.oneOf).toBeUndefined();
+
+    const tagged = payloadOf(doc, "tagged") as { oneOf?: unknown[] };
+    expect(Array.isArray(tagged.oneOf)).toBe(true);
+    expect(tagged.oneOf).toHaveLength(2);
   });
 
   it("writes the same schema the union has as a property", async () => {
@@ -107,7 +111,14 @@ describe("a union as the payload of a message", () => {
     const anonAnon = payloadOf(doc, "anonAnon");
     expect(accepts(anonAnon, { a: "x" })).toBe(true);
     expect(accepts(anonAnon, { b: 2 })).toBe(true);
+    expect(accepts(anonAnon, { a: "x", b: 2 })).toBe(true);
     expect(accepts(anonAnon, { a: 5 })).toBeFalsy();
+
+    const tagged = payloadOf(doc, "tagged");
+    expect(accepts(tagged, { kind: "a", x: "ready" })).toBe(true);
+    expect(accepts(tagged, { kind: "b", y: 2 })).toBe(true);
+    expect(accepts(tagged, { kind: "c" })).toBeFalsy();
+    expect(accepts(tagged, { x: "ready" })).toBeFalsy();
 
     const tupleNull = payloadOf(doc, "tupleNull");
     expect(accepts(tupleNull, ["a", 1])).toBe(true);
@@ -123,7 +134,7 @@ describe("a union as the payload of a message", () => {
   it("keeps an anonymous model beside a named one", async () => {
     const doc = await compileAndValidateOrThrow(SOURCE);
     expect(payloadOf(doc, "anonNamed")).toStrictEqual({
-      oneOf: [
+      anyOf: [
         {
           type: "object",
           properties: { x: { type: "string" } },

@@ -45,7 +45,7 @@ components:
     Message:
       properties:
         content:
-          oneOf:
+          anyOf:
             - $ref: "#/components/schemas/TextContent"
             - $ref: "#/components/schemas/ImageContent"
       type: object

@@ -59,7 +59,7 @@ Notable behaviors:
 
 - Named models, enums, and unions become `components.schemas` declarations and are referenced with `$ref`.
 - Inheritance uses `allOf`; the derived schema contains only its own properties.
-- Unions of models use `oneOf`; mixed unions use `anyOf`; string-literal unions use `enum`.
+- Unions use `anyOf`, or `oneOf` for a tagged union; string-literal unions use `enum`.
 - Generic instantiations get argument-derived names (`Page<User>` becomes `PageUser`); `Record<K, V>` inlines as `additionalProperties`.
 - Constraints and metadata are table-driven in `src/constraint-mapper.ts`. Validation keywords are skipped on `$ref` schemas; annotation keywords are allowed as `$ref` siblings.
 - Framework-interned values are never mutated in place. Property schemas are cloned before constraints are applied, because the asset-emitter may share one value object across every use of a type.

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **A union of models is emitted as `anyOf` unless it is tagged (#357).** A
+  TypeSpec union is inclusive: a value belongs to it when it matches at least
+  one variant. Two models whose shapes overlap (`{ a: string }` and
+  `{ a: string; b: string }`) both match `{ a, b }`, and the `oneOf` written
+  so far rejected that value. A union whose variants each require a property
+  with their own literal values keeps `oneOf`, because no value matches two of
+  its variants (a result with `status: "success"` or `status: "error"`); the
+  two keywords accept the same values there. An encoded property name and a
+  literal union count as they are written.
+
 ### Added
 
 - `examples/unknown-payload`: an `unknown` payload as a message and as a

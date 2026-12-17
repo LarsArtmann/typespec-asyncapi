@@ -1,18 +1,23 @@
 /**
  * Polymorphism & Schema Composition Compliance
  *
- * Tests allOf for model inheritance, discriminator on models,
- * oneOf for model-variant unions, and verification that mixed-type
- * unions and string-literal unions retain their existing behavior.
+ * Tests allOf for model inheritance, discriminator on models, anyOf for
+ * unions of models (oneOf where the union is discriminated), and verification
+ * that mixed-type unions and string-literal unions retain their existing
+ * behavior.
  *
  * All output validated against the official AsyncAPI 3.1.0 JSON Schema.
  */
 
-import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
+import {
+  acceptsInstance,
+  compileAndValidateOrThrow,
+} from "../utils/schema-validator.js";
 import type {
   ParsedAsyncAPIDocument,
   JsonSchema,
 } from "../../src/domain/models/asyncapi-document.js";
+import { asJsonSchema, inlineObject } from "../utils/type-guards.js";
 
 function getSchema(doc: ParsedAsyncAPIDocument, name: string): JsonSchema {
   return doc.components!.schemas![name];
@@ -180,8 +185,8 @@ describe("@discriminator on models", () => {
   });
 });
 
-describe("oneOf for model-variant unions", () => {
-  it("inline union of models emits oneOf with $ref", async () => {
+describe("anyOf for model-variant unions", () => {
+  it("inline union of models emits anyOf with $ref", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
       model Dog { breed: string; }
@@ -190,13 +195,13 @@ describe("oneOf for model-variant unions", () => {
       @channel("events") op publish(): Owner;
     `);
     const { pet } = getSchema(doc, "Owner").properties!;
-    expect(pet.oneOf).toHaveLength(2);
-    expect(pet.oneOf![0].$ref).toBe("#/components/schemas/Dog");
-    expect(pet.oneOf![1].$ref).toBe("#/components/schemas/Cat");
-    expect(pet.anyOf).toBeUndefined();
+    expect(pet.anyOf).toHaveLength(2);
+    expect(pet.anyOf![0].$ref).toBe("#/components/schemas/Dog");
+    expect(pet.anyOf![1].$ref).toBe("#/components/schemas/Cat");
+    expect(pet.oneOf).toBeUndefined();
   });
 
-  it("named union as property type emits oneOf with $ref", async () => {
+  it("named union as property type emits anyOf with $ref", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
       model Dog { breed: string; }
@@ -206,9 +211,10 @@ describe("oneOf for model-variant unions", () => {
       @channel("events") op publish(): Owner;
     `);
     const { pet } = getSchema(doc, "Owner").properties!;
-    expect(pet.oneOf).toHaveLength(2);
-    expect(pet.oneOf![0].$ref).toBe("#/components/schemas/Dog");
-    expect(pet.oneOf![1].$ref).toBe("#/components/schemas/Cat");
+    expect(pet.anyOf).toHaveLength(2);
+    expect(pet.anyOf![0].$ref).toBe("#/components/schemas/Dog");
+    expect(pet.anyOf![1].$ref).toBe("#/components/schemas/Cat");
+    expect(pet.oneOf).toBeUndefined();
   });
 
   it("mixed-type union (string | int32) stays anyOf", async () => {
@@ -235,7 +241,7 @@ describe("oneOf for model-variant unions", () => {
     expect(status.anyOf).toBeUndefined();
   });
 
-  it("three-model union emits oneOf with three refs", async () => {
+  it("three-model union emits anyOf with three refs", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
       model A { a: string; }
@@ -245,13 +251,169 @@ describe("oneOf for model-variant unions", () => {
       @channel("events") op publish(): Container;
     `);
     const { item } = getSchema(doc, "Container").properties!;
-    expect(item.oneOf).toHaveLength(3);
-    expect(item.anyOf).toBeUndefined();
+    expect(item.anyOf).toHaveLength(3);
+    expect(item.oneOf).toBeUndefined();
+  });
+
+  it("accepts a value that matches two variants whose shapes overlap (#357)", async () => {
+    // A TypeSpec union is inclusive. `{ a, b }` belongs to the second variant.
+    // A `oneOf` would reject it for matching both variants.
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      model Narrow { a: string; }
+      model Wide { a: string; b: string; }
+      union Shape { Narrow, Wide }
+      model Holder { shape: Narrow | Wide; }
+      @channel("events")
+      op send(): { a: string } | { a: string; b: string };
+    `);
+    const schemas = doc.components!.schemas!;
+    const [message] = Object.values(doc.components!.messages!);
+    const payload = inlineObject(
+      inlineObject(message, "message").payload,
+      "payload",
+    );
+    expect(payload.oneOf).toBeUndefined();
+    expect(payload.anyOf).toHaveLength(2);
+    expect(acceptsInstance(schemas, payload, { a: "x", b: "y" })).toBe(true);
+    expect(acceptsInstance(schemas, payload, { a: 1 })).toBeFalsy();
+
+    const property = asJsonSchema(
+      getSchema(doc, "Holder").properties!.shape,
+      "shape",
+    );
+    expect(property.anyOf).toHaveLength(2);
+    expect(
+      acceptsInstance(schemas, getSchema(doc, "Holder"), {
+        shape: { a: "x", b: "y" },
+      }),
+    ).toBe(true);
+
+    const named = getSchema(doc, "Shape");
+    expect(named.anyOf).toHaveLength(2);
+    expect(acceptsInstance(schemas, named, { a: "x", b: "y" })).toBe(true);
+  });
+
+  it("tagged union keeps oneOf, in a declaration and inline", async () => {
+    // Every variant requires `status` with its own literal.
+    // No value matches two variants, so `oneOf` accepts what `anyOf` accepts.
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      enum Kind { success: "success", failure: "failure" }
+      model Success {
+        status: Kind.success;
+        data: string;
+      }
+      model Failure {
+        @encodedName("application/json", "status")
+        outcome: "failure" | "aborted";
+        message: string;
+      }
+      union Outcome { Success, Failure }
+      model Holder { outcome: Outcome; }
+      @channel("events")
+      op send(): { status: "success", data: string } | { status: "failure" };
+    `);
+    const schemas = doc.components!.schemas!;
+    for (const name of ["Outcome"]) {
+      const union = getSchema(doc, name);
+      expect(union.oneOf).toHaveLength(2);
+      expect(union.anyOf).toBeUndefined();
+      expect(
+        acceptsInstance(schemas, union, { status: "success", data: "x" }),
+      ).toBe(true);
+      expect(
+        acceptsInstance(schemas, union, { status: "aborted", message: "x" }),
+      ).toBe(true);
+      expect(acceptsInstance(schemas, union, { data: "x" })).toBeFalsy();
+      expect(
+        acceptsInstance(schemas, union, { status: "pending" }),
+      ).toBeFalsy();
+    }
+    const property = asJsonSchema(
+      getSchema(doc, "Holder").properties!.outcome,
+      "outcome",
+    );
+    expect(property.oneOf).toHaveLength(2);
+
+    const [message] = Object.values(doc.components!.messages!);
+    const payload = inlineObject(
+      inlineObject(message, "message").payload,
+      "payload",
+    );
+    expect(payload.oneOf).toHaveLength(2);
+    expect(payload.anyOf).toBeUndefined();
+    expect(acceptsInstance(schemas, payload, { status: "failure" })).toBe(true);
+    expect(
+      acceptsInstance(schemas, payload, { status: "pending" }),
+    ).toBeFalsy();
+  });
+
+  it("a tag that two variants share keeps anyOf", async () => {
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      model First { kind: "a" | "both"; first: string; }
+      model Second { kind: "both" | "b"; second: string; }
+      union Shared { First, Second }
+      @channel("events") op publish(): Shared;
+    `);
+    const shared = getSchema(doc, "Shared");
+    expect(shared.anyOf).toHaveLength(2);
+    expect(shared.oneOf).toBeUndefined();
+    expect(
+      acceptsInstance(doc.components!.schemas!, shared, {
+        kind: "both",
+        first: "x",
+        second: "y",
+      }),
+    ).toBe(true);
+  });
+
+  it("a default and an extension keep an anyOf that is data", async () => {
+    // The value below looks like a tagged union, but it is data.
+    const shapesValue = `#{
+        anyOf: #[
+          #{
+            type: "object",
+            properties: #{ kind: #{ \`const\`: "a" } },
+            required: #["kind"],
+          },
+          #{
+            type: "object",
+            properties: #{ kind: #{ \`const\`: "b" } },
+            required: #["kind"],
+          },
+        ],
+      }`;
+    const doc = await compileAndValidateOrThrow(`
+      namespace Test;
+      model TagSchema {
+        type?: string;
+        properties?: Record<{ \`const\`?: string }>;
+        required?: string[];
+      }
+      @jsonSchemaExtension("x-shapes", ${shapesValue})
+      model Tagged {
+        kind: "x";
+        value: { anyOf?: TagSchema[] } = ${shapesValue};
+      }
+      @channel("events") op publish(): Tagged;
+    `);
+    const shapes = {
+      anyOf: ["a", "b"].map((kind) => ({
+        type: "object",
+        properties: { kind: { const: kind } },
+        required: ["kind"],
+      })),
+    };
+    const tagged = getSchema(doc, "Tagged");
+    expect(tagged["x-shapes"]).toStrictEqual(shapes);
+    expect(tagged.properties!.value.default).toStrictEqual(shapes);
   });
 });
 
 describe("named union metadata propagation", () => {
-  it("named union with @doc emits description alongside oneOf", async () => {
+  it("named union with @doc emits description alongside anyOf", async () => {
     const doc = await compileAndValidateOrThrow(`
       namespace Test;
       model Dog { breed: string; }
@@ -263,8 +425,8 @@ describe("named union metadata propagation", () => {
     `);
     const pet = getSchema(doc, "Pet");
     expect(pet.description).toBe("Any pet variant");
-    expect(pet.oneOf).toHaveLength(2);
-    expect(pet.oneOf![0].$ref).toBe("#/components/schemas/Dog");
+    expect(pet.anyOf).toHaveLength(2);
+    expect(pet.anyOf![0].$ref).toBe("#/components/schemas/Dog");
   });
 
   it("named union with @summary emits title", async () => {
@@ -279,7 +441,7 @@ describe("named union metadata propagation", () => {
     `);
     const pet = getSchema(doc, "Pet");
     expect(pet.title).toBe("Pet variants");
-    expect(pet.oneOf).toHaveLength(2);
+    expect(pet.anyOf).toHaveLength(2);
   });
 });
 

@@ -245,13 +245,9 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
     return this.emitter.result.declaration(name, schema);
   }
 
-  /** Compose a union's variants into an enum/oneOf/anyOf schema. */
+  /** Compose a union's variants into an `anyOf` schema. */
   private composedUnionSchema(union: Union): JsonSchema {
-    return composeUnionVariants(
-      this.mapUnionVariants(union),
-      union,
-      this.emitter.getProgram(),
-    );
+    return composeUnionVariants(this.mapUnionVariants(union));
   }
 
   /** Map union variants to schemas: named types → `$ref`, literals and enum members → `const`, else the type's own schema. */
@@ -343,11 +339,7 @@ export class AsyncAPISchemaEmitter extends TypeEmitter<
       const schemaVariants = variants.map((v) =>
         typeof v === "string" ? { const: v } : v,
       );
-      return composeUnionVariants(
-        schemaVariants,
-        tUnion,
-        this.emitter.getProgram(),
-      );
+      return composeUnionVariants(schemaVariants);
     }
     if (kind === "Model" && (t as Model).indexer) {
       return this.indexedModelSchema(t as Model);

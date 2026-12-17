@@ -16,7 +16,10 @@ import Ajv, { type ErrorObject } from "ajv";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYAML } from "yaml";
-import type { ParsedAsyncAPIDocument } from "../../src/domain/models/asyncapi-document.js";
+import type {
+  JsonSchema,
+  ParsedAsyncAPIDocument,
+} from "../../src/domain/models/asyncapi-document.js";
 import type { AsyncAPIEmitterOptions } from "../../src/infrastructure/configuration/asyncAPIEmitterOptions.js";
 import { compileAsyncAPISpecRaw } from "./test-helpers.js";
 
@@ -35,6 +38,23 @@ const asyncApiSchema = JSON.parse(readFileSync(schemaPath, "utf8"));
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateSchema = ajv.compile(asyncApiSchema);
+
+/**
+ * Whether one JSON instance is valid against one schema of a document. The
+ * document's schemas are the reference context, so a `$ref` inside the schema
+ * resolves.
+ */
+export function acceptsInstance(
+  schemas: Record<string, JsonSchema>,
+  schema: JsonSchema | undefined,
+  instance: unknown,
+): boolean {
+  const validate = new Ajv({ strict: false }).compile({
+    components: { schemas: structuredClone(schemas) },
+    ...structuredClone(schema ?? {}),
+  });
+  return validate(structuredClone(instance));
+}
 
 export interface ValidationResult {
   valid: boolean;

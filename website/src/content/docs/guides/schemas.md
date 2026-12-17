@@ -107,7 +107,8 @@ model UserDeleted extends User {}
 
 ## Unions
 
-- All-model variants emit `oneOf` (exclusive); mixed variants (`string | int32`) emit `anyOf`
+- A union emits `anyOf`: a value belongs to a TypeSpec union when it matches at least one variant, and two models whose shapes overlap can both match one value
+- A tagged union emits `oneOf`: every variant requires a property with its own literal values (such as `status: "success"` and `status: "error"`), so no value matches two variants there
 - String-literal unions emit `enum`
 - A union with an `unknown` variant is `{}`, which accepts every value; equal variants are written once (`null | null`)
 - An enum member used as a type is its value: `Status.active | null` emits `anyOf: [{ const: "active" }, { type: "null" }]`
