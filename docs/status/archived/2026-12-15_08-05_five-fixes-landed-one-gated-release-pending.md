@@ -1,4 +1,33 @@
 # Status 2026-12-15 08:05: five fixes landed, one gated, release 1.5.0 pending
+> **Live remainder:** archived 2026-12-17. Every item of this report has a verdict or a living row; the lines below name each item that is still open and where the work lives now.
+>
+> - Row 2 and row 35: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
+> - Row 3: routed to TODO_LIST.md §Release, the "Correct the stale #318 sentence in the changelog" row.
+> - Row 8: routed to TODO_LIST.md §Hygiene, the "Decide #357" row.
+> - Row 9: routed to TODO_LIST.md §Test-Suite Integrity, the "Cover or remove the uncovered fallback branch" row.
+> - Row 11: routed to TODO_LIST.md §Hygiene, the "Replace the typed test counts in" row.
+> - Rows 15 and 16: routed to TODO_LIST.md §Test-Suite Integrity, the "Probe the two fallback branches of the schema emitter" row.
+> - Row 18: routed to TODO_LIST.md §Hygiene, the "Decide on YAML anchors for a repeated schema object" row.
+> - Row 19: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Screenshot `/` at 1440 / 768 / 390" row and the "Verify the playground overlay editor in Safari/Firefox" row.
+> - Row 20: routed to TODO_LIST.md §Test-Suite Integrity, the "Golden files as vitest file snapshots" row.
+> - Row 21: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "/guides index still 404s" row.
+> - Row 22: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Bump `go-finding` to v1.15.1" row (C20, issue #323), and §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row (C35).
+> - Row 23: routed to TODO_LIST.md §Release, the "Verify the npm package page renders" row and the "Provenance verification instructions in the README" row.
+> - Row 24: routed to the three rows it names in TODO_LIST.md §Hygiene, and to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Row 25: routed to the rows it names in TODO_LIST.md §Hygiene, §Release and §Website QA & Brand Follow-ups, and to ROADMAP.md §Themes, the "Owner decisions in one sitting" row.
+> - Row 26: routed to TODO_LIST.md §Mixed-Emitter Ownership Track, the "BuildFlow upstream handoff" row, and §Dependency & Toolchain Refresh, the "Rebuild the BuildFlow binary" row.
+> - Row 27: routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption" row and the "Review nix-checker's 2 remaining info suggestions" row.
+> - Row 28: routed to TODO_LIST.md §Hygiene, the "Refresh CONTRIBUTING.md commands/testing guidance" row.
+> - Row 29: routed to TODO_LIST.md §Hygiene, the "Remove the dead `messageSchemas` state symbol" row and the "Trash `scripts/ns-test/`" row.
+> - Row 30: routed to the five website rows it names in TODO_LIST.md §Website QA & Brand Follow-ups.
+> - Row 31: routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Spectral runtime proof" row and the "Decide + reconcile the" row; the live-header check itself shipped in 1.5.0.
+> - Row 32: routed to the three playground rows it names in TODO_LIST.md §Website QA & Brand Follow-ups.
+> - Row 33: routed to TODO_LIST.md §Test-Suite Integrity, the "Property-suite generator breadth" row and the "Type-mapping tests for enum arrays" row.
+> - Row 34: routed to TODO_LIST.md §Hygiene, the "Clean the dead `~/.npmrc` auth token line" row.
+> - The b) table: its changelog row and its release row are routed like rows 3 and 2; the other three rows are struck.
+>
+> **Note 2026-12-17, added at the harvest:** the Summary table and section b) describe 2026-12-15 08:05 and are kept as written. Since then release 1.5.0 is tagged `v1.5.0` on `d102abf2` and staged on npm by Release run 49629483875 (staging id `e3bf7552-543a-42f0-932f-0e731798f00f`); it is not approved, so npm `latest` is still 1.4.1 and the approval, finalize, the website deploy and the smoke test are open. #355 is fixed (`66cbe28d`) and closed, #356 is closed, #357 is filed and open, #359 is filed, fixed (`b86b94b1`) and closed. The C13 harvest round is landed and the three reports of it are archived (`660107d0`). The protocol list of `docs/DOMAIN_LANGUAGE.md` had named 22 protocols since `8fdc2232` (2026-12-13), two days before this report said 18. The six worker worktrees that b) and row 6 name no longer exist.
+
 
 **Scope:** the session from 2026-12-14 12:00 to 2026-12-15 08:05 CET, on master `016cc401`.
 **Plan:** `docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`.
