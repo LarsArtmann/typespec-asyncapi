@@ -57,32 +57,56 @@ Unknown top-level keys and a nested `binding:` map pass through to the channel b
 Some binding fields are a JSON Schema in the AsyncAPI specification, not a plain value: `query` and `headers` of a WebSocket channel, `query` of an HTTP operation, `headers` of an HTTP, JMS or AnypointMQ message, and `key`, `groupId` and `clientId` of Kafka. Write a schema object there, in `@protocol` and in `@bindings` alike:
 
 ```typespec
+@channel("events")
 @protocol(#{
-  protocol: "ws"
-  method: "POST"
+  protocol: "ws",
+  method: "POST",
   query: #{
-    type: "object"
+    type: "object",
     properties: #{
-      room: #{ type: "string" }
-    }
-  }
+      room: #{ type: "string" },
+    },
+  },
 })
+@publish
+op send(): string;
 ```
 
-A name with a plain value is not a schema: `query: #{ room: "general" }` reports `invalid-binding-field` and the warning shows the form to write. A fixed value is `#{ type: "string", \`const\`: "general" }`(the backticks are needed because`const` is a TypeSpec keyword).
+A name with a plain value is not a schema: `query: #{ room: "general" }` reports `invalid-binding-field`, and the warning shows the form to write. A fixed value is a schema with a constant. The key needs backticks in the source, because `const` is a TypeSpec keyword:
+
+```typespec
+@channel("events")
+@protocol(#{
+  protocol: "ws",
+  query: #{
+    type: "object",
+    properties: #{
+      room: #{ type: "string", `const`: "general" },
+    },
+  },
+})
+@publish
+op send(): string;
+```
 
 ## Kafka example
 
 ```typespec
 @server("production", #{
-  url: "broker.example.com:9092"
-  protocol: "kafka"
+  url: "broker.example.com:9092",
+  protocol: "kafka",
 })
+namespace Orders;
+
+model Order {
+  id: string;
+}
+
 @channel("orders")
 @protocol(#{
-  protocol: "kafka"
-  partitions: 3
-  replicationFactor: 2
+  protocol: "kafka",
+  partitions: 3,
+  replicationFactor: 2,
 })
 @publish
 op publishOrder(): Order;

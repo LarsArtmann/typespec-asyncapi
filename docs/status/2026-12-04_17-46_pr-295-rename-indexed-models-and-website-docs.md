@@ -41,7 +41,7 @@
 | 2 | Harvesting this session's findings into TODO_LIST/ROADMAP |
 | 3 | `ROADMAP.md:63`, `TODO_LIST.md:96` stale lines (from the earlier list) |
 | 4 | `operation-builder.ts:41,69`: summary/tags dropped when `@operationId` differs from the declaration name |
-| 5 | Non-object operation return types (`Item[]`, `string`, `Record<string>`) produce payload `$ref`s to nonexistent schemas (still reproduced this session: `op send(): Record<User>` → `#/components/schemas/Record`) |
+| 5 | Non-object operation return types (`Item[]`, `string`, `Record<string>`) produce payload `$ref` pointers to nonexistent schemas (still reproduced this session: `op send(): Record<User>` → `#/components/schemas/Record`) |
 | 6 | `website/flake.lock` stale `go-finding` input |
 | 7 | Docs battery (freshness/audit/cadence red) |
 | 8 | CodeRabbit on `5ef29f70` (not pushed, so not reviewed) |

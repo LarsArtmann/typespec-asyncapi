@@ -92,7 +92,7 @@ NOT verified here:
   from scoped fixes or offer `--no-deps`. Close-the-loop rule: verify in the BuildFlow repo, then file.
 - **Formatter/duplication interaction**: run `pnpm run duplicate` after every `nix fmt` on foreign code; prettier
   can manufacture clones at exactly the token minimum.
-- **Emitter**: support non-object operation return types or emit a diagnostic instead of dangling `$ref`s.
+- **Emitter**: support non-object operation return types or emit a diagnostic instead of dangling `$ref` pointers.
 - **Importer**: consider `allOf` → `model extends` mapping (the converter already emits inheritance shapes).
 - **Process**: check `git diff --cached --stat` before every commit; this is the second session where haste
   around commits cost time.
