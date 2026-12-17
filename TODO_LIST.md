@@ -15,14 +15,22 @@ removal.
 
 ## Release
 
-- [ ] **Release 1.5.0** — once code and CHANGELOG are green (decision 4 of
-      2026-12-11): version bump in five files, website changelog and FAQ,
-      one real `pnpm run release:preflight` on the pushed master, then the
-      tag, the staged publish, the owner approval, finalize and the website
-      deploy. Nothing is cut or tagged on 2026-12-15; 1.4.1 is on npm
+- [ ] **Release 1.5.0** — tagged and staged on 2026-12-15: annotated tag
+      `v1.5.0` on `d102abf2`, `pnpm run release:preflight` passed on the
+      pushed master, Release run 49629483875 staged
+      `@lars-artmann/typespec-asyncapi@1.5.0` (staging id
+      `e3bf7552-543a-42f0-932f-0e731798f00f`). Open: the owner's approval
+      on npmjs.com, then `gh workflow run finalize-release.yml -f
+version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
+      test and the memory sentence that still says the release is staged.
+      npm `latest` is 1.4.1 until then
       (docs/status/archived/2026-12-12_02-16:162 and :163; also from
       docs/status/archived/2026-12-10_21-10:146 and :148 and
       docs/status/archived/2026-12-10_01-03:75 and :138 and :143).
+- [ ] **Cut 1.5.1 once 1.5.0 is live** — it carries the #359 fix
+      (`b86b94b1`) and whatever lands before the cut: bump, changelog,
+      preflight, tag, staged publish
+      (docs/status/2026-12-16_05-23 §f item 16).
 - [x] **Finish the 1.4.0 release** — DONE 2026-12-05: staged by Release run
       47556297850, approved by Lars, finalize run 47563232977 created the
       GitHub release; npm `latest` = 1.4.0, website redeployed.
@@ -188,7 +196,7 @@ dependency-name: minimatch` to the root npm updater in
       `pnpm-lock.yaml`, run the full gate, `npm ci` in `website/video`, and
       keep `typescript` exact 6.0.3 (`astro check` refuses TS 7).
       (also from docs/status/archived/2026-12-12_02-16:181,
-      2026-12-10_01-03:144).
+      docs/status/archived/2026-12-10_01-03:144).
 - [ ] **File the pnpm-update drift upstream in LarsArtmann/BuildFlow** —
       it bumps manifests without regenerating pnpm-lock.yaml and writes
       `minimumReleaseAgeExclude` bypasses (observed 2026-10-03 and
@@ -203,6 +211,13 @@ dependency-name: minimatch` to the root npm updater in
       in `flake.lock`, are build-time-only toolchain packages, and none ship
       in any artifact this repo publishes. Revisit on the next nixpkgs
       channel bump; do not chase per-CVE patches in-repo.
+
+- [ ] **Merge or close the open Dependabot pull requests** — #360 (semver
+      7.8.6 in `website/video`; the root tree already carries the
+      override), #348 (the minor-and-patch group, 22 updates) and #339
+      (hyperframes in `website/video`). Each needs `npm ci` in
+      `website/video` and the full gate before a merge
+      (docs/status/2026-12-16_05-23 §f item 6).
 
 ## Mixed-Emitter Ownership Track (harvested 2026-10-03 from the SUPERB plan + 11-20 report §f)
 
@@ -239,8 +254,8 @@ What remains is the gated release chain and the tail:
       the 5 pre-existing BuildFlow-repo lint issues. Ownership question open
       (file in BuildFlow tracker vs hand to the baseline session).
       (also from docs/status/archived/2026-12-12_02-16:184,
-      2026-12-10_21-10:165,2026-12-10_01-03:156).
-      2026-12-10_01-03:136).
+      docs/status/archived/2026-12-10_21-10:165,
+      docs/status/archived/2026-12-10_01-03:156).
 - [ ] **⏳ crush-config lessons commit** — worktree placement for relative
       replaces; result-cache masking; lossy-grep failures.
 
@@ -252,10 +267,22 @@ What remains is the gated release chain and the tail:
       and `audit.ignore` in `pnpm-workspace.yaml` holds exactly one entry,
       the minimatch dismissal.
 - [x] ~~Lychee 99 findings triage (mostly sandboxed-network false positives in BuildFlow runs; fix or archive genuinely dead links).~~ done at `1a2fbc11`: a run on the host passes 217 links; `docs/_archive` (35 dead links of archived records) and npm website links (403 to scripted clients) are excluded in `lychee.toml`
+- [ ] **Decide #357: `anyOf` for a union of models that is not
+      discriminated** — two models whose shapes overlap both match a
+      value, and the emitted `oneOf` then rejects that value. Switching
+      changes emitted documents and golden files; implement with tests
+      once decided (docs/status/2026-12-16_05-23 §f item 5).
+
+- [ ] **Drain the status-report corpus (#322)** — harvest
+      `2026-12-09_02-27` next (46 bare rows), then the other live reports;
+      give the 24 bare items in four old archived reports a verdict and
+      correct their banners, which claim every item is resolved; clear the
+      annotate findings; archive down to the cadence limit
+      (docs/status/2026-12-16_05-23 §f items 4 and 17).
 - [ ] Evaluate knip adoption for the frozen public API surface.
       (also from docs/status/archived/2026-12-12_02-16:183,
-      2026-12-10_21-10:164,2026-12-10_01-03:155).
-      2026-12-10_01-03:135).
+      docs/status/archived/2026-12-10_21-10:164,
+      docs/status/archived/2026-12-10_01-03:155).
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
       (also from docs/status/archived/2026-12-12_02-16:183).
@@ -320,8 +347,8 @@ What remains is the gated release chain and the tail:
       1.2.0-era mentions yet; upstream-watch section references #12105
       (docs/status/2026-10-03_16-48:53,128).
       (also from docs/status/archived/2026-12-12_02-16:182,
-      2026-12-10_21-10:163,2026-12-10_01-03:154).
-      2026-12-10_01-03:134).
+      docs/status/archived/2026-12-10_21-10:163,
+      docs/status/archived/2026-12-10_01-03:154).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
       (docs/status/2026-10-03_16-48:134).
@@ -351,8 +378,8 @@ What remains is the gated release chain and the tail:
       via `git ls-remote` 2026-11-19). Release md-go-validator, then
       `nix flake update md-go-validator` here + `nix flake check` both sides.
       (also from docs/status/archived/2026-12-12_02-16:169,
-      2026-12-10_21-10:152,2026-12-10_01-03:142).
-      2026-12-10_01-03:122).
+      docs/status/archived/2026-12-10_21-10:152,
+      docs/status/archived/2026-12-10_01-03:142).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
       (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
@@ -424,8 +451,8 @@ What remains is the gated release chain and the tail:
 - [ ] Package-manager tabs on install snippets
       (docs/status/2026-10-23_12-00:260).
       (also from docs/status/archived/2026-12-12_02-16:173,
-      2026-12-10_21-10:155,2026-12-10_01-03:146).
-      2026-12-10_01-03:126).
+      docs/status/archived/2026-12-10_21-10:155,
+      docs/status/archived/2026-12-10_01-03:146).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
       (docs/status/2026-10-23_12-00:262).
@@ -515,8 +542,8 @@ What remains is the gated release chain and the tail:
       `test/compliance/type-mapping-completeness.test.ts`
       (docs/status/2026-08-06_20-06:240).
       (also from docs/status/archived/2026-12-12_02-16:178,
-      2026-12-10_21-10:160,2026-12-10_01-03:151).
-      2026-12-10_01-03:131).
+      docs/status/archived/2026-12-10_21-10:160,
+      docs/status/archived/2026-12-10_01-03:151).
 - [x] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
       from built `dist/` via the package exports map — current tests
       import from `src/` only (docs/status/2026-08-05_18-14:74).
@@ -563,8 +590,8 @@ What remains is the gated release chain and the tail:
 - [ ] Probe a numeric `info.version` and a scalar payload that goes through
       `$ref`: file an issue or fix it (C28.3 of the 2026-12-06 plan;
       (also from docs/status/archived/2026-12-12_02-16:179,
-      2026-12-10_21-10:161,2026-12-10_01-03:152).
-      2026-12-10_01-03:132).
+      docs/status/archived/2026-12-10_21-10:161,
+      docs/status/archived/2026-12-10_01-03:152).
 
 ## Tooling / Environment
 
@@ -580,7 +607,7 @@ What remains is the gated release chain and the tail:
       `pnpm run verify` must fail when `website/src/data/stats.ts` differs
       from what `website/scripts/sync-stats.mjs` regenerates; the file sat
       stale at 42 diagnostic codes for days
-      (docs/status/2026-12-12_02-16 section f, item 26).
+      (docs/status/archived/2026-12-12_02-16 section f, item 26).
 
 - [ ] **Remove the finished scratch worktrees under `~/.cache/worktrees/`**
       once nothing unlanded sits in them. State on 2026-12-15: `tsa-csswhat`,
@@ -636,13 +663,13 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       `github-voice` passes before posting; ping bterlson/mikekistler/
       timotheeguerin + mario-guerra/fmvilas (T02-T03).
       (also from docs/status/archived/2026-12-12_02-16:186,
-      2026-12-10_21-10:167,2026-12-10_01-03:158).
-      2026-12-10_01-03:138).
+      docs/status/archived/2026-12-10_21-10:167,
+      docs/status/archived/2026-12-10_01-03:158).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
       (also from docs/status/archived/2026-12-12_02-16:187,
-      2026-12-10_21-10:168,2026-12-10_01-03:159).
-      2026-12-10_01-03:139).
+      docs/status/archived/2026-12-10_21-10:168,
+      docs/status/archived/2026-12-10_01-03:159).
 - [x] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
       specs, AJV both outputs against AsyncAPI 3.1; factual tone only (T05).
       DONE 2026-12-14 at `612c1f96`: the evidence record

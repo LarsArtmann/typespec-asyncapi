@@ -92,22 +92,27 @@ Each fix has compliance or integration tests that were red before it, negative p
 
 ## f) Next
 
-1. Land this batch; check CI on master, including the daemon's flake input.
-2. Owner: approve `@lars-artmann/typespec-asyncapi@1.5.0` on npmjs.com.
-3. After the approval: `gh workflow run finalize-release.yml -f version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke test, update the memory sentence.
-4. Review the harvest worker's report, cherry-pick her commits, gate, land, comment on #322 with the battery before and after.
-5. Decide #357 (`anyOf` for unions that are not discriminated); implement with tests and regenerated golden files.
-6. Merge or close #360, #348 and #339.
-7. C22 website QA B, one piece per batch.
-8. C31: CONTRIBUTING from Bun to pnpm and vitest.
-9. C30: one deliberate bump pass; keep TypeScript 6.0.3.
-10. Strike the backlog rows the 1.5.0 release closed, if any are left.
-11. Remove the worktrees `tsa-355` and `tsa-c13` when their commits are on master.
-12. C32: knip and nix-checker when the tools are installed.
-13. C33: the cross-repository items the owner approves.
-14. C35 and C36: the upstream proposal and the response watch.
-15. C37: the owner decisions, one sitting.
-16. A 1.5.1 release for #359 and what follows.
+Harvested on 2026-12-17. A struck row is done, with its evidence; a routed row is open and names the living row that owns it.
+
+| # | Task | Size | Tier | Value |
+| --- | --- | --- | --- | --- |
+| ~~1~~ | ~~Land this batch; check CI on master, including the daemon's flake input~~ done: landed as `b656795b`; CI, CI Alert, Playwright and Lighthouse are green at `785fc065` | ~~XS~~ | ~~High~~ | ~~Release~~ |
+| 2 | Owner: approve `@lars-artmann/typespec-asyncapi@1.5.0` on npmjs.com **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row** | XS | High | Release |
+| 3 | After the approval: `gh workflow run finalize-release.yml -f version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke test, update the memory sentence **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row** | S | High | Release |
+| ~~4~~ | ~~Review the harvest worker's report, cherry-pick her commits, gate, land, comment on #322 with the battery before and after~~ done on 2026-12-17: her seven commits are on master with the three archived reports, see `docs/status/archived/MANIFEST.md`; #322 stays open for item 17 | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
+| 5 | Decide #357 (`anyOf` for unions that are not discriminated); implement with tests and regenerated golden files **→ routed to TODO_LIST.md §Hygiene, the "Decide #357" row** | M | Medium | Emitter |
+| 6 | Merge or close #360, #348 and #339 **→ routed to TODO_LIST.md §Dependency & Toolchain Refresh, the "Merge or close the open Dependabot pull requests" row** | S | Medium | Toolchain |
+| 7 | C22 website QA B, one piece per batch **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Package-manager tabs on install snippets" row and the sibling rows of that section** | M | Medium | Website |
+| 8 | C31: CONTRIBUTING from Bun to pnpm and vitest **→ routed to TODO_LIST.md §Hygiene, the "Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test" row** | S | Low | Docs |
+| 9 | C30: one deliberate bump pass; keep TypeScript 6.0.3 **→ routed to TODO_LIST.md §Dependency & Toolchain Refresh, the "Re-attempt the reverted minor bumps as ONE verified pass" row** | M | Medium | Toolchain |
+| 10 | Strike the backlog rows the 1.5.0 release closed **→ routed to TODO_LIST.md §Release, the "Release 1.5.0" row: the last strike belongs to closing the release** | XS | Low | Docs |
+| 11 | Remove the worktrees `tsa-355` and `tsa-c13` when their commits are on master **→ routed to TODO_LIST.md §Tooling / Environment, the "Remove the finished scratch worktrees under `~/.cache/worktrees/`" row** | XS | Low | Tooling |
+| 12 | C32: knip and nix-checker when the tools are installed **→ routed to TODO_LIST.md §Hygiene, the "Evaluate knip adoption for the frozen public API surface" row and the "Review nix-checker's 2 remaining info suggestions" row** | S | Low | Tooling |
+| 13 | C33: the cross-repository items the owner approves **→ routed to TODO_LIST.md §Hygiene, the "BuildFlow upstream handoff" row and the "Bump `go-finding` to v1.15.1" row** | M | Low | Cross-repo |
+| 14 | C35 and C36: the upstream proposal and the response watch **→ routed to TODO_LIST.md §Upstream Adoption, the "Draft + post decision-forcing proposal on microsoft/typespec#2463" row and the "14-day response watch" row** | M | Medium | Upstream |
+| 15 | C37: the owner decisions, one sitting **→ routed to ROADMAP.md "Owner decisions in one sitting"** | S | Medium | Owner |
+| 16 | A 1.5.1 release for #359 and what follows **→ routed to TODO_LIST.md §Release, the "Cut 1.5.1 once 1.5.0 is live" row** | S | High | Release |
+| 17 | Drain the rest of the status-report corpus: the 02-27 report next, the 24 bare items in four old archived reports, the annotate findings, archiving down to the cadence limit **→ routed to TODO_LIST.md §Hygiene, the "Drain the status-report corpus (#322)" row** | L | Medium | Docs |
 
 ## g) Open for the owner
 
@@ -115,4 +120,4 @@ See the message that carries this report.
 
 ## Live remainder
 
-Every open item of this report is listed under f); rows 7 to 15 exist in `TODO_LIST.md` or `ROADMAP.md`.
+Every open item of this report is routed in f): items 2 and 3 to the "Release 1.5.0" row, 5, 8, 12, 13 and 17 to `TODO_LIST.md` §Hygiene, 6 and 9 to §Dependency & Toolchain Refresh, 7 to §Website QA & Brand Follow-ups, 10 and 16 to §Release, 11 to §Tooling / Environment, 14 to §Upstream Adoption, and 15 to `ROADMAP.md` "Owner decisions in one sitting".
