@@ -13,9 +13,10 @@ pnpm run build
 pnpm run test
 ```
 
-Use `pnpm` for everything. Never `npm`/`npx` in the workspace. Raw `.ts`
-scripts run via `bun run` (Bun is kept solely for coverage tooling — see
-Testing).
+Use `pnpm` for everything. Never `npm`/`npx` in the workspace. Bun runs the
+`.ts` scripts under `scripts/` and the coverage run (see Testing); it is not a
+package manager or a test runner here. Run every bun-using script inside the
+Nix dev shell: the system `bun` has failed silently outside it.
 
 ## Commands
 
@@ -25,12 +26,14 @@ pnpm run test               # Run the suite via vitest
 pnpm run lint               # ESLint (type-aware, src/) + oxlint (all files)
 pnpm run lint:eslint        # Faster iteration on the type-aware half
 pnpm run lint:ox            # Faster iteration on the style half
+pnpm run typecheck          # Typecheck the emitter (tsc --noEmit)
 pnpm run typecheck:test     # Typecheck the test suite (tsconfig.test.json)
 pnpm run verify             # FULL gate: build + lint + typecheck + brand + tests + coverage gate + duplication
 pnpm run duplicate          # jscpd structural-clone scan (0 clones required)
 pnpm run check-examples     # Compile examples/ with 0 diagnostics + AJV-validate each
 pnpm run brand:generate     # Regenerate brand SVGs/components (never edit them by hand)
 pnpm run brand:check        # Byte-compare generated brand artifacts
+pnpm --filter typespec-asyncapi-website run check   # Docs site: astro check, build, links, CSP
 ```
 
 `pnpm run verify` is the commit gate: every change must pass it before you
@@ -50,6 +53,7 @@ src/
   lib.ts                         TypeSpec library definition + diagnostics registry
   state.ts / state-writers.ts    Decorator state consolidation and writing
   shared/                        Cross-emitter exports (@lars-artmann/typespec-asyncapi/shared)
+  importer/                      typespec-asyncapi-import: an AsyncAPI 3.1 file becomes main.tsp
   validation/                    Binding validation
   constants/                     Protocols + generated binding specs
 lib/
@@ -121,23 +125,47 @@ file (compile the fixture in a throwaway script) and review the diff.
 The compliance suite validates emitter output against the official
 AsyncAPI 3.1.0 JSON Schema via AJV (`compileAndValidateOrThrow()`).
 
+### Documentation Code Blocks
+
+`test/unit/docs-code-blocks.test.ts` compiles every `typespec` block of
+`README.md` and `website/src/content/docs/`, alone or after the blocks above
+it on its page, and compares every YAML block that opens with `asyncapi:`
+with the emitter's output. After a change to the emitter's output or to an
+example, run it and copy what it reports.
+
+## Releasing
+
+A release is staged, not pushed straight to npm:
+
+1. Bump `package.json` and `CHANGELOG.md`, push, then run
+   `pnpm run release:preflight` on that master commit. It stops at the first
+   problem and never tags.
+2. Push an annotated `v<version>` tag. `release.yml` runs the gate and stages
+   the package on npm with provenance.
+3. A maintainer approves the staged version on npmjs.com. The approval needs a
+   person's two-factor authentication, so it cannot run in CI.
+4. Run `gh workflow run finalize-release.yml -f version=<version>` for the
+   GitHub release, then deploy the website with `nix run .#deploy-website`.
+
 ## Pull Request Checklist
 
 - Full gate passes: `pnpm run verify`
+- A change under `website/` also passes `pnpm --filter typespec-asyncapi-website run check`
 - Output is spec-compliant (compliance suite + golden files + AJV)
 - New features include tests (compliance or golden coverage)
 - New diagnostics are declared in `src/lib.ts` with the count updated
-- Breaking changes are documented in CHANGELOG.md
+- A TypeSpec block added to the README or the docs compiles as printed
+- User-visible changes are recorded in `CHANGELOG.md` under `[Unreleased]`
 
 ## Commit Messages
 
-Follow conventional commits:
+The subject says what changes, as one sentence in the imperative that a
+reader understands without the diff; the body says why. The history carries no
+`feat:` or `fix:` prefixes:
 
 ```
-feat: add @correlationId decorator support
-fix: correct $ref chain for multi-channel operations
-refactor: remove dead dependencies
-docs: update README with correct syntax
+Emit a union of models as anyOf unless a literal tag makes it exclusive
+Make every TypeSpec code block of the documentation compile as printed
 ```
 
 ## Code Style

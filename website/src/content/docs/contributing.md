@@ -44,7 +44,9 @@ Run all commands inside `nix develop .#default` to get the pinned toolchain (pnp
 pnpm run verify
 ```
 
-Runs the full gate: build, lint, test typecheck, the complete vitest suite, coverage gate (75% minimum per file), and clone detection (0% threshold). The CI runs exactly this — if it passes locally, it passes in CI.
+Runs the full gate: build, lint, test typecheck, the brand check, the complete vitest suite, coverage gate (75% minimum per file), and clone detection (0% threshold). A change under `website/` also passes `pnpm --filter typespec-asyncapi-website run check`, which CI runs after the gate.
+
+Every `typespec` block of the README and of these pages is compiled by `test/unit/docs-code-blocks.test.ts`, so an example that does not compile as printed fails the suite.
 
 :::note
 Tests run via vitest, but coverage runs via `bun test --coverage`: the TypeSpec compiler loads the emitter from `dist/` through a virtual filesystem, and only Bun's native runtime coverage sees those dynamically loaded files.
@@ -60,7 +62,7 @@ Tests run via vitest, but coverage runs via `bun test --coverage`: the TypeSpec 
 
 ## Releasing
 
-Releases publish automatically from the `release.yml` workflow: pushing a `v*` tag runs the full verify gate and publishes to npm with provenance attestation. Bump `package.json` and update `CHANGELOG.md` first.
+A release is staged, not pushed straight to npm. A maintainer bumps `package.json` and `CHANGELOG.md`, passes `pnpm run release:preflight` on the pushed master commit, and pushes an annotated `v*` tag. The `release.yml` workflow then runs the gate and stages the package on npm with provenance attestation. Nothing reaches npm until a maintainer approves the staged version on npmjs.com; the GitHub release follows through `finalize-release.yml`. The steps are in `CONTRIBUTING.md` in the repository.
 
 ## Where to go next
 
