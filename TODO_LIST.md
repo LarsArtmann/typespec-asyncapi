@@ -267,11 +267,14 @@ What remains is the gated release chain and the tail:
       and `audit.ignore` in `pnpm-workspace.yaml` holds exactly one entry,
       the minimatch dismissal.
 - [x] ~~Lychee 99 findings triage (mostly sandboxed-network false positives in BuildFlow runs; fix or archive genuinely dead links).~~ done at `1a2fbc11`: a run on the host passes 217 links; `docs/_archive` (35 dead links of archived records) and npm website links (403 to scripted clients) are excluded in `lychee.toml`
-- [ ] **Decide #357: `anyOf` for a union of models that is not
+- [x] ~~**Decide #357: `anyOf` for a union of models that is not
       discriminated** — two models whose shapes overlap both match a
       value, and the emitted `oneOf` then rejects that value. Switching
       changes emitted documents and golden files; implement with tests
-      once decided (docs/status/2026-12-16_05-23 §f item 5).
+      once decided~~ (docs/status/2026-12-16_05-23 §f item 5). DONE
+      2026-12-17 at `49319a89`: a union is `anyOf`, and `oneOf` only
+      where every variant requires a property with its own literal
+      values, so a tagged union keeps its output; #357 is closed.
 
 - [ ] **Drain the status-report corpus (#322)** — harvest
       `2026-12-09_02-27` next (46 bare rows), then the other live reports;
