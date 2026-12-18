@@ -1,5 +1,5 @@
 # Status Report: 2026-07-22 07:29 — P1 Type Safety + P2 Binding Placement Validation
-> **Live remainder:** none — every item resolved in the 2026-11-19/20 corpus sweep (verdicts inline; routed work lives in TODO_LIST.md / ROADMAP.md).
+> **Live remainder (corrected 2026-12-18):** item 32 (roadmap refresh) is open in TODO_LIST.md, the "Refresh ROADMAP to the current era" row; item 41 (where `bindingTargetKind()` lives) is open in TODO_LIST.md, the "Move `bindingTargetKind()` next to the binding validators" row. Items 12 and 36 are done (`0c74846f`, `59543ca5`), item 34 is NOT-DO (evolved differently). Every other item of section f without an inline verdict passes the audit by its words in the living documents (2026-11-19/20 sweep).
 
 > **Session scope:** Execute TODO_LIST.md items (P1 type safety + P2 validation hardening),
 > then implement binding placement validation from scratch.
@@ -128,7 +128,7 @@ The closest thing to a mistake: the first integration test attempt used `@@bindi
 ### Binding/Protocol Improvements
 
 11. **Extract `validatePlacement()` and `validateVersion()` helpers** from `processBindings()` to reduce function complexity
-12. **Add `@bindings` support for `Namespace` target** — enables server binding placement validation (MQTT server bindings)
+12. ~~**Add `@bindings` support for `Namespace` target** — enables server binding placement validation (MQTT server bindings)~~ done at `0c74846f` (2026-12-18: `@bindings` takes a namespace, a namespace maps to the server placement, and the bindings are kept for the servers declared in it; `a91c20cb` gave `@useBinding` the same target on 2026-08-06)
 13. **Add binding field validation per protocol** — Kafka channel bindings should reject `groupId` (operation-only field); currently any field is accepted
 14. **Add AMQP binding field validation** — same pattern as #13
 15. **Document binding placement matrix** with spec links in an ADR
@@ -157,11 +157,11 @@ The closest thing to a mistake: the first integration test attempt used `@@bindi
 
 ### Documentation
 
-32. **Update `ROADMAP.md`** with completed items and new ideas from this session
+32. **Update `ROADMAP.md`** with completed items and new ideas from this session **→ routed to TODO_LIST.md §Hygiene, the "Refresh ROADMAP to the current era" row: the roadmap was rewritten since this report; what is still dated in it is that row's work**
 33. **Write ADR for binding placement design** — why warnings not errors, why `@protocol` path is exempt
-34. **Update `examples/` directory** — add an example showing correct vs incorrect binding placement
+34. ~~**Update `examples/` directory** — add an example showing correct vs incorrect binding placement~~ **NOT-DO — evolved differently — the kafka-orders example (`42f07dcc`, 2026-08-21) shows bindings at their spec-correct placements only; no example carries a misplaced binding on purpose, the bindings guide states the warning it triggers instead.**
 35. **Add `docs/DOMAIN_LANGUAGE.md` entries** for `BindingTargetKind`, `BINDING_PLACEMENT`, `misplaced-binding`
-36. **Update README.md** — mention binding placement validation as a feature
+36. ~~**Update README.md** — mention binding placement validation as a feature~~ done at `59543ca5` (2026-12-18: the README states in two places that binding placement is checked and validated against the spec, with the `misplaced-binding` warning as the example)
 
 ### Architecture
 
@@ -169,7 +169,7 @@ The closest thing to a mistake: the first integration test attempt used `@@bindi
 38. **Make `processBindings()` pure** — it currently mutates `bindingObj` via `bindingObj.bindingVersion = ...`. Could return a new object.
 39. **Separate `processBindings()` read and write concerns** — validation (pure) vs enrichment (mutating) are mixed
 40. **Consider a `BindingRegistry`** — maps protocol → valid fields per target kind, eliminating the need for hand-maintained placement + field validation
-41. **Extract `bindingTargetKind()` to a shared module** — it's in `minimal-decorators.ts` but conceptually belongs in `binding-versions.ts` or `binding-validator.ts`
+41. **Extract `bindingTargetKind()` to a shared module** — it's in `minimal-decorators.ts` but conceptually belongs in `binding-versions.ts` or `binding-validator.ts` **→ routed to TODO_LIST.md §Hygiene, the "Move `bindingTargetKind()` next to the binding validators" row: the helper still sits in `src/minimal-decorators.ts`; the binding modules are `src/validation/binding-validator.ts` and `src/constants/binding-versions.ts` today**
 
 ### Emitter Features
 

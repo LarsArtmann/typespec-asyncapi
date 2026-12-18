@@ -367,6 +367,10 @@ What remains is the gated release chain and the tail:
 - [ ] Remove the dead `messageSchemas` state symbol — declared at `src/lib.ts:245,293`,
       referenced nowhere else (docs/status/2026-07-22_05-58:180).
       (also from docs/status/archived/2026-12-15_08-05:164).
+- [ ] **Move `bindingTargetKind()` next to the binding validators** — the
+      helper sits in `src/minimal-decorators.ts` and belongs with
+      `src/validation/binding-validator.ts` or `src/constants/binding-versions.ts`
+      (docs/status/archived/2026-07-22_07-29:172).
 - [ ] Trash `scripts/ns-test/` (113-byte scratch, not referenced; owner call).
       (also from docs/status/archived/2026-12-15_08-05:164).
 - [ ] Dependabot automerge policy decision — enable green-CI + gates
@@ -408,7 +412,8 @@ What remains is the gated release chain and the tail:
       (docs/status/2026-10-03_16-48:53,128).
       (also from docs/status/archived/2026-12-12_02-16:182,
       docs/status/archived/2026-12-10_21-10:163,
-      docs/status/archived/2026-12-10_01-03:154).
+      docs/status/archived/2026-12-10_01-03:154,
+      docs/status/archived/2026-07-22_07-29:160).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
       (docs/status/2026-10-03_16-48:134).
