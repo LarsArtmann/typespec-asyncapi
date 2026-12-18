@@ -198,16 +198,17 @@ dependency-name: minimatch` to the root npm updater in
 
 ## Dependency & Toolchain Refresh (2026-11-04, harvested from the BuildFlow triage session)
 
-- [ ] **Re-attempt the reverted minor bumps as ONE verified pass** —
-      oxlint 1.91.0, vitest 5.1.0, astro ^7.4.5, tailwindcss ^4.3.4,
-      @tailwindcss/vite ^4.3.4, astro-og-canvas ^0.13.3, html-validate
-      ^11.18.0, hyperframes ^0.9.9. All were reverted 2026-11-04 after
-      BuildFlow's `pnpm-update` wrote them into the manifests without a
-      lockfile regen (3rd recurrence). Do it deliberately: versions must be
-      ≥24h soaked (no `minimumReleaseAgeExclude`), regenerate
-      `pnpm-lock.yaml`, run the full gate, `npm ci` in `website/video`, and
-      keep `typescript` exact 6.0.3 (`astro check` refuses TS 7).
-      (also from docs/status/archived/2026-12-12_02-16:181,
+- [x] **Re-attempt the reverted minor bumps as ONE verified pass** — DONE
+      2026-12-18: every named target is reached or passed on master, each
+      through a gated pass. Locked now: oxlint 1.98.0, vitest 5.1.0, astro
+      7.4.8, tailwindcss and `@tailwindcss/vite` at the newest version of
+      their ranges, astro-og-canvas beyond 0.13.3, html-validate 11.21.0,
+      hyperframes ^0.10.4; eslint 10.17.0, typescript-eslint 8.76.0 and
+      sharp 0.35.6 landed in `70205cb3` with the full gate, `typescript`
+      stays exact 6.0.3 and no `minimumReleaseAgeExclude` exists. What
+      `pnpm outdated` still lists is either a major (fast-check 5.0.0,
+      TypeScript 7) or younger than the 24-hour cutoff, which the weekly
+      Dependabot run picks up (docs/status/archived/2026-12-12_02-16:181,
       docs/status/archived/2026-12-10_01-03:144).
 - [ ] **File the pnpm-update drift upstream in LarsArtmann/BuildFlow** —
       it bumps manifests without regenerating pnpm-lock.yaml and writes
@@ -707,11 +708,13 @@ What remains is the gated release chain and the tail:
       merged anyway; master CI then stayed red 09-24 → 09-30 (5 runs) until
       the v1.0.0 release work fixed the lockfile. GitHub settings change, ~10
       min.
-- [ ] **Release preflight script** (`scripts/release-preflight`):
-      `pnpm install --lockfile-only && pnpm install --frozen-lockfile &&
-pnpm run verify` + clean-tree check — one command before tagging, so a
-      green gate measures the dependency set CI will install (tonight's
-      stale-node_modules false-green).
+- [x] **Release preflight script** (`scripts/release-preflight`) — DONE at
+      `acb4a781`: `pnpm run release:preflight` runs eight checks in order
+      (clean tree, master equal to `origin/master`, `typescript` exactly
+      6.0.3 in both manifests, tag absent, lockfile equal to the manifests,
+      `pnpm audit` clean, `npm ci` in `website/video`, then the full gate,
+      `check-examples` and the website check) and stops at the first
+      failure. It passed before the 1.5.0 tag on 2026-12-15.
 - [ ] **Track typescript-eslint#10940 → un-pin deliberately** — typescript
       (^6.0.3) and typescript-eslint (8.70.x) must be un-pinned TOGETHER in
       one PR when TS 7 support lands; decline Dependabot bumps of either
