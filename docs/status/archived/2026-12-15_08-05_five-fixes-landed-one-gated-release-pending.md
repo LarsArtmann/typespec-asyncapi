@@ -3,7 +3,6 @@
 >
 > - Row 2 and row 35: routed to TODO_LIST.md §Release, the "Release 1.5.0" row.
 > - Row 3: routed to TODO_LIST.md §Release, the "Correct the stale #318 sentence in the changelog" row.
-> - Row 8: routed to TODO_LIST.md §Hygiene, the "Decide #357" row.
 > - Row 9: routed to TODO_LIST.md §Test-Suite Integrity, the "Cover or remove the uncovered fallback branch" row.
 > - Row 11: routed to TODO_LIST.md §Hygiene, the "Replace the typed test counts in" row.
 > - Rows 15 and 16: routed to TODO_LIST.md §Test-Suite Integrity, the "Probe the two fallback branches of the schema emitter" row.
@@ -25,6 +24,8 @@
 > - Row 33: routed to TODO_LIST.md §Test-Suite Integrity, the "Property-suite generator breadth" row and the "Type-mapping tests for enum arrays" row.
 > - Row 34: routed to TODO_LIST.md §Hygiene, the "Clean the dead `~/.npmrc` auth token line" row.
 > - The b) table: its changelog row and its release row are routed like rows 3 and 2; the other three rows are struck.
+>
+> - Row 8 is closed since: issue #357 is fixed at `49319a89` (2026-12-17), and the "Decide #357" row of `TODO_LIST.md` is struck.
 >
 > **Note 2026-12-17, added at the harvest:** the Summary table and section b) describe 2026-12-15 08:05 and are kept as written. Since then release 1.5.0 is tagged `v1.5.0` on `d102abf2` and staged on npm by Release run 49629483875 (staging id `e3bf7552-543a-42f0-932f-0e731798f00f`); it is not approved, so npm `latest` is still 1.4.1 and the approval, finalize, the website deploy and the smoke test are open. #355 is fixed (`66cbe28d`) and closed, #356 is closed, #357 is filed and open, #359 is filed, fixed (`b86b94b1`) and closed. The C13 harvest round is landed and the three reports of it are archived (`660107d0`). The protocol list of `docs/DOMAIN_LANGUAGE.md` had named 22 protocols since `8fdc2232` (2026-12-13), two days before this report said 18. The six worker worktrees that b) and row 6 name no longer exist.
 
@@ -140,7 +141,7 @@ Harvested on 2026-12-17. A struck row is done, with its evidence; a routed row i
 | ~~5~~ | ~~Strike the five done backlog rows listed under b).~~ done at `d1736b14` (2026-12-15: #312, #316, #310, the diagnostic count test and the pin wording row) | ~~XS~~ | ~~Low~~ | ~~Docs~~ |
 | ~~6~~ | ~~Remove the four finished worker worktrees.~~ done (verified on disk on 2026-12-17: `tsa-345`, `tsa-c17`, `tsa-c34` and `tsa-21` no longer exist under `~/.cache/worktrees/`, and neither do `tsa-c13` and `tsa-355`) | ~~XS~~ | ~~Low~~ | ~~Tooling~~ |
 | ~~7~~ | ~~Fix #355 (schema emitter, base handling), with the two negative proofs.~~ done at `66cbe28d` (2026-12-15: both shapes keep the base's whole schema; records at `1be8d957` and `8019ffcb`; #355 is closed with a comment that names the commit). The two negative proofs are stated in the report of 2026-12-16; no probe file is tracked | ~~S~~ | ~~High~~ | ~~Correctness~~ |
-| 8 | File the `oneOf` overlap question as an issue with a reproduction. Issue #357 is filed with a reproduction (`f3f70b2e` keeps the draft) and open **→ routed to TODO_LIST.md §Hygiene, the "Decide #357" row** | XS | Medium | Correctness |
+| ~~8~~ | ~~File the `oneOf` overlap question as an issue with a reproduction.~~ Issue #357 was filed with a reproduction (`f3f70b2e`) and fixed at `49319a89` (2026-12-17: a union is composed as `anyOf`, and written as `oneOf` only where every variant requires a property with its own literal values); the issue is closed | ~~XS~~ | ~~Medium~~ | ~~Correctness~~ |
 | 9 | File an issue for Gunnar's unlocked findings. The channel key finding is issue #359, fixed at `b86b94b1` and closed on 2026-12-16; the uncovered fallback branch in `src/builders/cross-emitter-validation.ts` has no issue **→ routed to TODO_LIST.md §Test-Suite Integrity, the "Cover or remove the uncovered fallback branch" row** | XS | Low | Tests |
 | ~~10~~ | ~~Refresh ROADMAP "Current State".~~ done at `8cd17567` (2026-12-15: the Current State of `ROADMAP.md` describes 1.5.0 and no longer carries typed test counts) | ~~S~~ | ~~Medium~~ | ~~Docs~~ |
 | 11 | Replace the typed test counts in `README.md` and `FEATURES.md`. The README states lower bounds since `8cd17567` (2026-12-15); `FEATURES.md` keeps typed counts that are refreshed by hand at each release **→ routed to TODO_LIST.md §Hygiene, the "Replace the typed test counts in" row** | XS | Low | Docs |
