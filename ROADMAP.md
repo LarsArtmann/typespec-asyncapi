@@ -65,7 +65,7 @@ Raw ideas:
 - Evaluate knip for the frozen public API surface — detect dead exports behind the semver freeze
 - Document which `@parameter`/`@reusableBinding` config fields are unreachable via TypeSpec `#{}` syntax (`enum`, `const`, and other reserved keywords cannot be property keys in value literals)
 - Process ideas from the 2026-11-04 playground report: a fast pre-commit subset for website-only edits, a commit message text for daemon commits that span several logical units, and a watch on Astro's `<script>` bundling behavior that the playground relies on
-- Import CLI: groupable warnings behind a `--quiet` switch, so that a clean import prints nothing and a scripted one can ask for a single warning group (docs/status/2026-12-06_02-01:235)
+- Import CLI: groupable warnings behind a `--quiet` switch, so that a clean import prints nothing and a scripted one can ask for a single warning group (docs/status/2026-12-06_02-01:235, docs/status/2026-12-04_17-46:107)
 
 ### 3. Architecture
 

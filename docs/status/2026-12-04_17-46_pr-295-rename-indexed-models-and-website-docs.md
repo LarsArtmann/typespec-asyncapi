@@ -66,10 +66,12 @@
 
 ## f) Next (ranked)
 
-1. Push `5ef29f70` and reply on the import-cli.md thread.
-2. Confirm CI and CodeRabbit on `5ef29f70`; triage anything new.
-3. Post the review verdict on PR #295 and decide on merge (squash-merge locally if the `gh` token lacks the `workflow` scope; the PR touches no workflow files).
-4. After merge: release (`v1.4.0`?) via the staged flow; the import CLI is a user-facing feature.
+Harvested on 2026-12-18: the fourteen items the audit listed for this report (1 to 4, 20, 22, 27, 28, 33, 34, 37, 39, 41 and 48) carry a verdict inline; every other item of this section passes the audit by its words in the living documents.
+
+1. ~~Push `5ef29f70` and reply on the import-cli.md thread.~~ done at `ac8dad41` (2026-12-18: the branch was pushed and squash-merged as this commit; section d, item 4 of this report records that the thread replies were posted, and the 2026-12-05 19-05 report counts 27 review threads, none unresolved)
+2. ~~Confirm CI and CodeRabbit on `5ef29f70`; triage anything new.~~ done at `ac8dad41` (2026-12-18: the pull request went through a fourth review round after `5ef29f70`; the 2026-12-05 19-05 report records CI green and CodeRabbit clean on the final head `e62e7964`, six findings and one follow-up fixed)
+3. ~~Post the review verdict on PR #295 and decide on merge (squash-merge locally if the `gh` token lacks the `workflow` scope; the PR touches no workflow files).~~ done at `ac8dad41` (2026-12-18: PR #295 was approved and squash-merged as this commit on 2026-12-04; the 2026-12-05 19-05 report records the merge)
+4. ~~After merge: release (`v1.4.0`?) via the staged flow; the import CLI is a user-facing feature.~~ done at `898220ea` (2026-12-18: the staged release of 1.4.0 was tagged from this commit on 2026-12-05 and went live; the shipped note in the header of the 2026-12-05 19-05 report names both release runs)
 5. Add a CHANGELOG/website "Recent releases" entry at release time.
 6. Fix non-object operation return types (dangling payload `$ref`) in the document builders.
 7. Fix `operation-builder.ts` summary/tags lookup keyed by declaration name.
@@ -85,35 +87,35 @@
 17. Property-test invariant: every `$ref` in an emitted document resolves (would have caught item 6 above and the `Page<Node>` crash).
 18. Add the indexed-model shapes to the property-suite generators (`...Record<T>` models).
 19. Document in the schema guide that `@encode` on a nullable property applies to the non-null variant.
-20. Add "Import existing AsyncAPI" to the FAQ's "How is this different" answer.
+20. ~~Add "Import existing AsyncAPI" to the FAQ's "How is this different" answer.~~ done at `2d10148e` (2026-12-18: the answer carries a Versioning and importing bullet that names `typespec-asyncapi-import` and says the other emitter has neither)
 21. Verify the competitor claim "Not offered" (importer) against their repo, not only the npm README, and date-stamp the comparison table.
-22. Make the landing-page comparison subtitle date ("checked October 2026") derived or update it.
+22. ~~Make the landing-page comparison subtitle date ("checked October 2026") derived or update it.~~ done at `4753aa61` (2026-12-18: the date was updated, not derived: the subtitle of `website/src/components/ComparisonSection.astro` reads checked 2026-12-13 against tsp-asyncapi 0.8.0)
 23. Correct the AGENTS.md statement "Total 40 codes (23 error + 17 warning)" vs the generated diagnostics page after the merge (verify counts from `src/lib.ts`).
 24. Replace the hand-maintained test counts in README/AGENTS with derived stats where they are quoted.
 25. Add `test/importer/cli-test-utils.ts` usage to AGENTS test-helpers list (done in one bullet; check placement).
 26. Review `src/importer/graph.ts` (388 lines) and `schema-adapter.ts` (383 lines): both sit within 17 lines of the 400 limit.
-27. Add an example under `examples/` that starts from an imported spec (import → compile → diff).
-28. Consider `--namespace` validation error message quality (probe an invalid identifier).
+27. ~~Add an example under `examples/` that starts from an imported spec (import → compile → diff).~~ done at `1810b4d9` (2026-12-18: `examples/imported-spec` holds the input document since `05a5f1ca`, the imported TypeSpec since `de098e8f` and a README that walks import, compile and diff; `scripts/check-examples.ts` compiles every example folder with a `tspconfig.yaml`)
+28. ~~Consider `--namespace` validation error message quality (probe an invalid identifier).~~ done at `e4e7f884` (2026-12-18: the probe is a test in `test/importer/importer.test.ts`: a namespace that is not an identifier, such as `My API`, is rewritten to `My_API` and reported by one `normalized-value` warning that names both)
 29. Probe CLI behaviour on a directory path, an unreadable file and a non-UTF-8 file (error text/exit code).
 30. Check that `import-cli.md` renders in `llms.txt` sets in the intended position.
 31. Run the axe audit and Lighthouse on the new reference page (CI ran the website gate; a11y of the new tables not separately verified).
 32. Add the OG image check for `og/reference/import-cli.png` (route is dynamic; verify it returns 200 after deploy).
-33. Re-run BuildFlow on the final PR tree for a clean summary (last run predates this session).
-34. After merge, `pnpm audit` and lockfile drift check before tagging.
+33. ~~Re-run BuildFlow on the final PR tree for a clean summary (last run predates this session).~~ **NOT-DO — moot — the pull request was squash-merged as `ac8dad41` the same evening, so its final tree is gone; what stands recorded is the PR CI and the verify run on the final head `e62e7964` (2026-12-05 19-05 report).**
+34. ~~After merge, `pnpm audit` and lockfile drift check before tagging.~~ done at `00e1ceee` (2026-12-18: the frozen lockfile install on the release commit `898220ea` was the drift check; the audit ran after the tag, on `aa5191c4`, whose manifests and lockfile equal the tagged ones, and found four vulnerabilities, one low and three high, as the 2026-12-06 02-01 report records)
 35. Decide whether `typespec-asyncapi-import` should also be linked as `tsp-asyncapi-import` (shorter alias) or stay single.
 36. Add a `--version` flag? (Not present; `tsp` convention is no `--version` on sub-bins. Decide, then document.)
-37. Make the importer's `unsupported-field` warnings groupable (`--quiet`/`--warnings`)? Roadmap item.
+37. Make the importer's `unsupported-field` warnings groupable (`--quiet`/`--warnings`)? Roadmap item. **→ routed to ROADMAP.md §2 Developer Experience, the "Import CLI: groupable warnings" row: the Import CLI has no `--quiet` or `--warnings` switch; its warnings print as one flat list**
 38. Record in AGENTS.md that CodeRabbit's agent re-verifies replies with scripts (it does), so replies must cite a commit that actually contains the fix.
-39. Clean up `/tmp/pr-295` worktree after merge.
+39. ~~Clean up `/tmp/pr-295` worktree after merge.~~ **NOT-DO — moot — the wipe of `/tmp` that took the worktree's uncommitted work (section d, item 1) had removed it before the merge, and no `/tmp/pr-295` exists today.**
 40. Check `DontMergeMeYet` semantics before merge (it reports "Ready to merge").
-41. Update `FEATURES.md` with the import CLI and the indexed-model fix.
+41. ~~Update `FEATURES.md` with the import CLI and the indexed-model fix.~~ done at `409c0bc2` (2026-12-18: the Import section lists the CLI; the release commit `898220ea` added the indexed-model fix to the feature notes)
 42. Update `docs/DOMAIN_LANGUAGE.md` with importer terms (`ImportWarning`, JSON pointer, "rejected input" vs "warning").
 43. ADR 0003 still says "Propose a package `bin` named ... (renamed ...)" and "first" for `main.tsp`: re-read after merge for accuracy.
 44. Add the schema converter condition to the FAQ answer (it only says "CLI generates TypeSpec").
 45. Verify the README table renders on npm after prettier reflowed column widths (visual check).
 46. Write the `website/video` story for import (optional marketing; decide).
 47. Ask baywet whether the rename is acceptable to him (his branch; he has not commented since 2026-11-30).
-48. Add `test/importer/cli-reference.test.ts` to the AGENTS "Key Tests" list.
+48. ~~Add `test/importer/cli-reference.test.ts` to the AGENTS "Key Tests" list.~~ **NOT-DO — evolved differently — the Key Tests list still does not name the test, but `AGENTS.md` describes it twice where the work is: in its Import CLI paragraph and in the bullet that says the reference page is locked to the command.**
 49. Consider making `import-cli.md` partially generated (options table from `parseArgs` config) instead of drift-tested.
 50. Archive ritual for this report once harvested.
 
