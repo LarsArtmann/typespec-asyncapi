@@ -62,11 +62,11 @@ schema.`, and only a single message over a scalar payload is
         (also from docs/status/archived/2026-12-15_08-05:160).
 - [ ] Verify the npm package page renders the README `<picture>` logo
       after the next publish; add a raster fallback if npm strips it
-      (docs/status/2026-11-02_01-20:231).
+      (docs/status/archived/2026-11-02_01-20:232).
       (also from docs/status/archived/2026-12-15_08-05:158).
 - [ ] Provenance verification instructions in the README — how consumers
       verify sigstore/provenance on the package
-      (docs/status/2026-10-03_13-58:332).
+      (docs/status/archived/2026-10-03_13-58:333).
       (also from docs/status/archived/2026-12-15_08-05:158).
 - [x] Ship 1.2.0 + 1.3.0 through npm STAGED publishing — DONE 2026-11-21 ~06:30 UTC, both approved and live, latest = 1.3.0 (supersedes
       the "allow direct publish" plan, 2026-11-21 ~03:05; that toggle
@@ -349,23 +349,23 @@ What remains is the gated release chain and the tail:
       storage-growth call does not exist yet).
 - [ ] Dependabot: allow-list the `typescript-eslint-eslint` group so its
       PRs can actually build (other groups create unbuildable PRs)
-      (docs/status/2026-10-23_09-46:58).
+      (docs/status/archived/2026-10-23_09-46:59).
 - [x] Add a `website/video` CI install job — CI never runs `npm ci` there,
       which let the master lockfile rot for 9 days unnoticed
-      (docs/status/2026-10-23_09-46:103). DONE 2026-12-08 at `225c2bec`:
+      (docs/status/archived/2026-10-23_09-46:104). DONE 2026-12-08 at `225c2bec`:
       the `video-install` job of `.github/workflows/ci.yml` installs there.
 - [x] Pin pnpm via a file the daemon cannot rewrite — `packageManager`
       drift was missed by three sessions
-      (docs/status/2026-10-23_09-46:104). DONE 2026-12-14 at `afa08d28`:
+      (docs/status/archived/2026-10-23_09-46:105). DONE 2026-12-14 at `afa08d28`:
       `package.json` pins `pnpm@12.9.0` with its integrity hash, and
       `test/unit/toolchain-guards.test.ts` fails when the pin is missing.
 - [x] Retire `tsx` remnants: swap the typecheck runner to plain `tsc`
-      (docs/status/2026-10-23_09-46:125). DONE 2026-12-14 at `afa08d28`:
+      (docs/status/archived/2026-10-23_09-46:126). DONE 2026-12-14 at `afa08d28`:
       `typecheck` runs `pnpm exec tsc`, `tsx` is gone from `package.json`,
       the comments that named it point at bun, and
       `test/unit/toolchain-guards.test.ts` fails when it comes back.
 - [ ] Remove the dead `messageSchemas` state symbol — declared at `src/lib.ts:245,293`,
-      referenced nowhere else (docs/status/2026-07-22_05-58:180).
+      referenced nowhere else (docs/status/archived/2026-07-22_05-58:181).
       (also from docs/status/archived/2026-12-15_08-05:164).
 - [ ] **Move `bindingTargetKind()` next to the binding validators** — the
       helper sits in `src/minimal-decorators.ts` and belongs with
@@ -375,49 +375,49 @@ What remains is the gated release chain and the tail:
       (also from docs/status/archived/2026-12-15_08-05:164).
 - [ ] Dependabot automerge policy decision — enable green-CI + gates
       automerge for minor/patch + security groups, majors stay manual
-      (docs/status/2026-11-01_23-58:73).
+      (docs/status/archived/2026-11-01_23-58:74).
       (also from docs/status/archived/2026-12-15_08-05:159).
 - [x] CI gate: `pnpm audit` on the root workspace (currently manual only;
       the one advisory is the documented minimatch dismissal)
-      (docs/status/2026-11-01_23-58:72). DONE 2026-12-09 at `f297249b`: the
+      (docs/status/archived/2026-11-01_23-58:73). DONE 2026-12-09 at `f297249b`: the
       `audit` job of `.github/workflows/ci.yml` runs `pnpm audit` on every
       push.
 - [ ] CI check: fail when the lockfile's embedded root manifest disagrees
       with `package.json` — the drift class that bit twice
-      (docs/status/2026-11-01_23-58:74).
+      (docs/status/archived/2026-11-01_23-58:75).
 - [ ] Scheduled `pnpm outdated` report workflow so bumps arrive in batches
-      (docs/status/2026-11-01_23-58:75).
+      (docs/status/archived/2026-11-01_23-58:76).
 - [ ] Branch protection review — direct master pushes are possible; decide
-      if that stays (docs/status/2026-11-01_23-58:76).
+      if that stays (docs/status/archived/2026-11-01_23-58:77).
       (also from docs/status/archived/2026-12-15_08-05:159).
 - [ ] Revisit `website/video` npm overrides on every hyperframes bump —
       floor pins can mask or conflict with newer trees
-      (docs/status/2026-11-01_23-58:64).
+      (docs/status/archived/2026-11-01_23-58:65).
       (also from docs/status/archived/2026-12-15_08-05:159,
       docs/status/2026-12-09_02-27:204,
       docs/status/archived/2026-11-01_23-58:97).
 - [x] ~~Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
       to pnpm + Vitest (Bun stays for coverage)~~
-      (docs/status/2026-07-22_03-46:267). DONE at `2bed48a7` (2026-12-18):
+      (docs/status/archived/2026-07-22_03-46:268). DONE at `2bed48a7` (2026-12-18):
       the suite ran on vitest already; the repository guide and the website
       page now state what Bun runs, the website gate, the commit subject
       style and the staged release.
       (also from docs/status/archived/2026-12-15_08-05:163).
 - [x] ~~Add an unknown-payload runnable example documenting the
-      unconstrained-schema semantics (docs/status/2026-08-22_00-17:99).~~
+      unconstrained-schema semantics (docs/status/archived/2026-08-22_00-17:100).~~
       DONE: `examples/unknown-payload` (2026-12-16), compiled by
       `pnpm run check-examples`.
       (also from docs/status/archived/2026-12-12_02-16:182).
 - [ ] Refresh ROADMAP to the current era — Current State exists but no
       1.2.0-era mentions yet; upstream-watch section references #12105
-      (docs/status/2026-10-03_16-48:53,128).
+      (docs/status/archived/2026-10-03_16-48:54,129).
       (also from docs/status/archived/2026-12-12_02-16:182,
       docs/status/archived/2026-12-10_21-10:163,
       docs/status/archived/2026-12-10_01-03:154,
       docs/status/archived/2026-07-22_07-29:160).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
-      (docs/status/2026-10-03_16-48:134).
+      (docs/status/archived/2026-10-03_16-48:135).
 - [ ] Decide `global.out.css` policy (11-20 report g)3).
       (also from docs/status/archived/2026-12-15_08-05:160).
 - [x] ~~Harmonize AGENTS pin wording (`^6.0.3` prose vs exact `6.0.3` manifest).~~
@@ -452,19 +452,19 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-15_08-05:157,
       docs/status/2026-12-09_02-27:183).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
-      (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
+      (docs/status/archived/2026-11-02_12-09:159). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
       ignores `test/**/tmp-*.test.ts` scratch files.
 - [ ] Add `tmp-*.test.ts` to `.gitignore` so that a scratch test cannot be
       committed by the daemon (the open half of
-      docs/status/2026-11-02_12-09:156).
+      docs/status/archived/2026-11-02_12-09:182).
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
-      (docs/status/2026-11-02_12-09:166).
+      (docs/status/archived/2026-11-02_12-09:169).
       (also from docs/status/archived/2026-12-12_02-16:182,
       docs/status/archived/2026-12-15_08-05:146,
       docs/status/2026-12-09_02-27:196).
 - [ ] Refresh `website/video` storyboard `270+` copy and the
-      `04-receipt.html` counter (docs/status/2026-11-02_12-09:160).
+      `04-receipt.html` counter (docs/status/archived/2026-11-02_12-09:163).
 - [ ] Clean the dead `~/.npmrc` auth token line on the local machine
       (expired NPM_TOKEN remnant; the npmjs.com secret was deleted
       2026-11-19) (docs/status/2026-11-19_20-38:266).
@@ -479,18 +479,18 @@ What remains is the gated release chain and the tail:
 ## Website QA & Brand Follow-ups (harvested 2026-11-19 from kept status reports)
 
 - [ ] Screenshot `/` at 1440 / 768 / 390 and store as review artefacts
-      (docs/status/2026-11-02_12-09:118).
+      (docs/status/archived/2026-11-02_12-09:121).
       (also from docs/status/archived/2026-12-15_08-05:154).
 - [x] Test the copy-button path with a mocked clipboard
-      (docs/status/2026-11-02_12-09:129). DONE 2026-11-23 at `f26950d0`:
+      (docs/status/archived/2026-11-02_12-09:132). DONE 2026-11-23 at `f26950d0`:
       `website/tests/e2e/smoke.spec.ts` holds the test "copy button copies
       the emitted document" with a mocked clipboard.
 - [ ] Verify the playground overlay editor in Safari/Firefox
       (scrollbar-width support, scroll sync)
-      (docs/status/2026-11-04_00-04:117).
+      (docs/status/archived/2026-11-04_00-04:119).
       (also from docs/status/archived/2026-12-15_08-05:154).
 - [x] Document the `faq.mdx` MDX exception where the docs conventions live
-      (docs/status/2026-11-02_12-09:169). DONE 2026-12-12 at `19a5cec9`:
+      (docs/status/archived/2026-11-02_12-09:172). DONE 2026-12-12 at `19a5cec9`:
       the Content conventions section of `website/README.md` states it.
 - [x] Generate a multi-size `.ico` fallback (16/32/48) next to
       `brand-mark.png` — Safari/legacy-tool coverage
@@ -507,17 +507,17 @@ What remains is the gated release chain and the tail:
 - [x] Calibrate Lighthouse budgets to measured scores and flip
       `website/lighthouserc.json` assertions from warn to error (the first
       CI runs calibrate; local NixOS shells have no Chrome)
-      (docs/status/2026-10-23_12-00:246). DONE 2026-12-14 at `3b2f66f7`
+      (docs/status/archived/2026-10-23_12-00:251). DONE 2026-12-14 at `3b2f66f7`
       and `b110324e`: accessibility, best practices, SEO and the two
       resource-size budgets are errors now; the performance score, LCP,
       CLS and TBT stay warnings because a CI runner is noisy; the 404 page
       is not judged on SEO. The Lighthouse run on `b110324e` passed.
 - [ ] Verify the Playwright smoke suite green on its first CI run (specs
       landing + JSON-LD + copy written; local NixOS shells cannot launch the
-      bundled Chromium) (docs/status/2026-10-23_12-00:244).
+      bundled Chromium) (docs/status/archived/2026-10-23_12-00:249).
 - [x] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
       (FAQPage and HowTo shipped 2026-11-23)
-      (docs/status/2026-10-23_12-00:251-253). DONE 2026-12-18 at `c583bf77`:
+      (docs/status/archived/2026-10-23_12-00:258-253). DONE 2026-12-18 at `c583bf77`:
       `website/src/components/Head.astro` (Starlight head override) adds a
       `TechArticle` and a two-item `BreadcrumbList` to every documentation
       page; the FAQ and the quick start keep their own data and get the
@@ -533,21 +533,21 @@ What remains is the gated release chain and the tail:
       bun, the chosen tab persisted across pages; the pages about this
       repository stay in pnpm. Locked by
       `test/unit/package-manager-tabs.test.ts`
-      (docs/status/2026-10-23_12-00:260).
+      (docs/status/archived/2026-10-23_12-00:265).
       (also from docs/status/archived/2026-12-12_02-16:173,
       docs/status/archived/2026-12-10_21-10:155,
       docs/status/archived/2026-12-10_01-03:146,
       docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
-- [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
+- [ ] "Copy page as Markdown" button (docs/status/archived/2026-10-23_12-00:266).
       (also from docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
-      (docs/status/2026-10-23_12-00:262).
+      (docs/status/archived/2026-10-23_12-00:267).
       (also from docs/status/archived/2026-12-15_08-05:165).
 - [x] ~~Reduce llms.txt anchor noise — "Section titled" spam in the llms
       output; try starlight-llms-txt `customSelectors`
-      (docs/status/2026-10-23_14-13:206).~~ done at `15500b1a` and
+      (docs/status/archived/2026-10-23_14-13:207).~~ done at `15500b1a` and
       `f65a3c22` (2026-12-15): `customSelectors: { all: [".sl-anchor-link"] }`
       in `astro.config.mjs`, and the website gate fails when an anchor
       reaches an LLM file (`check:llms`).
@@ -557,32 +557,32 @@ What remains is the gated release chain and the tail:
       2026-12-06 plan; the Lighthouse budgets half of C23 is done at
       `3b2f66f7` and `b110324e`; docs/status/2026-12-09_02-27:190).
 - [ ] Visual QA of `guides/mixing-with-openapi` in a real browser; fix
-      rendering/analytics gaps (docs/status/2026-10-03_13-58:261).
+      rendering/analytics gaps (docs/status/archived/2026-10-03_13-58:262).
       (also from docs/status/archived/2026-12-15_08-05:165).
 - [ ] og:image / social card refresh for the new guide (fleet review
-      follow-up) (docs/status/2026-10-03_13-58:268).
+      follow-up) (docs/status/archived/2026-10-03_13-58:269).
       (also from docs/status/archived/2026-12-15_08-05:165).
 - [ ] CI deploy workflow for the website (Phase 7 build+deploy,
       FIREBASE_SERVICE_ACCOUNT secret) — needs a Lars decision
-      (docs/status/2026-10-04_03-00:96).
+      (docs/status/archived/2026-10-04_03-00:97).
       (also from docs/status/archived/2026-12-15_08-05:160).
 - [ ] /guides index still 404s — add an overview page or redirect
-      (design call open) (docs/status/2026-10-04_03-00:67).
+      (design call open) (docs/status/archived/2026-10-04_03-00:68).
       (also from docs/status/archived/2026-12-15_08-05:156).
 - [x] Update `website/README.md` pages/ listing: drop the manual llms.txt
       endpoints line, document `starlight-llms-txt` plugin generation
-      (docs/status/2026-10-23_14-13:215). DONE 2026-12-12 at `19a5cec9`:
+      (docs/status/archived/2026-10-23_14-13:216). DONE 2026-12-12 at `19a5cec9`:
       `website/README.md` no longer lists llms.txt endpoints under pages
       and states that the `starlight-llms-txt` plugin generates them.
 - [ ] Spectral runtime proof: run `spectral lint` (CLI >= 6.17.0, extends
       `spectral:asyncapi`) against an emitted 3.1.0 document and date-stamp
       the result in the AGENTS.md gotcha
-      (docs/status/2026-11-03_23-45:126).
+      (docs/status/archived/2026-11-03_23-45:91).
       (also from docs/status/archived/2026-12-15_08-05:166).
 - [ ] Decide + reconcile the "Spectral, at best" comparison copy across the
       landing row, ComparisonSection, and the demo-video captures (schema
       validation parity concession vs workflow framing; one commit)
-      (docs/status/2026-11-03_23-45:127).
+      (docs/status/archived/2026-11-03_23-45:92).
       (also from docs/status/archived/2026-12-15_08-05:166).
 - [x] **Deploy observability**: `scripts/check-live-headers.mjs` asserting
       status + `Cache-Control` + one content marker per URL class (`/`,
@@ -591,10 +591,10 @@ What remains is the gated release chain and the tail:
       the script exists, `pnpm run check:headers` is the last step of the
       deploy app in `flake.nix`, and `SKIP_CHECK=1` skips it
       (docs/status/archived/2026-11-02_12-09:98).
-- [x] ~~Hero contract tests: adversarial highlighter fixtures (quoted keys, `#` inside strings, block scalars) and a DOM test that `data-copy-target` text equals `heroAsyncAPI` (docs/status/2026-11-02_12-09:146).~~ done at `37cabf52`
+- [x] ~~Hero contract tests: adversarial highlighter fixtures (quoted keys, `#` inside strings, block scalars) and a DOM test that `data-copy-target` text equals `heroAsyncAPI` (docs/status/archived/2026-11-02_12-09:149).~~ done at `37cabf52`
 - [x] Document the hero-fixture generate-and-lock rule in
       `website/README.md` contribute-a-sample workflow
-      (docs/status/2026-11-02_12-09:168). DONE 2026-12-12 at `19a5cec9`:
+      (docs/status/archived/2026-11-02_12-09:171). DONE 2026-12-12 at `19a5cec9`:
       the Content conventions section of `website/README.md` states it.
 - [ ] **Vendor the website fonts or let the OG image render fail soft** (M):
       the website build downloads fonts at build time
@@ -636,13 +636,13 @@ What remains is the gated release chain and the tail:
       `specArbitrary` in `test/property/emitter-properties.test.ts`.
       (also from docs/status/archived/2026-12-15_08-05:168,
       docs/status/2026-12-09_02-27:184).
-- [x] ~~Negative-proof pass for e2e + P7/P8: mutate one expectation, see red (docs/status/2026-11-19_21-17:183).~~ done at `0b189d64`: each mutation made its test red, and the two e2e files that validated nothing now do
-- [x] ~~Order-asserting variant for P8 (or document the suite is sorted-by-design) (docs/status/2026-11-19_21-17:184).~~ done at `0b189d64`: the operation lists the variants in declaration order
-- [x] ~~Watch the coverage-average trend (96.9% and drifting) (docs/status/2026-11-19_21-17:189).~~ NOT-DO as a standing task: the gate prints the average on every run (96.1% on 2026-12-14), `FEATURES.md` states it once, and the floor stays 75% per file
-- [x] ~~Intrinsic-output hardening tests: golden lock for unknown/nullable unions, e2e never/void mapping tests, AJV negative `type: null` tests (docs/status/2026-08-22_00-17:85-93).~~ done at `0b189d64`: `test/golden/intrinsic-mappings.expected.yaml` and `test/compliance/instance-validation.test.ts`
+- [x] ~~Negative-proof pass for e2e + P7/P8: mutate one expectation, see red (docs/status/2026-11-19_21-17_ci-alerting-test-seeds-and-1.2.0-publish-incident.md:183).~~ done at `0b189d64`: each mutation made its test red, and the two e2e files that validated nothing now do
+- [x] ~~Order-asserting variant for P8 (or document the suite is sorted-by-design) (docs/status/2026-11-19_21-17_ci-alerting-test-seeds-and-1.2.0-publish-incident.md:184).~~ done at `0b189d64`: the operation lists the variants in declaration order
+- [x] ~~Watch the coverage-average trend (96.9% and drifting) (docs/status/2026-11-19_21-17_ci-alerting-test-seeds-and-1.2.0-publish-incident.md:189).~~ NOT-DO as a standing task: the gate prints the average on every run (96.1% on 2026-12-14), `FEATURES.md` states it once, and the floor stays 75% per file
+- [x] ~~Intrinsic-output hardening tests: golden lock for unknown/nullable unions, e2e never/void mapping tests, AJV negative `type: null` tests (docs/status/archived/2026-08-22_00-17:86-93).~~ done at `0b189d64`: `test/golden/intrinsic-mappings.expected.yaml` and `test/compliance/instance-validation.test.ts`
 - [x] ~~Lock the diagnostic-code count with a unit test — `src/lib.ts`
       diagnostics registry otherwise grows silently
-      (docs/status/2026-10-03_13-58:243).~~ DONE:
+      (docs/status/archived/2026-10-03_13-58:244).~~ DONE:
       `test/unit/diagnostic-count.test.ts` locks the total, the severity
       split and the code shape (last updated `d99d3ea5`, 2026-12-14).
 - [x] **Type-mapping tests for enum arrays (`Status[]`) plus `Map<T>` /
@@ -659,21 +659,21 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-15_08-05:168).
 - [x] End-to-end test importing `@lars-artmann/typespec-asyncapi/shared`
       from built `dist/` via the package exports map — current tests
-      import from `src/` only (docs/status/2026-08-05_18-14:74).
+      import from `src/` only (docs/status/archived/2026-08-05_18-14:75).
       DONE 2026-12-13 at `422cf662`: `test/integration/shared-subpath-export.test.ts`
       installs the built package into a throwaway consumer project, imports
       the shared entry through the exports map and generates schemas with
       it; the test is skipped when `dist/` is not built.
 - [ ] Extend the mixed-ownership property suite to cover the http-route
-      fallback path (docs/status/2026-10-03_13-58:281).
+      fallback path (docs/status/archived/2026-10-03_13-58:282).
 - [ ] Integration test running BOTH emitters' outputs through AJV in one
-      program (docs/status/2026-10-03_13-58:284).
+      program (docs/status/archived/2026-10-03_13-58:285).
 - [x] **Negative tests for `@operationId`/`@messageId` empty strings and
       invalid special characters** — DONE 2026-12-18 at `9db4ae14`
       (2026-12-13): `test/integration/operation-message-id.test.ts`
       (docs/status/archived/2026-07-22_20-09:144).
 - [ ] Consolidate duplicated compileAndGetDoc-style helpers into one
-      shared test utility (docs/status/2026-07-22_17-57:93).
+      shared test utility (docs/status/archived/2026-07-22_17-57:94).
 - [ ] Golden files as vitest file snapshots: eight tests under `test/golden/`
       read their `*.expected.yaml` by hand and compare parsed YAML, and
       `scripts/regenerate-golden.ts` rewrites only
@@ -683,7 +683,7 @@ What remains is the gated release chain and the tail:
       (also from docs/status/archived/2026-12-15_08-05:155).
 - [x] ~~Audit all `extractValue`/`refOrFallback` consumers for in-place
       mutation of framework-interned schemas
-      (docs/status/2026-08-22_00-17:73).~~ DONE (2026-12-16): two mutation
+      (docs/status/archived/2026-08-22_00-17:84).~~ DONE (2026-12-16): two mutation
       sites only, `declareSchema` on a fresh container and
       `propertyToSchema` on a shallow clone; every consumer of
       `extractValue` places its result into a fresh container. Locked by
