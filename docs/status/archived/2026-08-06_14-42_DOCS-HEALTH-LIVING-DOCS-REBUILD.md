@@ -1,5 +1,5 @@
 # Status Report: Docs Health — Living Docs Rebuild + CI Fix
-> **Live remainder:** none — every item resolved in the 2026-11-19/20 corpus sweep (verdicts inline; routed work lives in TODO_LIST.md / ROADMAP.md).
+> **Live remainder:** none. Corrected 2026-12-18: the thirteen items the audit still listed as unharvested (5, 7 to 11, 16, 28, 31, 42 and 46 to 48 of section f) carry a verdict inline: nine are done (`ba2bb062`, `01621253`, `2600f828`, `b6da64ca`), four are NOT-DO (28, 31, 46, 48). Every other item of section f without an inline verdict passes the audit by its words in the living documents (2026-11-19/20 sweep).
 
 **Date:** 2026-08-06 14:42 CEST
 **Session goal:** Run docs-health skill (AUDIT mode) across TODO_LIST, ROADMAP, FEATURES, CHANGELOG; annotate/update old reports
@@ -206,13 +206,13 @@ I computed "~249 tests" by grepping `it(`/`test(` in `test/compliance/*.test.ts`
 2. **Run full AGENTS.md freshness audit** — line counts, test counts, decorator counts, gotcha validity throughout the 15+ KB file
 3. **Run README.md freshness audit** — badge counts, quick-start commands, feature claims, pnpm migration completeness
 4. **Annotate `2026-08-06_14-25_REUSABLE-COMPONENTS-FOLLOWUP.md`** — most recent report; 4 "next steps" are now done (negative tests, parameter extraction, server bindings, AGENTS.md update)
-5. **Annotate `2026-08-06_13-50_REUSABLE-COMPONENTS.md`** — 4 "next steps" all done
+5. ~~**Annotate `2026-08-06_13-50_REUSABLE-COMPONENTS.md`** — 4 "next steps" all done~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
 6. **Annotate `2026-08-06_13-33_LINTER-CONFIG-IMPROVEMENT.md`** — 7 clones issue resolved, "Totally Fucked Up" daemon issues resolved
-7. **Annotate `2026-08-06_12-57_COMPONENTS-TAGS-POPULATION.md`** — components.tags now populated; "50 Things" list mostly done
-8. **Annotate `2026-08-06_12-38_BUN-TO-PNPM-MIGRATION-STATUS.md`** — migration complete; CI now fixed (this session); remaining items in "50 Things"
-9. **Annotate `2026-08-06_09-46_CONSTRAINT-EXPANSION-CONTINUATION-II.md`** — 8 of 10 TODO items done; 50-item list mostly done
-10. **Annotate `2026-08-06_09-02_CONSTRAINT-EXPANSION-CONTINUATION.md`** — all work done; 50-item list mostly done
-11. **Annotate `2026-08-06_00-44_ALLOF-ONEOF-DISCRIMINATOR-IMPLEMENTATION.md`** — all 3 TODO items done; 50-item list partially done
+7. ~~**Annotate `2026-08-06_12-57_COMPONENTS-TAGS-POPULATION.md`** — components.tags now populated; "50 Things" list mostly done~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
+8. ~~**Annotate `2026-08-06_12-38_BUN-TO-PNPM-MIGRATION-STATUS.md`** — migration complete; CI now fixed (this session); remaining items in "50 Things"~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
+9. ~~**Annotate `2026-08-06_09-46_CONSTRAINT-EXPANSION-CONTINUATION-II.md`** — 8 of 10 TODO items done; 50-item list mostly done~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
+10. ~~**Annotate `2026-08-06_09-02_CONSTRAINT-EXPANSION-CONTINUATION.md`** — all work done; 50-item list mostly done~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
+11. ~~**Annotate `2026-08-06_00-44_ALLOF-ONEOF-DISCRIMINATOR-IMPLEMENTATION.md`** — all 3 TODO items done; 50-item list partially done~~ done at `ba2bb062` (2026-12-18: the corpus sweep of 2026-11-20 annotated and archived that report; it sits beside this one with its verdicts inline)
 12. **Validate the CI fix by triggering a run** — push a no-op commit or use `act` to verify the rewritten `ci.yml` works
 13. **Run `pnpm run verify` as a single command** — confirm the alias works end-to-end after all changes
 ~~14. **Get exact compliance test count** — run `vitest run test/compliance/ --reporter verbose` and count, replace "~249" estimate~~ done — resolved — counts derive from the repo now (sync-stats; AGENTS.md count-in-lib note)
@@ -220,7 +220,7 @@ I computed "~249 tests" by grepping `it(`/`test(` in `test/compliance/*.test.ts`
 ### TODO_LIST items (the 12 open items harvested this session)
 
 15. **Populate `info.tags` and top-level `tags`** — declared but never written (TODO #1)
-16. **Populate `components.channelBindings`** — requires designing a channel-targeting mechanism (TODO #2)
+16. ~~**Populate `components.channelBindings`** — requires designing a channel-targeting mechanism (TODO #2)~~ done at `01621253` (2026-12-18: `@useChannelBinding` fills `components.channelBindings` and points the channels at it with a reference)
 17. **Validate `@discriminator` property is in `required`** — AsyncAPI 3.1 spec requirement (TODO #3)
 18. **Extract operation trait `security` and message trait `headers`/`correlationId`** — typed but not extracted (TODO #4)
 19. **Apply `state.tags` to channels and servers** — `CommonMetadata.tags` unused (TODO #5)
@@ -235,10 +235,10 @@ I computed "~249 tests" by grepping `it(`/`test(` in `test/compliance/*.test.ts`
 ### Docs Infrastructure
 
 27. **Add a docs-entropy CI guard** — fail if test count in FEATURES.md doesn't match `vitest run` output
-28. **Add markdownlint to CI** — catch broken links, stale headings, formatting drift
+28. ~~**Add markdownlint to CI** — catch broken links, stale headings, formatting drift~~ **NOT-DO — evolved differently — markdown is held by prettier through treefmt: the `format` job of CI has built that check since `f297249b`, the link check is lychee, and the repository has no markdownlint config.**
 29. **Consider a "living docs" test** — parse FEATURES.md/TODO_LIST.md, verify referenced files exist and line numbers are current
 30. **Add `pnpm run verify` to CI** — currently CI runs build+lint+test+coverage+duplicate but not via the unified alias
-31. **Create CONTRIBUTING.md** — document the docs-health workflow for contributors
+31. ~~**Create CONTRIBUTING.md** — document the docs-health workflow for contributors~~ **NOT-DO — obsolete — the file has existed since `387539bc` (2025-09-01), so there was nothing to create; the docs-health rule is written in `docs/status/README.md`, and the contributing guide was refreshed at `2bed48a7`.**
 32. **Add a "docs health" section to AGENTS.md** — document the 4-living-docs model and the HARVEST/ANNOTATE cadence
 
 ### Code Quality (from prior reports, still open)
@@ -255,13 +255,13 @@ I computed "~249 tests" by grepping `it(`/`test(` in `test/compliance/*.test.ts`
 ### Polish
 
 41. **Verify `@parameter` `location` format at compile time** — emit diagnostic for malformed runtime expressions
-42. **Add `@tags` overload** accepting name + description + externalDocs objects
+42. ~~**Add `@tags` overload** accepting name + description + externalDocs objects~~ done at `2600f828` (2026-12-18: `@tags` takes strings or tag objects, which carry a name, a description and external documents)
 43. **Document TypeSpec `#{}` reserved keyword limitation** — `enum`, `const` can't be value-literal keys
 44. **Add test for trait name collision** — two `@operationTrait("same", ...)` on same namespace
 45. **Add E2E test** — full AsyncAPI document with all 6 component types populated simultaneously
-46. **Consider `satisfies` operator** instead of `as` where possible
-47. **Pin oxlint as devDependency** — don't rely on global Nix install
-48. **Add `engines.pnpm` field** to `package.json`
+46. ~~**Consider `satisfies` operator** instead of `as` where possible~~ **NOT-DO — moot — every unnecessary type assertion is a lint error (`@typescript-eslint/no-unnecessary-type-assertion`), and the sources use `satisfies` twice; a blanket replacement was never asked for.**
+47. ~~**Pin oxlint as devDependency** — don't rely on global Nix install~~ done at `b6da64ca` (2026-12-18: oxlint is a devDependency of the root manifest, 1.98.0 today)
+48. ~~**Add `engines.pnpm` field** to `package.json`~~ **NOT-DO — evolved differently — the package manager is pinned through `packageManager` with its integrity hash since `afa08d28`; the `engines` field names only Node.**
 49. **Audit all `as` type assertions** — ESLint now catches unnecessary ones but some may remain
 50. **Review the `.gitignore` `.npmrc` exclusion** — is it intentional?
 
