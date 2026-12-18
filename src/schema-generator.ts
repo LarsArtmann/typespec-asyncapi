@@ -69,7 +69,7 @@ export function createSchemaSource(
     }
     return {
       declarations,
-      inlineSchemaOf: (type) => {
+      inlineSchemaOf: (type): JsonSchema => {
         const schema = inlineSchemaOf(type);
         markExclusiveUnions(schema, declarations);
         return schema;

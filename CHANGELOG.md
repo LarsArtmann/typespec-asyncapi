@@ -37,6 +37,9 @@ channel a real address.`, and a control character in the address or in the
 
 ### Changed
 
+- The website builds with Starlight 0.43.3 and sharp 0.35.6. Starlight 0.43.0
+  changes how component styles are scoped; the site keeps the previous
+  strategy, so its appearance is unchanged.
 - The package is built and tested with `@typespec/compiler` 1.19.0, and its
   peer ranges moved with it: `@typespec/compiler` and `@typespec/openapi3`
   `^1.19.0`, `@typespec/versioning` `^0.89.0` (`@typespec/asset-emitter` stays

@@ -68,7 +68,10 @@
       }
     ],
     "eslint/eqeqeq": ["error", "always"],
-    "eslint/one-var": "off"
+    "eslint/one-var": "off",
+    "vitest/padding-around-all": "off",
+    "vitest/padding-around-describe-blocks": "off",
+    "vitest/padding-around-expect-groups": "off"
   },
   "overrides": [
     {

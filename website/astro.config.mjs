@@ -27,6 +27,7 @@ export default defineConfig({
   },
 
   compressHTML: true,
+  scopedStyleStrategy: "where",
 
   prefetch: {
     prefetchAll: false,

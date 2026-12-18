@@ -28,17 +28,17 @@ export function errorCodeOf(error: unknown): string | undefined {
 const fileErrors: ReadonlyMap<string, (path: string) => string> = new Map([
   [
     "ENOENT",
-    (path) =>
+    (path): string =>
       `Cannot read '${path}': no such file; pass the path of an existing AsyncAPI 3.1 YAML or JSON file.`,
   ],
   [
     "EISDIR",
-    (path) =>
+    (path): string =>
       `Cannot read '${path}': it is a directory; pass the path of a file.`,
   ],
   [
     "EACCES",
-    (path) =>
+    (path): string =>
       `Cannot read '${path}': permission denied; make the file readable.`,
   ],
 ]);

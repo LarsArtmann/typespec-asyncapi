@@ -220,6 +220,6 @@
 | ---------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
 | TypeScript compilation | FULLY_FUNCTIONAL | 0 errors, strict mode, `noUncheckedIndexedAccess`                                          |
 | ESLint                 | FULLY_FUNCTIONAL | 0 errors, 0 warnings (`strict` + `strictTypeChecked`)                                      |
-| Oxlint                 | FULLY_FUNCTIONAL | 0 errors, 0 warnings (pinned 1.78.0 devDependency)                                         |
+| Oxlint                 | FULLY_FUNCTIONAL | 0 errors, 0 warnings (pinned 1.98.0 devDependency)                                         |
 | GitHub Actions CI      | FULLY_FUNCTIONAL | `.github/workflows/ci.yml` — verify gate on push/PR (SHA-pinned actions); green on master  |
 | npm release workflow   | FULLY_FUNCTIONAL | Tag-triggered workflow with verify gate + provenance attestation; `0.3.0-beta.1` published |
