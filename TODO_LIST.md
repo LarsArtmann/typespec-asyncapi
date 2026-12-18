@@ -32,12 +32,14 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
       (`b86b94b1`) and whatever lands before the cut: bump, changelog,
       preflight, tag, staged publish
       (docs/status/2026-12-16_05-23 §f item 16).
-- [ ] **Correct the stale #318 sentence in the changelog** — the #318
-      entry of the 1.5.0 section still ends with "Several messages over a
-      schema that is not an object are rejected"; since #351 (`0cf63d57`,
-      2026-12-15) such messages are imported with one `unsupported-field`
-      warning per field. The release went out with the sentence, so the
-      correction lands under `[Unreleased]` and ships with 1.5.1 (docs/status/archived/2026-12-15_08-05:138).
+- [x] **Correct the stale #318 sentence in the changelog** — NOT-DO
+      2026-12-18: the sentence is true. Run against the importer at
+      `ed4d709e`: two channel messages over one `integer` schema are
+      rejected with `A payload shared by several messages must be an object
+schema.`, and only a single message over a scalar payload is
+      imported (since #351, `0cf63d57`). The 1.5.0 entry needs no
+      correction
+      (docs/status/archived/2026-12-15_08-05:138).
 - [x] **Finish the 1.4.0 release** — DONE 2026-12-05: staged by Release run
       47556297850, approved by Lars, finalize run 47563232977 created the
       GitHub release; npm `latest` = 1.4.0, website redeployed.
