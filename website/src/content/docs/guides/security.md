@@ -36,16 +36,16 @@ Not valid (rejected with diagnostics): `sasl` (use the specific mechanism), `mut
 
 ```typespec
 @security(#{
-  name: "oauth2"
+  name: "oauth2",
   scheme: #{
-    type: "oauth2"
+    type: "oauth2",
     flows: #{
       clientCredentials: #{
-        tokenUrl: "https://auth.example.com/oauth/token"
-        availableScopes: #{ read: "Read access", write: "Write access" }
-      }
-    }
-  }
+        tokenUrl: "https://auth.example.com/oauth/token",
+        availableScopes: #{ read: "Read access", write: "Write access" },
+      },
+    },
+  },
 })
 namespace SecureAPI;
 ```
@@ -68,6 +68,8 @@ Two distinct schemes, straight from the AsyncAPI 3.1 schema:
 ## Attaching requirements to an operation
 
 ```typespec
+model Order { id: string; }
+
 @operationSecurity(#{ name: "oauth2" })
 @channel("orders")
 @publish

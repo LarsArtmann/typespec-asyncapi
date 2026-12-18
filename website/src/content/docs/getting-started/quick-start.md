@@ -38,6 +38,7 @@ Create `api.tsp`:
 import "@lars-artmann/typespec-asyncapi";
 using TypeSpec.AsyncAPI;
 
+@service(#{ title: "MyAPI" })
 namespace MyAPI;
 
 model Event {
@@ -46,14 +47,16 @@ model Event {
 }
 
 @channel("events")
+@publish
 op publishEvent(): Event;
 ```
 
 What this declares:
 
+- `@service(#{ title: "MyAPI" })` — the title of the document (`info.title`)
 - `model Event` — the message payload schema, emitted to `components.schemas.Event`
 - `@channel("events")` — a channel with address `events`
-- `op publishEvent(): Event` — a send operation whose return type is the message payload
+- `@publish` on `op publishEvent(): Event` — a send operation whose return type is the message payload
 - An operation may also return an array, scalar, record or tuple (`op publishBatch(): Event[]`): the payload is then emitted as an inline schema and the message is named after the operation; `void` gives a message without a payload
 - An operation parameter is a message too: `op publishEvent(event: Event): void` lists `Event` just as the return type above does. A parameter that names a `{placeholder}` of the channel address (`orderId` for `orders/{orderId}`) is a channel parameter instead and is not a message
 - With such a parameter, the return type becomes the reply: `op placeOrder(order: Order): OrderConfirmation` lists `Order` under `operations.placeOrder.messages` and `OrderConfirmation` under `operations.placeOrder.reply.messages`. This is a behaviour change: operations with parameters used to list only their return type
@@ -92,17 +95,18 @@ components:
     Event:
       name: Event
       contentType: application/json
+      title: Event
       payload:
         $ref: "#/components/schemas/Event"
   schemas:
     Event:
-      type: object
       properties:
         id:
           type: string
         timestamp:
-          type: string
           format: date-time
+          type: string
+      type: object
       required:
         - id
         - timestamp
@@ -112,15 +116,24 @@ The reference chain is spec-correct: operations point at `#/channels/{id}/messag
 
 ## 4. Add a server and protocol
 
-`@server` targets a **namespace**, so it goes above `namespace MyAPI;` (replace the plain namespace line from step 1). Remember that `#{}` value literals are comma-separated:
+`@server` targets a **namespace**, so it goes above `namespace MyAPI;`. This is the whole file after the change: step 1 with a server, and with `@protocol` on the operation. Remember that `#{}` value literals are comma-separated:
 
 ```typespec
+import "@lars-artmann/typespec-asyncapi";
+using TypeSpec.AsyncAPI;
+
+@service(#{ title: "MyAPI" })
 @server("production", #{
   url: "broker.example.com:9092",
   protocol: "kafka",
   description: "Production Kafka broker",
 })
 namespace MyAPI;
+
+model Event {
+  id: string;
+  timestamp: utcDateTime;
+}
 
 @channel("events")
 @protocol(#{ protocol: "kafka", partitions: 3, replicationFactor: 2 })

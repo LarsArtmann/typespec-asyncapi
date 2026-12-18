@@ -15,6 +15,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Sixteen TypeSpec code blocks of the README and the website documentation did
+  not compile as printed: commas were missing in value literals, definition
+  decorators sat on an operation instead of on a namespace, operations named
+  models the page never defined, and one example put `@server` on an operation.
+  Every block compiles now, and the quick-start and README output blocks are
+  the emitter's output (they showed the title `MyAPI` for a program without a
+  `@service`). A test compiles each block and compares each output block with
+  what the emitter writes.
 - A channel cannot be keyed by whitespace only or by a string with a line
   break (#359). `@channel("   ")` reports `missing-channel-path` with
   `Operation 'publish' has a @channel address of whitespace only. Give the

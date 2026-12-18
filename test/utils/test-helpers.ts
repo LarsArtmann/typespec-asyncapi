@@ -65,7 +65,12 @@ async function createTesterInstance(
   if (!hasOwnImport) {
     tester = tester.importLibraries();
   }
-  if (usesVersioning) {
+  // A program that imports the library itself must not get a second import:
+  // The compiler reports `duplicate-import` for it.
+  const importsVersioning = mainContent.includes(
+    'import "@typespec/versioning"',
+  );
+  if (usesVersioning && !importsVersioning) {
     tester = tester.import("@typespec/versioning");
   }
   if (!hasOwnUsing) {

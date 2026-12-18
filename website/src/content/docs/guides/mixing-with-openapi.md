@@ -59,6 +59,9 @@ model HealthcheckPong {
 @service(#{title: "Backend"})
 @route("/api/v1")
 namespace Rest {
+  // The emitter reports every REST operation it leaves out of the event
+  // document. Suppress the report on operations that are REST on purpose.
+  #suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "REST, not an event"
   @get op getHealth(): HealthcheckPong;
 }
 
@@ -103,14 +106,20 @@ The emitter consults http's route table for every operation it discovers:
 
 Verb-less operations default to `GET` (or `POST` when they take a `@body`), matching http's own inference — so a bare `op ping(): Pong` under `@service` is reported as `GET` by the exclusion warning.
 
-## Overriding a classification
+## A REST operation that is REST on purpose
 
-When a bare routed operation really is an event channel, suppress the warning per operation:
+`bare-op-assumed-rest` is a report, not a classification to override: a suppressed operation stays out of the event document. Suppress the report on an operation that is REST on purpose. Added to the program above, inside the service namespace:
 
 ```typespec
-#suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "intentional event channel"
-op orderUpserted(): OrderUpserted;
+model OrderUpserted { orderId: string; }
+
+namespace Service.Backend.Rest {
+  #suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "REST on purpose"
+  op orderUpserted(): OrderUpserted;
+}
 ```
+
+An operation that is an event needs `@publish` or `@subscribe`, a `@channel`, and a namespace outside the service subtree. There it is not routed by http, and nothing is reported.
 
 The `event-op-in-service-namespace` warning is deduplicated per namespace — if several event operations share one misplaced namespace, the report says `N more operation(s) in this namespace are also affected` instead of firing once per operation.
 

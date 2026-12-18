@@ -185,8 +185,15 @@ Reusable channels, operations, servers, server variables, and correlation IDs ar
 Several messages can send or receive one schema. Each becomes a model of its own that extends the schema and adds no property, so the schema is declared once and every message keeps its own metadata:
 
 ```typespec
+model User {
+  id?: string;
+}
+
 @message(#{ contentType: "application/json" })
 model UserCreated extends User {}
+
+@message(#{ contentType: "application/avro" })
+model UserDeleted extends User {}
 ```
 
 When one of these messages has the key of the schema, or the name the schema is emitted as, that message is the model of the schema and the other messages extend it. A single message over a schema is the model of that schema itself, under the schema's name with `@messageId` when the two names differ.

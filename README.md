@@ -91,6 +91,7 @@ Create a TypeSpec file (`api.tsp`):
 import "@lars-artmann/typespec-asyncapi";
 using TypeSpec.AsyncAPI;
 
+@service(#{ title: "MyAPI" })
 namespace MyAPI;
 
 model Event {
@@ -99,6 +100,7 @@ model Event {
 }
 
 @channel("events")
+@publish
 op publishEvent(): Event;
 ```
 
@@ -133,17 +135,18 @@ components:
     Event:
       name: Event
       contentType: application/json
+      title: Event
       payload:
         $ref: "#/components/schemas/Event"
   schemas:
     Event:
-      type: object
       properties:
         id:
           type: string
         timestamp:
-          type: string
           format: date-time
+          type: string
+      type: object
       required:
         - id
         - timestamp
@@ -301,11 +304,17 @@ import "@lars-artmann/typespec-asyncapi";
 using TypeSpec.Http;
 using TypeSpec.AsyncAPI;
 
+model HealthStatus { status: string; }
+model OrderShipped { orderId: string; }
+
 // REST operations live under the @service namespace: http routes them,
 // openapi3 publishes them, this emitter keeps them out of the event document.
 @service(#{title: "Backend"})
 @route("/api/v1")
 namespace Rest {
+  // This emitter reports every REST operation it leaves out of the event
+  // document. Suppress the report on operations that are REST on purpose.
+  #suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "REST, not an event"
   @get op healthcheck(): HealthStatus;
 }
 
@@ -331,13 +340,14 @@ that collision is what causes `duplicate-operation` errors in mixed programs
 AsyncAPI-over-HTTP channel (webhooks over REST) and no warning fires.
 
 Bare operations (no `@publish`/`@subscribe`/`@channel`) that http routes are
-excluded from the event document with a `bare-op-assumed-rest` warning citing
-the exact route. Suppress it per operation when the classification needs
-overriding:
+excluded from the event document, and each one is reported with a
+`bare-op-assumed-rest` warning that cites the exact route. The report is not a
+classification to override: a suppressed operation stays out of the document.
+Suppress it on an operation that is REST on purpose:
 
 ```typespec
-#suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "intentional"
-op getThing(): Thing;
+#suppress "@lars-artmann/typespec-asyncapi/bare-op-assumed-rest" "REST on purpose"
+op getThing(): string;
 ```
 
 **Deprecation:** when the route table is unreadable and ownership must be
@@ -373,7 +383,7 @@ If you evaluate emitters on architecture, the deciding fact is output: every doc
 
 ## Examples
 
-Sixteen runnable examples live in [`examples/`](./examples/) — every one compiles with zero diagnostics and its output validates against the official AsyncAPI 3.1.0 JSON Schema in CI. Start with [`streetlights-mqtt`](./examples/streetlights-mqtt/) (the canonical AsyncAPI example), then see [`kafka-orders`](./examples/kafka-orders/) (bindings + security), [`websocket-chat`](./examples/websocket-chat/) (headers + correlation), [`reusable-components`](./examples/reusable-components/) (traits, parameters, reusable bindings), and [`split-schemas`](./examples/split-schemas/) (multi-file output).
+Seventeen runnable examples live in [`examples/`](./examples/) — every one compiles with zero diagnostics and its output validates against the official AsyncAPI 3.1.0 JSON Schema in CI. Start with [`streetlights-mqtt`](./examples/streetlights-mqtt/) (the canonical AsyncAPI example), then see [`kafka-orders`](./examples/kafka-orders/) (bindings + security), [`websocket-chat`](./examples/websocket-chat/) (headers + correlation), [`reusable-components`](./examples/reusable-components/) (traits, parameters, reusable bindings), and [`split-schemas`](./examples/split-schemas/) (multi-file output).
 
 ### Kafka with Bindings
 
@@ -381,13 +391,17 @@ Sixteen runnable examples live in [`examples/`](./examples/) — every one compi
 @server("production", #{
   url: "broker.example.com:9092",
   protocol: "kafka",
-  description: "Production Kafka broker"
+  description: "Production Kafka broker",
 })
+namespace Orders;
+
+model Order { id: string; }
+
 @channel("orders")
 @protocol(#{
   protocol: "kafka",
   partitions: 3,
-  replicationFactor: 2
+  replicationFactor: 2,
 })
 @publish
 op publishOrder(): Order;
@@ -414,6 +428,9 @@ namespace SecureAPI;
 ### Reply Pattern
 
 ```typespec
+model Order { id: string; }
+model OrderConfirmation { orderId: string; }
+
 @channel("orders")
 @publish
 @reply(OrderConfirmation, "orders/replies")

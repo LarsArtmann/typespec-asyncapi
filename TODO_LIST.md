@@ -270,6 +270,15 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-15_08-05:161).
 - [ ] **⏳ crush-config lessons commit** — worktree placement for relative
       replaces; result-cache masking; lossy-grep failures.
+- [ ] **Decide whether an operation with an HTTP decorator still gets
+      `bare-op-assumed-rest`** — the emitter reports every operation it leaves
+      out of the event document, so a REST operation with `@get` or `@route`
+      under `@service` warns although nothing is ambiguous, and the README and
+      the mixing guide show a `#suppress` on the REST operation to stay
+      warning-free (2026-12-18). Option: stay silent when the operation
+      carries a `TypeSpec.Http` decorator and keep the warning for an
+      operation that http routes by inference. That edits the locked test
+      "signals every excluded bare operation via bare-op-assumed-rest".
 
 ## Hygiene (harvested 2026-10-03 from the 11-20 report §f)
 
