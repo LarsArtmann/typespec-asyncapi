@@ -155,7 +155,7 @@ components:
 ## Import an existing AsyncAPI description
 
 ```sh
-pnpm add -D @typespec/openapi3@^1.18.0
+pnpm add -D @typespec/openapi3@^1.19.0
 pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 ```
 

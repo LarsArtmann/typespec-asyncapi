@@ -36,6 +36,7 @@ Notable cases:
 - `null` emits `{ type: "null" }`, so `string | null` composes `anyOf: [{type: "string"}, {type: "null"}]`; a nullable anonymous model, indexed generic or model that extends an array carries its full schema beside `null` (`lit: { a: string } | null`, `Lookup<{ a: string }> | null`), and a model that extends an array is that array (`model Ext<T> extends Array<T> {}`)
 - `decimal` emits `type: string` + `format: decimal` (JSON floats lose precision; the string form is the JSON Schema convention)
 - A custom scalar takes the JSON type of the scalar it extends; `@encode` on it overrides that type, so `@encode(string) scalar Id extends int64` emits `{ type: "string" }`
+- The default and the examples of a property are written as the wire carries them: with `@encode(string)`, a default of `7` is written as `"7"` and a default of `true` as `"true"`, because the property's schema says `type: "string"`
 - `@encode` on a nullable property applies to the non-null variant, so `@encode(string) count: int32 | null` emits `anyOf: [{type: "string"}, {type: "null"}]`; on a union of two scalars it changes nothing
 
 ## Constraint decorators

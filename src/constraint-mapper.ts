@@ -23,6 +23,7 @@ import type {
   Scalar,
   Type,
   Union,
+  Value,
 } from "@typespec/compiler";
 import {
   getDoc,
@@ -97,6 +98,30 @@ function resolveEncode(
   return target.kind === "ModelProperty" || target.kind === "Scalar"
     ? getEncode(program, target)
     : undefined;
+}
+
+/**
+ * A default or an example of `target` as the wire carries it. The compiler
+ * serializes a number that `@encode` writes as a string to a string. A
+ * boolean it leaves as it is, although the schema then says `string`, so
+ * that is done here.
+ */
+function wireValue(
+  program: Program,
+  value: Value,
+  type: Type,
+  target: Type,
+): unknown {
+  const encode = resolveEncode(program, target);
+  const serialized = serializeValueAsJson(program, value, type, encode);
+  const asString =
+    encode !== undefined &&
+    encode.encoding === undefined &&
+    program.checker.isStdType(encode.type, "string");
+  if (!asString || typeof serialized !== "boolean") {
+    return serialized;
+  }
+  return serialized ? "true" : "false";
 }
 
 /**
@@ -262,9 +287,8 @@ export function applyMetadata(
 
   const examples = getExamples(program, target);
   if (examples.length > 0) {
-    const encode = resolveEncode(program, target);
     schema.examples = examples.map((ex) =>
-      serializeValueAsJson(program, ex.value, ex.value.type, encode),
+      wireValue(program, ex.value, ex.value.type, target),
     );
   }
 
@@ -291,11 +315,11 @@ export function applyConstraints(
   applyMetadata(program, prop, schema);
 
   if (prop.defaultValue) {
-    schema.default = serializeValueAsJson(
+    schema.default = wireValue(
       program,
       prop.defaultValue,
       prop.defaultValue.type,
-      resolveEncode(program, prop),
+      prop,
     );
   }
 

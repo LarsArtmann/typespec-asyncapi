@@ -27,7 +27,7 @@ head:
 Use `typespec-asyncapi-import` to generate a TypeSpec starting point from a local AsyncAPI 3.1 YAML or JSON file:
 
 ```shell
-pnpm add -D @typespec/openapi3@^1.17.0
+pnpm add -D @typespec/openapi3@^1.19.0
 pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
 ```
 

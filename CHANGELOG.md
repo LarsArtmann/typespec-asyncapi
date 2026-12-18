@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The default and the examples of a boolean that `@encode` writes as a string
+  are strings too: `@encode(string) active: boolean = true` emits
+  `default: "true"`. The compiler serializes the boolean as it is, while the
+  property's schema says `type: "string"`.
 - Sixteen TypeSpec code blocks of the README and the website documentation did
   not compile as printed: commas were missing in value literals, definition
   decorators sat on an operation instead of on a namespace, operations named
@@ -33,6 +37,12 @@ channel a real address.`, and a control character in the address or in the
 
 ### Changed
 
+- The package is built and tested with `@typespec/compiler` 1.19.0, and its
+  peer ranges moved with it: `@typespec/compiler` and `@typespec/openapi3`
+  `^1.19.0`, `@typespec/versioning` `^0.89.0` (`@typespec/asset-emitter` stays
+  `^0.79.3`). With that compiler the example and the default of a number that
+  `@encode` writes as a string are strings, as the schema says:
+  `@encode(string) count: int32 = 7` emits `default: "7"` (it was `7`).
 - **A union of models is emitted as `anyOf` unless it is tagged (#357).** A
   TypeSpec union is inclusive: a value belongs to it when it matches at least
   one variant. Two models whose shapes overlap (`{ a: string }` and

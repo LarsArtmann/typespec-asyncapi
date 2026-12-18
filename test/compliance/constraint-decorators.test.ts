@@ -16,7 +16,10 @@
  *   @visibility → readOnly/writeOnly   = syntax → default
  */
 
-import { compileAndValidateOrThrow } from "../utils/schema-validator.js";
+import {
+  acceptsInstance,
+  compileAndValidateOrThrow,
+} from "../utils/schema-validator.js";
 import type { JsonSchema } from "../../src/domain/models/asyncapi-document.js";
 
 function propSchema(
@@ -827,7 +830,7 @@ describe("spec Compliance: Constraint Decorators", () => {
   });
 
   describe("@encode serialization", () => {
-    it("does not break @example when @encode(string) is applied to numeric type", async () => {
+    it("writes the example of a number as a string when @encode(string) is applied", async () => {
       const doc = await compileAndValidateOrThrow(`
         namespace Test;
         model Event {
@@ -839,11 +842,11 @@ describe("spec Compliance: Constraint Decorators", () => {
         op publish(): Event;
       `);
       const schema = propSchema(doc, "Event", "count");
-      expect(schema.examples).toBeDefined();
-      expect(schema.examples![0]).toBe(42);
+      expect(schema.examples).toStrictEqual(["42"]);
+      expect(acceptsInstance({}, schema, schema.examples?.[0])).toBe(true);
     });
 
-    it("does not break @default when @encode(string) is applied to numeric type", async () => {
+    it("writes the default of a number as a string when @encode(string) is applied", async () => {
       const doc = await compileAndValidateOrThrow(`
         namespace Test;
         model Event {
@@ -854,21 +857,26 @@ describe("spec Compliance: Constraint Decorators", () => {
         op publish(): Event;
       `);
       const schema = propSchema(doc, "Event", "count");
-      expect(schema.default).toBe(7);
+      expect(schema.default).toBe("7");
+      expect(acceptsInstance({}, schema, schema.default)).toBe(true);
     });
 
-    it("preserves @default native value when @encode is applied", async () => {
+    it("writes the default and the example of a boolean as strings when @encode(string) is applied", async () => {
       const doc = await compileAndValidateOrThrow(`
         namespace Test;
         model Event {
           @encode(string)
+          @example(true)
           active: boolean = true;
         }
         @channel("events")
         op publish(): Event;
       `);
       const schema = propSchema(doc, "Event", "active");
-      expect(schema.default).toBe(true);
+      expect(schema.type).toBe("string");
+      expect(schema.default).toBe("true");
+      expect(schema.examples).toStrictEqual(["true"]);
+      expect(acceptsInstance({}, schema, schema.default)).toBe(true);
     });
 
     it("handles @encode on multiple properties independently", async () => {
@@ -886,8 +894,8 @@ describe("spec Compliance: Constraint Decorators", () => {
       `);
       const countSchema = propSchema(doc, "Event", "count");
       const ratioSchema = propSchema(doc, "Event", "ratio");
-      expect(countSchema.examples![0]).toBe(100);
-      expect(ratioSchema.examples![0]).toBe(3.14);
+      expect(countSchema.examples).toStrictEqual(["100"]);
+      expect(ratioSchema.examples).toStrictEqual([3.14]);
     });
   });
 });

@@ -58,7 +58,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.1",
-    "@typespec/compiler": "^1.18.1",
+    "@typespec/compiler": "^1.19.0",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "html-validate": "^11.17.0",
