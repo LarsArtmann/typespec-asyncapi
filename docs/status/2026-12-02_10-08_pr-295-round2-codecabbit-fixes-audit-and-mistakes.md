@@ -58,9 +58,11 @@
 
 ## f) Next tasks (ranked)
 
+Harvested on 2026-12-18: the nine rows the audit still listed (1, 17, 18, 19, 25, 35, 36, 44 and 46) carry a verdict inline; every other row of this section passes the audit by its words in the living documents.
+
 | # | Task | Priority | Effort | Area |
 | --- | --- | --- | --- | --- |
-| 1 | Get owner answers to §g, then stop or continue pushing to `baywet:feat/import-tool` accordingly | Critical | S | Process |
+| ~~1~~ | ~~Get owner answers to §g, then stop or continue pushing to `baywet:feat/import-tool` accordingly~~ done at `ac8dad41` (2026-12-18: the addendum of this report records the owner's answers on the bin name and on pushing to the contributor's branch, the pushes continued, and the pull request was squash-merged as this commit) | ~~Critical~~ | ~~S~~ | ~~Process~~ |
 | 2 | Re-trigger CodeRabbit on `199041ea` once rate-limited review resets; triage findings | High | S | Review |
 | 3 | Post the review verdict on PR #295 and decide merge (after 1 + 2) | High | S | Review |
 | 4 | Extract from `src/schema-emitter.ts` (398/400): move `typeToSchema` scalar/literal branches or the `ref*` helpers out | High | M | Quality |
@@ -76,15 +78,15 @@
 | 14 | Update `website/flake.lock` `go-finding` input (`nix flake update go-finding-src` + `nix flake check`) | Medium | S | Infra |
 | 15 | Bin name decision `tsp-asyncapi` vs competing npm package (question 1); fix FAQ self-contradiction | Medium | S | PR |
 | 16 | Importer: nested constraints in schemas | Medium | L | Feature |
-| 17 | Importer: typeless objects (`{}` schemas) | Medium | M | Feature |
-| 18 | Importer: array-of-scalar payloads | Medium | M | Feature |
-| 19 | Importer: `allOf` composition | Medium | L | Feature |
+| ~~17~~ | ~~Importer: typeless objects (`{}` schemas)~~ done at `620638b3` (2026-12-18: a schema without `type` but with object keywords imports as an object with one `normalized-value` warning; a schema with neither, such as `{}`, is rejected as a named entry or an inline payload, and the reference page says it imports as `unknown` when nested) | ~~Medium~~ | ~~M~~ | ~~Feature~~ |
+| ~~18~~ | ~~Importer: array-of-scalar payloads~~ done at `0cf63d57` (2026-12-18: a message over a named array-of-scalar schema imports as `model Measurement is string[]` and keeps its `@message` metadata; the test is `test/importer/importer.test.ts`; an unnamed array payload is still rejected with the documented message) | ~~Medium~~ | ~~M~~ | ~~Feature~~ |
+| 19 | Importer: `allOf` composition **→ routed to TODO_LIST.md §Post-Merge Follow-ups, the "Import CLI: read `allOf` composition" row: the importer reports the keyword as not imported, and a schema built only from `allOf` is rejected when it is a named entry** | Medium | L | Feature |
 | 20 | Re-check the earlier CodeRabbit findings at `199041ea` (line numbers moved again) | Medium | M | Review |
 | 21 | Remove the 17 `node-tar` dismissals when `@typespec/compiler` bumps tar ≥ 8 (track with the TypeSpec family bump) | Low | S | Deps |
 | 22 | TypeSpec family bump check (compiler 1.17.0 → newer?) as one verified pass | Low | M | Deps |
 | 23 | lychee 503s on github.com links: retry policy or exclude `raw.githubusercontent.com` transient failures | Low | S | Infra |
 | 24 | Run the website gate locally once on master after the dependency change (cross-spawn, tar floors touch eslint/compiler chains) | Medium | S | Verification |
-| 25 | `pnpm audit` in CI to fail on new criticals (the `cross-spawn` critical appeared within hours today; only BuildFlow surfaced it) | Medium | M | CI |
+| ~~25~~ | ~~`pnpm audit` in CI to fail on new criticals (the `cross-spawn` critical appeared within hours today; only BuildFlow surfaced it)~~ done at `f297249b` (2026-12-18: the `audit` job of `.github/workflows/ci.yml` runs `pnpm audit`; an advisory without a documented dismissal fails the build, whatever its severity) | ~~Medium~~ | ~~M~~ | ~~CI~~ |
 | 26 | ci-alert: confirm it would fire if master CI went red from a dependency change (never exercised for the `pnpm install --frozen-lockfile` path) | Low | S | CI |
 | 27 | `vulnix` 33 findings (ada, async, binutils, bison CVEs in the nix devShell closure): triage or pin nixpkgs | Low | M | Infra |
 | 28 | Remove the dormant `minimatch` GHSA dismissal if the advisory range stays patched (belt-and-braces entry) | Low | S | Deps |
@@ -94,8 +96,8 @@
 | 32 | Website: mention property-level `@encode` in the docs page on encoding, if one exists | Low | S | Docs |
 | 33 | TODO_LIST: record the `schema-emitter.ts` line budget (398/400) as a standing constraint | Low | S | Docs |
 | 34 | `test/importer/cli.test.ts` timeouts are 35s each; the suite is slow there, consider a shared compiled fixture | Low | M | Tests |
-| 35 | PR #295 description: add the three new fixes to the description body (it still describes the importer as of `81ebb77b`) | Medium | S | PR |
-| 36 | Confirm the PR's `AGENTS.md` and `CHANGELOG.md` do not conflict with master's on merge (`git merge-tree --write-tree`) | Medium | S | PR |
+| ~~35~~ | ~~PR #295 description: add the three new fixes to the description body (it still describes the importer as of `81ebb77b`)~~ done at `ac8dad41` (2026-12-18: the 2026-12-05 19-05 report records that the pull request body was rewritten with the follow-up commits and the current verification before the merge) | ~~Medium~~ | ~~S~~ | ~~PR~~ |
+| ~~36~~ | ~~Confirm the PR's `AGENTS.md` and `CHANGELOG.md` do not conflict with master's on merge (`git merge-tree --write-tree`)~~ done at `ac8dad41` (2026-12-18: the squash merge went through without a conflict and carries the pull request's entries in both `AGENTS.md` and `CHANGELOG.md`) | ~~Medium~~ | ~~S~~ | ~~PR~~ |
 | 37 | Trail-merge master into the PR branch if 36 shows conflicts (never rebase the contributor's branch) | Medium | S | PR |
 | 38 | Add the session lesson "verify the delivering layer for dependency overrides" to crush-config `references/lessons.md` (cross-project) | Low | S | Memory |
 | 39 | AGENTS.md is very long; the Gotchas section now has several 10+ line bullets (overrides, releases). Consider moving the release incident history to an ADR | Low | L | Docs |
@@ -103,9 +105,9 @@
 | 41 | `DontMergeMeYet` passes while three owner questions are open: decide whether to add a `do-not-merge` label until §g is answered | Low | S | Process |
 | 42 | CodeRabbit "Review rate limited": check the quota/reset time so task 2 can be scheduled | Low | S | Review |
 | 43 | Importer `tsp-asyncapi` usage text mentions only `--output-dir`/`--namespace`; add an example invocation to FAQ | Low | S | Docs |
-| 44 | `encodedPropertySchema` is exported from `intrinsic-mapping.ts`; check whether `src/shared/` should re-export it for other emitters | Low | S | API |
+| 44 | `encodedPropertySchema` is exported from `intrinsic-mapping.ts`; check whether `src/shared/` should re-export it for other emitters **→ routed to ROADMAP.md §2 Developer Experience, the "Split `./shared` subpath" row: `encodedPropertySchema` is still exported by `src/intrinsic-mapping.ts` alone; whether the shared entry point re-exports it is decided with that split** | Low | S | API |
 | 45 | Run `pnpm run brand:check` after formatter passes (part of verify; passed, no action) → just confirm in the next gate run | Low | S | Verification |
-| 46 | Next-queue: claim/defer the items above in the dispatch queue so they are not re-derived | Low | S | Process |
+| ~~46~~ | ~~Next-queue: claim/defer the items above in the dispatch queue so they are not re-derived~~ **NOT-DO — obsolete — the dispatch queue of that session was not used for this work: the 2026-12-06 02-01 report (section c, row 6) records that the queue skill was not loaded and PR #295 was not closed out through it, and what stayed open was re-derived in the 2026-12-04 17-46 and 2026-12-06 02-01 reports and filed as issues #310 to #329.** | ~~Low~~ | ~~S~~ | ~~Process~~ |
 | 47 | Re-run `docs-gates` battery after task 6 to confirm green, then lower `audit_max` if the count dropped (never raise) | Low | S | Docs |
 | 48 | Session recap: mark the todo "emitter bug for non-object return types" with a repro spec in TODO_LIST | Low | S | Docs |
 | 49 | `cross-spawn` and `tar` floors: revisit at the next deliberate dependency pass and remove if upstream ranges cover them | Low | S | Deps |

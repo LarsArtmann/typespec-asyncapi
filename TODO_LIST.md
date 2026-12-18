@@ -200,6 +200,12 @@ dependency-name: minimatch` to the root npm updater in
       PR #295 that the CLI shipped in 1.4.0 (the pull request is by baywet), and give #310 to
       #329 a milestone and `size/*` labels; read on 2026-12-17: the pull request carried no such
       comment and the issues had neither (docs/status/2026-12-06_02-01:225 and :226).
+- [ ] **Import CLI: read `allOf` composition** — today the keyword is reported
+      with `Schema keyword is not imported.`, and a named schema built only
+      from `allOf` is rejected with the message that a named schema requires a
+      supported, explicit non-null type; decide how composition maps to
+      TypeSpec, `extends` for one reference or an intersection for several
+      (docs/status/2026-12-02_10-08:83).
 
 ## Dependency & Toolchain Refresh (2026-11-04, harvested from the BuildFlow triage session)
 
