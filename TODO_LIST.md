@@ -27,7 +27,8 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
       npm `latest` is 1.4.1 until then
       (docs/status/archived/2026-12-12_02-16:162 and :163; also from
       docs/status/archived/2026-12-10_21-10:146 and :148 and
-      docs/status/archived/2026-12-10_01-03:75 and :138 and :143).
+      docs/status/archived/2026-12-10_01-03:75 and :138 and :143,
+      docs/status/2026-12-09_02-27:185).
 - [ ] **Cut 1.5.1 once 1.5.0 is live** — it carries the #359 fix
       (`b86b94b1`) and whatever lands before the cut: bump, changelog,
       preflight, tag, staged publish
@@ -272,7 +273,8 @@ What remains is the gated release chain and the tail:
       (also from docs/status/archived/2026-12-12_02-16:184,
       docs/status/archived/2026-12-10_21-10:165,
       docs/status/archived/2026-12-10_01-03:156,
-      docs/status/archived/2026-12-15_08-05:161).
+      docs/status/archived/2026-12-15_08-05:161,
+      docs/status/2026-12-09_02-27:198).
 - [ ] **⏳ crush-config lessons commit** — worktree placement for relative
       replaces; result-cache masking; lossy-grep failures.
 - [ ] **Decide whether an operation with an HTTP decorator still gets
@@ -310,16 +312,18 @@ What remains is the gated release chain and the tail:
       (docs/status/archived/2026-12-15_08-05:153).
 
 - [ ] **Drain the status-report corpus (#322)** — harvest
-      `2026-12-09_02-27` next (46 bare rows), then the other live reports;
-      give the 24 bare items in four old archived reports a verdict and
-      correct their banners, which claim every item is resolved; clear the
-      annotate findings; archive down to the cadence limit
-      (docs/status/2026-12-16_05-23 §f items 4 and 17).
+      the other live reports (`2026-12-09_02-27` got a verdict on each of
+      its 46 rows on 2026-12-18); give the 24 bare items in four old
+      archived reports a verdict and correct their banners, which claim
+      every item is resolved; clear the annotate findings; archive down to
+      the cadence limit (docs/status/2026-12-16_05-23 §f items 4 and 17).
+      (also from docs/status/2026-12-09_02-27:168 and :175).
 - [ ] Evaluate knip adoption for the frozen public API surface.
       (also from docs/status/archived/2026-12-12_02-16:183,
       docs/status/archived/2026-12-10_21-10:164,
       docs/status/archived/2026-12-10_01-03:155,
-      docs/status/archived/2026-12-15_08-05:162).
+      docs/status/archived/2026-12-15_08-05:162,
+      docs/status/2026-12-09_02-27:197).
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
       (also from docs/status/archived/2026-12-12_02-16:183,
@@ -377,7 +381,8 @@ What remains is the gated release chain and the tail:
 - [ ] Revisit `website/video` npm overrides on every hyperframes bump —
       floor pins can mask or conflict with newer trees
       (docs/status/2026-11-01_23-58:64).
-      (also from docs/status/archived/2026-12-15_08-05:159).
+      (also from docs/status/archived/2026-12-15_08-05:159,
+      docs/status/2026-12-09_02-27:204).
 - [x] ~~Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
       to pnpm + Vitest (Bun stays for coverage)~~
       (docs/status/2026-07-22_03-46:267). DONE at `2bed48a7` (2026-12-18):
@@ -430,7 +435,8 @@ What remains is the gated release chain and the tail:
       (also from docs/status/archived/2026-12-12_02-16:169,
       docs/status/archived/2026-12-10_21-10:152,
       docs/status/archived/2026-12-10_01-03:142,
-      docs/status/archived/2026-12-15_08-05:157).
+      docs/status/archived/2026-12-15_08-05:157,
+      docs/status/2026-12-09_02-27:183).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
       (docs/status/2026-11-02_12-09:156). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
@@ -441,7 +447,8 @@ What remains is the gated release chain and the tail:
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
       (docs/status/2026-11-02_12-09:166).
       (also from docs/status/archived/2026-12-12_02-16:182,
-      docs/status/archived/2026-12-15_08-05:146).
+      docs/status/archived/2026-12-15_08-05:146,
+      docs/status/2026-12-09_02-27:196).
 - [ ] Refresh `website/video` storyboard `270+` copy and the
       `04-receipt.html` counter (docs/status/2026-11-02_12-09:160).
 - [ ] Clean the dead `~/.npmrc` auth token line on the local machine
@@ -509,7 +516,8 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-10_01-03:146,
       docs/status/archived/2026-12-15_08-05:165).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
-      (also from docs/status/archived/2026-12-15_08-05:165).
+      (also from docs/status/archived/2026-12-15_08-05:165,
+      docs/status/2026-12-09_02-27:189).
 - [ ] "Was this page helpful?" widget opening a prefilled issue
       (docs/status/2026-10-23_12-00:262).
       (also from docs/status/archived/2026-12-15_08-05:165).
@@ -519,6 +527,12 @@ What remains is the gated release chain and the tail:
       `f65a3c22` (2026-12-15): `customSelectors: { all: [".sl-anchor-link"] }`
       in `astro.config.mjs`, and the website gate fails when an anchor
       reaches an LLM file (`check:llms`).
+- [ ] **Check the import reference page in `llms-full.txt`** — confirm that
+      the import reference page renders in the LLM files at the position
+      the navigation gives it and that its tables survive (C23 of the
+      2026-12-06 plan; the Lighthouse budgets half of C23 is done at
+      `3b2f66f7` and `b110324e`)
+      (docs/status/2026-12-09_02-27:190).
 - [ ] Visual QA of `guides/mixing-with-openapi` in a real browser; fix
       rendering/analytics gaps (docs/status/2026-10-03_13-58:261).
       (also from docs/status/archived/2026-12-15_08-05:165).
@@ -594,7 +608,8 @@ What remains is the gated release chain and the tail:
       unions of models, inheritance, generics, and channel parameters are
       still only covered by the compliance suite. Consider extending
       `specArbitrary` in `test/property/emitter-properties.test.ts`.
-      (also from docs/status/archived/2026-12-15_08-05:168).
+      (also from docs/status/archived/2026-12-15_08-05:168,
+      docs/status/2026-12-09_02-27:184).
 - [x] ~~Negative-proof pass for e2e + P7/P8: mutate one expectation, see red (docs/status/2026-11-19_21-17:183).~~ done at `0b189d64`: each mutation made its test red, and the two e2e files that validated nothing now do
 - [x] ~~Order-asserting variant for P8 (or document the suite is sorted-by-design) (docs/status/2026-11-19_21-17:184).~~ done at `0b189d64`: the operation lists the variants in declaration order
 - [x] ~~Watch the coverage-average trend (96.9% and drifting) (docs/status/2026-11-19_21-17:189).~~ NOT-DO as a standing task: the gate prints the average on every run (96.1% on 2026-12-14), `FEATURES.md` states it once, and the floor stays 75% per file
@@ -657,10 +672,11 @@ What remains is the gated release chain and the tail:
       run that exits 0 with failing tests.
 
 - [ ] Probe a numeric `info.version` and a scalar payload that goes through
-      `$ref`: file an issue or fix it (C28.3 of the 2026-12-06 plan;
-      (also from docs/status/archived/2026-12-12_02-16:179,
+      `$ref`: file an issue or fix it (C28.3 of the 2026-12-06 plan; also from
+      docs/status/archived/2026-12-12_02-16:179,
       docs/status/archived/2026-12-10_21-10:161,
-      docs/status/archived/2026-12-10_01-03:152).
+      docs/status/archived/2026-12-10_01-03:152,
+      docs/status/2026-12-09_02-27:195).
 - [ ] **Probe the two fallback branches of the schema emitter** — (1)
       whether any test reaches the final `return {}` of `typeToSchema` in
       `src/schema-emitter.ts`; (2) whether the `{ type: "string" }` item of
@@ -699,6 +715,12 @@ What remains is the gated release chain and the tail:
       `tsa-c13`, `tsa-355`, `tsa-345`, `tsa-c17`, `tsa-c34` and `tsa-21` are
       gone too; `tsa-322`, `tsa-agents-probe` and `tsa-int` remain
       (also from docs/status/archived/2026-12-12_02-16:165).
+- [ ] **Trash the scratch of 2026-12-08 under `.cache/probes/`** — in the
+      main checkout: the lint roots (`lintroot/`), the copy of two `dist`
+      files (`dist-backup/`) and the gate wrapper with its logs; the
+      preflight script that makes them needless exists since `acb4a781`.
+      State on 2026-12-18: both directories are still there (read with
+      `ls`; nothing was removed) (docs/status/2026-12-09_02-27:203).
 
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 
@@ -749,12 +771,14 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       (also from docs/status/archived/2026-12-12_02-16:186,
       docs/status/archived/2026-12-10_21-10:167,
       docs/status/archived/2026-12-10_01-03:158,
-      docs/status/archived/2026-12-15_08-05:157).
+      docs/status/archived/2026-12-15_08-05:157,
+      docs/status/2026-12-09_02-27:200).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
       (also from docs/status/archived/2026-12-12_02-16:187,
       docs/status/archived/2026-12-10_21-10:168,
-      docs/status/archived/2026-12-10_01-03:159).
+      docs/status/archived/2026-12-10_01-03:159,
+      docs/status/2026-12-09_02-27:201).
 - [x] **Verified comparison vs `tsp-asyncapi`** — install both, compile same
       specs, AJV both outputs against AsyncAPI 3.1; factual tone only (T05).
       DONE 2026-12-14 at `612c1f96`: the evidence record
