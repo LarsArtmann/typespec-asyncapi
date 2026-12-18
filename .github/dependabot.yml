@@ -38,6 +38,11 @@ updates:
       # proposing un-mergeable bumps for it; it fails daily since 2026-11-19.
       # Revisit when spectral-core drops its minimatch dependency.
       - dependency-name: "minimatch"
+      # jsdom 31.3.0 fails the Bun coverage run in
+      # test/unit/hero-copy-target.test.ts (undiciInterceptors.decompress is
+      # not a function). The lockfile keeps 31.0.1; revisit when Bun or jsdom
+      # changes (TODO_LIST.md, "Take jsdom past 31.0.1 once Bun runs it").
+      - dependency-name: "jsdom"
   - package-ecosystem: npm
     directory: /website/video
     schedule:

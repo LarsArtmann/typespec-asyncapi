@@ -50,6 +50,10 @@ channel a real address.`, and a control character in the address or in the
 - The website builds with Starlight 0.43.3 and sharp 0.35.6. Starlight 0.43.0
   changes how component styles are scoped; the site keeps the previous
   strategy, so its appearance is unchanged.
+- The test and website build dependencies moved inside their ranges (lockfile
+  only): astro 7.5.2, vitest 5.1.2, fast-check 4.11.1, Playwright 1.66.0,
+  html-validate 11.29.0, `@types/node` 26.6.12, `@astrojs/sitemap` 3.7.8.
+  jsdom stays at 31.0.1 because 31.3.0 fails under the coverage run.
 - The package is built and tested with `@typespec/compiler` 1.19.0, and its
   peer ranges moved with it: `@typespec/compiler` and `@typespec/openapi3`
   `^1.19.0`, `@typespec/versioning` `^0.89.0` (`@typespec/asset-emitter` stays

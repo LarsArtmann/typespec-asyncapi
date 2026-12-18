@@ -235,6 +235,14 @@ dependency-name: minimatch` to the root npm updater in
       linters with the website dependencies (`70205cb3`). The
       `minor-and-patch` group excludes `@typespec/*` since, so the family
       stays in its own group (docs/status/2026-12-16_05-23 §f item 6).
+- [ ] **Take jsdom past 31.0.1 once Bun runs it** — 31.3.0 makes the Bun
+      coverage run fail in `test/unit/hero-copy-target.test.ts` with
+      `TypeError: undiciInterceptors.decompress is not a function` (vitest on
+      Node passes with the same lockfile). Found on 2026-12-18 in the gate for
+      Dependabot PR #363, which was closed as obsolete; `.github/dependabot.yml`
+      ignores `jsdom` since then. Re-attempt with the next Bun of the dev
+      shell (`pnpm -r update jsdom`, restore the manifests, lockfile-only
+      install, full gate), and remove the ignore once the coverage run passes.
 
 ## Mixed-Emitter Ownership Track (harvested 2026-10-03 from the SUPERB plan + 11-20 report §f)
 
