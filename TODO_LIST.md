@@ -539,7 +539,12 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-10_01-03:146,
       docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
-- [ ] "Copy page as Markdown" button (docs/status/archived/2026-10-23_12-00:266).
+- [x] **"Copy page as Markdown" button** — DONE 2026-12-18: every documentation
+      page has a "View as Markdown" link and a "Copy as Markdown" button next
+      to its title (`website/src/components/PageTitle.astro`,
+      `PageActions.astro`); the text is the page's section of
+      `llms-full.txt`, written by `website/scripts/write-page-markdown.mjs`
+      (docs/status/archived/2026-10-23_12-00:266).
       (also from docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
 - [ ] "Was this page helpful?" widget opening a prefilled issue

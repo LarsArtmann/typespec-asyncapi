@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Every documentation page of the website offers its Markdown: a "View as
+  Markdown" link and a "Copy as Markdown" button next to the title. The text
+  is the page's section of `llms-full.txt`, written per page at build time.
 - Every command of the documentation that installs or runs a published package
   is shown as one tab per package manager: npm, pnpm, yarn and bun. The chosen
   tab carries over between pages, and the quick start now opens with the
