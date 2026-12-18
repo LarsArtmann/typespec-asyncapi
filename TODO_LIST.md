@@ -531,8 +531,7 @@ What remains is the gated release chain and the tail:
       the import reference page renders in the LLM files at the position
       the navigation gives it and that its tables survive (C23 of the
       2026-12-06 plan; the Lighthouse budgets half of C23 is done at
-      `3b2f66f7` and `b110324e`)
-      (docs/status/2026-12-09_02-27:190).
+      `3b2f66f7` and `b110324e`; docs/status/2026-12-09_02-27:190).
 - [ ] Visual QA of `guides/mixing-with-openapi` in a real browser; fix
       rendering/analytics gaps (docs/status/2026-10-03_13-58:261).
       (also from docs/status/archived/2026-12-15_08-05:165).
@@ -561,10 +560,13 @@ What remains is the gated release chain and the tail:
       validation parity concession vs workflow framing; one commit)
       (docs/status/2026-11-03_23-45:127).
       (also from docs/status/archived/2026-12-15_08-05:166).
-- [ ] Deploy observability: `scripts/check-live-headers.mjs` asserting status +
-      `Cache-Control` + one content marker per URL class (`/`, `/faq/`,
-      `/_astro/*`, `/js/*.js`, `/playground/engine.js`), wired as the final
-      deploy step (docs/status/2026-11-02_12-09:106).
+- [x] **Deploy observability**: `scripts/check-live-headers.mjs` asserting
+      status + `Cache-Control` + one content marker per URL class (`/`,
+      `/faq/`, `/_astro/*`, `/js/*.js`, `/playground/engine.js`), wired as
+      the final deploy step — DONE 2026-12-18 at `90097a11` (2026-12-14):
+      the script exists, `pnpm run check:headers` is the last step of the
+      deploy app in `flake.nix`, and `SKIP_CHECK=1` skips it
+      (docs/status/archived/2026-11-02_12-09:98).
 - [x] ~~Hero contract tests: adversarial highlighter fixtures (quoted keys, `#` inside strings, block scalars) and a DOM test that `data-copy-target` text equals `heroAsyncAPI` (docs/status/2026-11-02_12-09:146).~~ done at `37cabf52`
 - [x] Document the hero-fixture generate-and-lock rule in
       `website/README.md` contribute-a-sample workflow
@@ -619,10 +621,14 @@ What remains is the gated release chain and the tail:
       (docs/status/2026-10-03_13-58:243).~~ DONE:
       `test/unit/diagnostic-count.test.ts` locks the total, the severity
       split and the code shape (last updated `d99d3ea5`, 2026-12-14).
-- [ ] Type-mapping tests for enum arrays (`Status[]`) plus `Map<T>` /
-      `Set<T>` stdlib shapes — none in
-      `test/compliance/type-mapping-completeness.test.ts`
-      (docs/status/2026-08-06_20-06:240).
+- [x] **Type-mapping tests for enum arrays (`Status[]`) plus `Map<T>` /
+      `Set<T>` stdlib shapes** — DONE 2026-12-18: enum arrays and
+      `Record<Status>` are locked since `405f4788` (2026-12-13) in
+      `test/compliance/type-mapping-completeness.test.ts`; the `Map<T>` /
+      `Set<T>` half is a false premise, the TypeSpec standard library
+      declares neither type, and a template a user declares is a generic
+      model like any other
+      (docs/status/archived/2026-08-06_20-06:212).
       (also from docs/status/archived/2026-12-12_02-16:178,
       docs/status/archived/2026-12-10_21-10:160,
       docs/status/archived/2026-12-10_01-03:151,
@@ -638,8 +644,10 @@ What remains is the gated release chain and the tail:
       fallback path (docs/status/2026-10-03_13-58:281).
 - [ ] Integration test running BOTH emitters' outputs through AJV in one
       program (docs/status/2026-10-03_13-58:284).
-- [ ] Negative tests for `@operationId`/`@messageId` empty strings and
-      invalid special characters (docs/status/2026-07-22_20-09:140).
+- [x] **Negative tests for `@operationId`/`@messageId` empty strings and
+      invalid special characters** — DONE 2026-12-18 at `9db4ae14`
+      (2026-12-13): `test/integration/operation-message-id.test.ts`
+      (docs/status/archived/2026-07-22_20-09:144).
 - [ ] Consolidate duplicated compileAndGetDoc-style helpers into one
       shared test utility (docs/status/2026-07-22_17-57:93).
 - [ ] Golden files as vitest file snapshots: eight tests under `test/golden/`
@@ -720,7 +728,7 @@ What remains is the gated release chain and the tail:
       files (`dist-backup/`) and the gate wrapper with its logs; the
       preflight script that makes them needless exists since `acb4a781`.
       State on 2026-12-18: both directories are still there (read with
-      `ls`; nothing was removed) (docs/status/2026-12-09_02-27:203).
+      `ls`; nothing was removed; docs/status/2026-12-09_02-27:203).
 
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 
