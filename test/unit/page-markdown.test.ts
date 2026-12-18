@@ -3,6 +3,7 @@ import {
   pageSlugOf,
   type PageSection,
   sectionFor,
+  showsItsMarkdown,
   splitPageMarkdown,
 } from "../../website/src/lib/page-markdown.js";
 
@@ -94,6 +95,15 @@ describe("the Markdown of one documentation page", () => {
     ).toBe(`a & b <c> "d" 'e'`);
     const titled = { title: "Schema &amp;  Generation", headings: [] };
     expect(sectionFor(sections, titled)).toBe(sections[0]);
+  });
+
+  it("is checked against what the page really shows", () => {
+    const schema = sections[0] ?? { headings: [], markdown: "", title: "" };
+    expect(showsItsMarkdown(schema, ["Scalars", "Unrelated"])).toBe(true);
+    expect(showsItsMarkdown(schema, ["Unrelated"])).toBeFalsy();
+    expect(showsItsMarkdown(schema, [])).toBeFalsy();
+    const plain = { headings: [], markdown: "", title: "" };
+    expect(showsItsMarkdown(plain, [])).toBe(true);
   });
 
   it("exists for documentation pages and for nothing else", () => {

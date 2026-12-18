@@ -26,7 +26,8 @@ export interface PageFacts {
 const LEVEL_ONE = /^# (?!#)/u;
 const LEVEL_TWO = /^## (?!#)/u;
 
-function normalize(text: string): string {
+/** A heading as it is compared: entities decoded, whitespace collapsed. */
+export function headingText(text: string): string {
   return decodeEntities(text).replaceAll(/\s+/gu, " ").trim();
 }
 
@@ -66,9 +67,9 @@ function sectionOf(lines: string[]): PageSection {
   return {
     headings: body
       .filter((line) => LEVEL_TWO.test(line))
-      .map((line) => normalize(line.replace(LEVEL_TWO, ""))),
+      .map((line) => headingText(line.replace(LEVEL_TWO, ""))),
     markdown: `${body.join("\n").trim()}\n`,
-    title: normalize(title),
+    title: headingText(title),
   };
 }
 
@@ -85,12 +86,12 @@ export function sectionFor(
   page: PageFacts,
 ): PageSection | undefined {
   const byTitle = sections.filter(
-    (section) => section.title === normalize(page.title),
+    (section) => section.title === headingText(page.title),
   );
   if (byTitle.length === 1) {
     return byTitle[0];
   }
-  const wanted = new Set(page.headings.map(normalize));
+  const wanted = new Set(page.headings.map(headingText));
   const scored = byTitle
     .map((section) => ({
       score: section.headings.filter((heading) => wanted.has(heading)).length,
@@ -102,6 +103,25 @@ export function sectionFor(
     return undefined;
   }
   return scored[1]?.score === best.score ? undefined : best.section;
+}
+
+/**
+ * Whether a built page shows the section that was taken as its Markdown.
+ *
+ * A section with level-two headings and a page that shows none of them do
+ * not belong together: the page rendered no content (2026-12-18: a `slot`
+ * was lost in a component override and every check but this one stayed
+ * green on 21 empty pages).
+ */
+export function showsItsMarkdown(
+  section: PageSection,
+  renderedHeadings: string[],
+): boolean {
+  const shown = new Set(renderedHeadings.map(headingText));
+  return (
+    section.headings.length === 0 ||
+    section.headings.some((heading) => shown.has(heading))
+  );
 }
 
 /**

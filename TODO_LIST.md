@@ -547,8 +547,8 @@ What remains is the gated release chain and the tail:
       (docs/status/archived/2026-10-23_12-00:266).
       (also from docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
-- [ ] "Was this page helpful?" widget opening a prefilled issue
-      (docs/status/archived/2026-10-23_12-00:267).
+- [x] **"Was this page helpful?" widget opening a prefilled issue** — DONE 2026-12-18
+      (`PageFeedback.astro`; docs/status/archived/2026-10-23_12-00:267).
       (also from docs/status/archived/2026-12-15_08-05:165).
 - [x] ~~Reduce llms.txt anchor noise — "Section titled" spam in the llms
       output; try starlight-llms-txt `customSelectors`

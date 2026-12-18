@@ -89,9 +89,12 @@ export default defineConfig({
           ],
           demote: ["404"],
           exclude: ["404"],
-          // The page actions ("View as Markdown", "Copy as Markdown") stay out
-          // of the Markdown a reader copies or an LLM reads.
-          customSelectors: { all: [".sl-anchor-link", ".page-actions"] },
+          // The page actions ("View as Markdown", "Copy as Markdown") and the
+          // feedback prompt stay out of the Markdown a reader copies or an
+          // LLM reads.
+          customSelectors: {
+            all: [".sl-anchor-link", ".page-actions", ".page-feedback"],
+          },
         }),
       ],
       // The custom 404 lives at src/content/docs/404.md. Starlight injects its own
@@ -103,6 +106,7 @@ export default defineConfig({
       components: {
         Head: "./src/components/Head.astro",
         PageTitle: "./src/components/PageTitle.astro",
+        MarkdownContent: "./src/components/MarkdownContent.astro",
       },
       lastUpdated: true,
       editLink: {

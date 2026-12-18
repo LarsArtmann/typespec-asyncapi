@@ -59,11 +59,28 @@ test("a guide page offers its Markdown to view and to copy", async ({
   expect(await markdown.text()).toMatch(/^# Schema Generation\n/u);
 });
 
+test("a guide page asks for feedback and links a prefilled issue", async ({
+  page,
+}) => {
+  await page.goto("/guides/schemas/");
+  const feedback = page.locator(".page-feedback");
+  await expect(feedback).toContainText("Was this page helpful?");
+  const href = await feedback.locator("a").getAttribute("href");
+  expect(href).toMatch(/issues\/new\?/u);
+  const query = new URL(href ?? "").searchParams;
+  expect(query.get("title")).toBe("Docs: Schema Generation");
+  expect(query.get("labels")).toBe("documentation");
+  expect(query.get("body")).toContain(
+    "Page: https://typespec-asyncapi.lars.software/guides/schemas/",
+  );
+});
+
 test("the 404 page offers no Markdown", async ({ page }) => {
   await page.goto("/404/");
   await expect(page.locator("main")).toBeVisible();
   await expect(page.locator("[data-copy-markdown]")).toHaveCount(0);
   await expect(page.locator(".page-actions")).toHaveCount(0);
+  await expect(page.locator(".page-feedback")).toHaveCount(0);
 });
 
 test("copy button copies the emitted document", async ({ page }) => {

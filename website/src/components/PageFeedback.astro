@@ -1,0 +1,40 @@
+---
+import { siteConfig } from "../data/config";
+import { feedbackIssueUrl } from "../lib/feedback";
+
+interface Props {
+  /** The documentation slug of the page, such as `guides/schemas`. */
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const href = feedbackIssueUrl({ slug, title }, siteConfig);
+---
+
+<aside class="page-feedback" data-pagefind-ignore="all">
+  <p class="prompt">Was this page helpful?</p>
+  <p>
+    If something is wrong or missing,
+    <a href={href}>open an issue for this page</a>. It opens prefilled with the
+    page address.
+  </p>
+</aside>
+
+<style>
+  .page-feedback {
+    margin-top: 2rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-accent);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+  }
+  .prompt {
+    margin-bottom: 0.25rem;
+    color: var(--sl-color-text);
+    font-weight: 600;
+  }
+</style>

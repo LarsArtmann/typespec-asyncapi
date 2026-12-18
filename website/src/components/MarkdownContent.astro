@@ -1,0 +1,13 @@
+---
+import "@astrojs/starlight/style/markdown.css";
+import PageFeedback from "./PageFeedback.astro";
+
+const route = Astro.locals.starlightRoute;
+---
+
+<div class="sl-markdown-content"><slot /></div>
+{
+  route.id !== "404" && (
+    <PageFeedback slug={route.id} title={route.entry.data.title} />
+  )
+}

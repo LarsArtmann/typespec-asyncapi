@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Every documentation page of the website ends with a feedback prompt ("Was this
+  page helpful?") whose link opens a new GitHub issue prefilled with the page
+  address. The website build now also fails when a documentation page renders
+  none of its content.
 - Every documentation page of the website offers its Markdown: a "View as
   Markdown" link and a "Copy as Markdown" button next to the title. The text
   is the page's section of `llms-full.txt`, written per page at build time.

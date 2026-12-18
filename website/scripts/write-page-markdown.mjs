@@ -4,6 +4,7 @@ import {
   decodeEntities,
   pageSlugOf,
   sectionFor,
+  showsItsMarkdown,
   splitPageMarkdown,
 } from "../src/lib/page-markdown.ts";
 
@@ -56,12 +57,16 @@ async function main() {
     const title = titled.includes(SITE_SUFFIX)
       ? titled.slice(0, titled.lastIndexOf(SITE_SUFFIX))
       : titled;
-    const section = sectionFor(sections, {
-      title,
-      headings: headingsOf(html),
-    });
+    const headings = headingsOf(html);
+    const section = sectionFor(sections, { title, headings });
     if (!section) {
       missing.push(`${file}: no section of llms-full.txt is titled "${title}"`);
+      continue;
+    }
+    if (!showsItsMarkdown(section, headings)) {
+      missing.push(
+        `${file}: the page shows none of the headings of its Markdown (it rendered no content)`,
+      );
       continue;
     }
     const target = join(DIST, OUTPUT, `${slug}.txt`);
