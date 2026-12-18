@@ -223,12 +223,14 @@ dependency-name: minimatch` to the root npm updater in
       in any artifact this repo publishes. Revisit on the next nixpkgs
       channel bump; do not chase per-CVE patches in-repo.
 
-- [ ] **Merge or close the open Dependabot pull requests** — #360 (semver
-      7.8.6 in `website/video`; the root tree already carries the
-      override), #348 (the minor-and-patch group, 22 updates) and #339
-      (hyperframes in `website/video`). Each needs `npm ci` in
-      `website/video` and the full gate before a merge
-      (docs/status/2026-12-16_05-23 §f item 6).
+- [x] **Merge or close the open Dependabot pull requests** — DONE
+      2026-12-18: #360 merged as `ba2b9c69` and #339 as `932609c2` (both
+      lock-only, `npm ci` and `npm audit` clean on the combined lock),
+      #361 as `38e1c05d`; #348 closed as obsolete after its content landed
+      through two gated passes, the TypeSpec family (`6f9bb895`) and the
+      linters with the website dependencies (`70205cb3`). The
+      `minor-and-patch` group excludes `@typespec/*` since, so the family
+      stays in its own group (docs/status/2026-12-16_05-23 §f item 6).
 
 ## Mixed-Emitter Ownership Track (harvested 2026-10-03 from the SUPERB plan + 11-20 report §f)
 
