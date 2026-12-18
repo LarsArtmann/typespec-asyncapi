@@ -1,5 +1,5 @@
 # Review Closeout — Brutal Self-Review & Full Status
-> **Live remainder:** none — every item resolved in the 2026-11-19/20 corpus sweep (verdicts inline; routed work lives in TODO_LIST.md / ROADMAP.md).
+> **Live remainder:** none. Corrected 2026-12-18: the three items the audit still listed as unharvested (11, 18 and 24 of section f) are done with their verdict inline (`49a9c991`, `97e3b845`); nothing of this report is routed. Every other item of section f without an inline verdict passes the audit by its words in the living documents (2026-11-19/20 sweep).
 
 **Date:** 2026-08-15 01:34 CEST
 **Scope:** This session's run only (resume → decision closeout → commit `2e2ef0b` → this self-review), plus defects noticed during it.
@@ -160,8 +160,8 @@ every living doc, not just the docs I remember writing.**
    all-examples-validation).
 10. Fix `asyncapi-generation.test.ts:679` "spec compliant" 2-field stub →
     real AJV.
-11. Investigate the two `≤1 error` masks in
-    `error-handling-edgecases.test.ts`; tighten to 0.
+11. ~~Investigate the two `≤1 error` masks in
+    `error-handling-edgecases.test.ts`; tighten to 0.~~ done at `49a9c991` (2026-12-18: both masks became `toHaveLength(0)`)
 12. Import `LATEST_BINDING_VERSIONS` instead of ~20 hardcoded version
     strings.
 
@@ -175,7 +175,7 @@ every living doc, not just the docs I remember writing.**
 16. Warn on conflicting multi-namespace `defaultContentType`/`apiVersion`
     (currently silent last-wins).
 17. Replace `as never` casts in `resolveOpName`/`returnModelTypes`.
-18. Dual export `SCHEME_TYPE_LIST` vs `VALID_SCHEME_TYPES` — keep one.
+18. ~~Dual export `SCHEME_TYPE_LIST` vs `VALID_SCHEME_TYPES` — keep one.~~ done at `97e3b845` (2026-12-18: only `VALID_SCHEME_TYPES` is exported today; the list export left with that commit)
 19. Orphan comment above `SECURITY_SCHEME_TYPES` describes a removed
     concept.
 ~~20. `ParsedAsyncAPIDocument.asyncapi` comment/type contradiction in~~ done — resolved — the contradiction was fixed (2026-08-21 status-update T4)
@@ -183,8 +183,8 @@ every living doc, not just the docs I remember writing.**
 21. Document or change tag-dedup last-wins semantics in `tag-builder.ts`.
 22. Remove unreachable fallback defaults in `storeServerConfig`.
 ~~23. Generalize `pickOpt<T, K>` helper.~~ done — resolved — pickOpt generalized (2026-08-21 status-update T10)
-24. `multi-file-output.test.ts` — 9× `as never` option casts → typed
-    options.
+24. ~~`multi-file-output.test.ts` — 9× `as never` option casts → typed
+    options.~~ done at `49a9c991` (2026-12-18: the nine casts became `AsyncAPIEmitterOptions`)
 25. `multi-protocol-comprehensive.test.ts` — promises bindings, asserts
     none; empty `if` block.
 26. `external-specs.test.ts` — 7/14 tests are `not.toBeNull()` smoke.
