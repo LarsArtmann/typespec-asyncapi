@@ -494,15 +494,14 @@ What remains is the gated release chain and the tail:
 - [ ] Verify the Playwright smoke suite green on its first CI run (specs
       landing + JSON-LD + copy written; local NixOS shells cannot launch the
       bundled Chromium) (docs/status/2026-10-23_12-00:244).
-- [ ] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
+- [x] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
       (FAQPage and HowTo shipped 2026-11-23)
-      (docs/status/2026-10-23_12-00:251-253).
-- [x] Compress `public/og.png` and audit icon weights
-      (docs/status/2026-10-23_12-00:254). DONE 2026-12-12 at `19a5cec9`:
-      `website/public/og.png` went from 305 KB to 35 KB through
-      `website/scripts/optimize-images.mjs`, which also prints the weight
-      of every public file; `test/unit/social-image-size.test.ts` fails
-      above 100 KB.
+      (docs/status/2026-10-23_12-00:251-253). DONE 2026-12-18 at `c583bf77`:
+      `website/src/components/Head.astro` (Starlight head override) adds a
+      `TechArticle` and a two-item `BreadcrumbList` to every documentation
+      page; the FAQ and the quick start keep their own data and get the
+      breadcrumb. Locked by `test/unit/doc-structured-data.test.ts`, by
+      `pnpm run check:ld` over the built pages and by a Playwright test.
 - [ ] Package-manager tabs on install snippets
       (docs/status/2026-10-23_12-00:260).
       (also from docs/status/archived/2026-12-12_02-16:173,
