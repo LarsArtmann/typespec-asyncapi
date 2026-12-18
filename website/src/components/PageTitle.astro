@@ -1,0 +1,23 @@
+---
+import DefaultPageTitle from "@astrojs/starlight/components/PageTitle.astro";
+import PageActions from "./PageActions.astro";
+---
+
+<div class="page-heading">
+  <DefaultPageTitle />
+  <PageActions slug={Astro.locals.starlightRoute.id} />
+</div>
+
+<style>
+  .page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .page-heading :global(h1) {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+</style>

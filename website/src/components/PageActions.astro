@@ -1,0 +1,77 @@
+---
+/**
+ * Offers the Markdown of the page: a link that shows it and a button that
+ * copies it. The text comes from `llms-full.txt`, which the build splits per
+ * page (`scripts/write-page-markdown.mjs`), so a reader gets what an LLM
+ * gets. The button stays hidden until the script runs; the link needs none.
+ */
+interface Props {
+  /** The documentation slug of the page, such as `guides/schemas`. */
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const url = `/_page-markdown/${slug}.txt`;
+---
+
+{
+  slug !== "404" && (
+    <div class="page-actions" data-pagefind-ignore="all">
+      <a class="page-action" href={url}>
+        View as Markdown
+      </a>
+      <button class="page-action" type="button" data-copy-markdown={url} hidden>
+        Copy as Markdown
+      </button>
+    </div>
+  )
+}
+
+<script>
+  const COPIED_MS = 2000;
+  const buttons: NodeListOf<HTMLButtonElement> = document.querySelectorAll(
+    "[data-copy-markdown]",
+  );
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const url = button.dataset.copyMarkdown ?? "";
+      const response = await fetch(url);
+      const label = response.ok
+        ? await navigator.clipboard.writeText(await response.text()).then(
+            () => "Copied",
+            () => "Copy failed",
+          )
+        : "Copy failed";
+      const previous = button.textContent;
+      button.textContent = label;
+      window.setTimeout(() => {
+        button.textContent = previous;
+      }, COPIED_MS);
+    });
+  }
+</script>
+
+<style>
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .page-action {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1.6;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .page-action:hover {
+    border-color: var(--sl-color-gray-4);
+    color: var(--sl-color-white);
+  }
+</style>

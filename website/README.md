@@ -16,7 +16,7 @@ Run inside `nix develop .#default` (or with `nix shell nixpkgs#nodejs`):
 ```bash
 pnpm install
 pnpm run dev          # local dev server
-pnpm run build        # sync stats → build → CSP patch
+pnpm run build        # sync stats → build → CSP patch → page Markdown
 pnpm run typecheck    # astro check
 pnpm run check        # typecheck + build + HTML validation + link check + CSP check
 pnpm run preview      # serve the production build
@@ -24,7 +24,7 @@ pnpm run images:optimize  # re-encode og.png and list the weight of every public
 pnpm run check:headers  # response headers of the deployed site, against firebase.json
 ```
 
-`pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source.
+`pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source. It ends with `scripts/fix-csp.mjs` and `scripts/write-page-markdown.mjs`: the latter splits `dist/llms-full.txt` at each level-one heading and writes `dist/_page-markdown/<slug>.txt` for every documentation page, the text behind the "View as Markdown" link and the "Copy as Markdown" button next to each page title. It fails the build when a page has no section.
 
 ## What is checked
 
@@ -34,6 +34,7 @@ pnpm run check:headers  # response headers of the deployed site, against firebas
 - `pnpm run check:llms`: `llms.txt`, `llms-full.txt` and `llms-small.txt` exist and none contains `Section titled`, the screen-reader label of Starlight's heading anchors.
 - `pnpm run check:ld` — every documentation page carries one `BreadcrumbList` and one article type: a `TechArticle`, or the `FAQPage` and `HowTo` that the FAQ and the quick start declare in their frontmatter. The landing page and the search declare the site, and the 404 page declares nothing.
 - `pnpm run check:csp` — every built page carries a valid policy: directive names are well formed, scripts are hash-only (never `'unsafe-inline'`), `'unsafe-inline'` is confined to `style-src-attr`, and every inline `<style>`/`<script>` block is covered by a hash Astro emitted.
+- The build itself, for the page Markdown: `scripts/write-page-markdown.mjs` fails when a documentation page has no section in `llms-full.txt`, and `check:links` resolves every "View as Markdown" link against the written files.
 - `pnpm run check:headers [origin]` — eight URLs of the deployed site (default `https://typespec-asyncapi.lars.software`) return status 200 with exactly the headers `firebase.json` configures: the security headers and `max-age=0` on pages, one hour on text files, a year and `immutable` on the hashed `_astro/` script of the landing page. It reads the rules from `firebase.json`, so the two cannot drift. The deploy app runs it as its last step.
 - CI runs the same `pnpm --filter typespec-asyncapi-website run check` step after the emitter gate.
 
@@ -66,6 +67,7 @@ scripts/
   check-links.mjs    internal reference checker
   check-live-headers.mjs  response headers of the live site against firebase.json
   fix-csp.mjs        adds hashes for inline scripts and for unhashed styles
+  write-page-markdown.mjs  one Markdown file per documentation page, split from llms-full.txt
 ```
 
 ## Deploying

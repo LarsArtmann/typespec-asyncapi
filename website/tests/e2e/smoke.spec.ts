@@ -40,6 +40,32 @@ test("a guide page exposes TechArticle and BreadcrumbList JSON-LD", async ({
   expect(types).toStrictEqual(["TechArticle", "BreadcrumbList"]);
 });
 
+test("a guide page offers its Markdown to view and to copy", async ({
+  page,
+  request,
+}) => {
+  await page.addInitScript(() => {
+    window.navigator.clipboard.writeText = async () => undefined;
+  });
+  await page.goto("/guides/schemas/");
+  const view = page.locator('a[href="/_page-markdown/guides/schemas.txt"]');
+  await expect(view).toHaveText("View as Markdown");
+  const copy = page.locator("[data-copy-markdown]");
+  await expect(copy).toBeVisible();
+  await copy.click();
+  await expect(copy).toHaveText("Copied");
+  const markdown = await request.get("/_page-markdown/guides/schemas.txt");
+  expect(markdown.status()).toBe(200);
+  expect(await markdown.text()).toMatch(/^# Schema Generation\n/u);
+});
+
+test("the 404 page offers no Markdown", async ({ page }) => {
+  await page.goto("/404/");
+  await expect(page.locator("main")).toBeVisible();
+  await expect(page.locator("[data-copy-markdown]")).toHaveCount(0);
+  await expect(page.locator(".page-actions")).toHaveCount(0);
+});
+
 test("copy button copies the emitted document", async ({ page }) => {
   await page.addInitScript(() => {
     window.navigator.clipboard.writeText = async () => undefined;
