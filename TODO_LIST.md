@@ -509,12 +509,22 @@ What remains is the gated release chain and the tail:
       page; the FAQ and the quick start keep their own data and get the
       breadcrumb. Locked by `test/unit/doc-structured-data.test.ts`, by
       `pnpm run check:ld` over the built pages and by a Playwright test.
-- [ ] Package-manager tabs on install snippets
+- [x] **Package-manager tabs on install snippets** — DONE 2026-12-18 at
+      `eb77d84a`: six pages (`getting-started/installation`,
+      `getting-started/quick-start`, `getting-started/migration`,
+      `guides/mixing-with-openapi`, `guides/split-schemas`,
+      `reference/import-cli`) render every command that installs or runs a
+      published package with `PackageManagers` from
+      `starlight-package-managers`, one tab each for npm, pnpm, yarn and
+      bun, the chosen tab persisted across pages; the pages about this
+      repository stay in pnpm. Locked by
+      `test/unit/package-manager-tabs.test.ts`
       (docs/status/2026-10-23_12-00:260).
       (also from docs/status/archived/2026-12-12_02-16:173,
       docs/status/archived/2026-12-10_21-10:155,
       docs/status/archived/2026-12-10_01-03:146,
-      docs/status/archived/2026-12-15_08-05:165).
+      docs/status/archived/2026-12-15_08-05:165,
+      docs/status/2026-12-09_02-27:189).
 - [ ] "Copy page as Markdown" button (docs/status/2026-10-23_12-00:261).
       (also from docs/status/archived/2026-12-15_08-05:165,
       docs/status/2026-12-09_02-27:189).
