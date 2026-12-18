@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `examples/unknown-payload`: an `unknown` payload as a message and as a
+  property, emitted as `{}`, the schema that accepts every value. Its README
+  states when to use `unknown` and what a consumer must do with such a
+  payload.
+
+### Fixed
+
+- A channel cannot be keyed by whitespace only or by a string with a line
+  break (#359). `@channel("   ")` reports `missing-channel-path` with
+  `Operation 'publish' has a @channel address of whitespace only. Give the
+channel a real address.`, and a control character in the address or in the
+  ID reports `invalid-channel-id` and names the code point, for example
+  `U+000A`. Both used to become the channel key of the document with no
+  diagnostic. An ID with spaces stays allowed.
+
 ### Changed
 
 - **A union of models is emitted as `anyOf` unless it is tagged (#357).** A
@@ -18,15 +35,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   two keywords accept the same values there. An encoded property name and a
   literal union count as they are written.
 
-### Added
-
-- `examples/unknown-payload`: an `unknown` payload as a message and as a
-  property, emitted as `{}`, the schema that accepts every value. Its README
-  states when to use `unknown` and what a consumer must do with such a
-  payload.
-
-### Changed
-
 - A regression test keeps a property's constraint and doc to itself when two
   properties share one type: the emitter clones a shared schema before it
   applies a property's decorators, and the test fails when that clone is
@@ -34,16 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `semver` is overridden to `^7.8.6` (GHSA-rfgr-cjwv-66j6, ReDoS in range
   parsing). `@typespec/compiler` pins 7.8.5 exactly; 7.8.6 is the first
   patched version. The override reaches the development tree only.
-
-### Fixed
-
-- A channel cannot be keyed by whitespace only or by a string with a line
-  break (#359). `@channel("   ")` reports `missing-channel-path` with
-  `Operation 'publish' has a @channel address of whitespace only. Give the
-channel a real address.`, and a control character in the address or in the
-  ID reports `invalid-channel-id` and names the code point, for example
-  `U+000A`. Both used to become the channel key of the document with no
-  diagnostic. An ID with spaces stays allowed.
 
 ## [1.5.0] - 2026-12-15
 
