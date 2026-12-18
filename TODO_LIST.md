@@ -373,9 +373,12 @@ What remains is the gated release chain and the tail:
       floor pins can mask or conflict with newer trees
       (docs/status/2026-11-01_23-58:64).
       (also from docs/status/archived/2026-12-15_08-05:159).
-- [ ] Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
-      to pnpm + Vitest (Bun stays for coverage)
-      (docs/status/2026-07-22_03-46:267).
+- [x] ~~Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
+      to pnpm + Vitest (Bun stays for coverage)~~
+      (docs/status/2026-07-22_03-46:267). DONE at `2bed48a7` (2026-12-18):
+      the suite ran on vitest already; the repository guide and the website
+      page now state what Bun runs, the website gate, the commit subject
+      style and the staged release.
       (also from docs/status/archived/2026-12-15_08-05:163).
 - [x] ~~Add an unknown-payload runnable example documenting the
       unconstrained-schema semantics (docs/status/2026-08-22_00-17:99).~~
