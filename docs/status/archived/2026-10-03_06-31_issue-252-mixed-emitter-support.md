@@ -34,7 +34,7 @@
 ~~1. **CHANGELOG.md entry** for the new warning, the bare-op guard, and the example — required before any release; project has an established changelog.~~ done — CHANGELOG lines 145 and 185 carry the warning and leak-fix entries
 ~~2. **TODO_LIST/ROADMAP harvest** from this report's (f) list.~~ done — harvested: TODO_LIST Mixed-Emitter section cites the 10-03 reports
 ~~3. **README.md audit** — unknown whether README or examples/README.md enumerate diagnostics/examples counts that now drift. Not checked this session.~~ done — README carries current counts (README.md line 336)
-~~4. **Website/docs-site content** — "Mixing with OpenAPI" page (AGENTS notes the competitor leads on docs site).~~ done — live at `website/src/content/docs/guides/mixing-with-openapi.md`
+~~4. **Website/docs-site content** — "Mixing with OpenAPI" page (AGENTS notes the competitor leads on docs site).~~ done — live at `website/src/content/docs/guides/mixing-with-openapi.mdx`
 ~~5. **Version bump + release** (1.0.1 vs 1.1.0 decision pending).~~ done — resolved as 1.1.0, shipped 2026-10-03
 ~~6. **Pre-tag frozen-lockfile verification** (AGENTS-documented release step; lockfile changed this session via the new example's deps — CI installability not explicitly re-verified with `--frozen-lockfile`).~~ done — exercised at the 1.1.0 tag; the ritual caught a live manifest re-drift (TODO_LIST Release)
 ~~7. **Suppression-path, @channel-only, nested-service, and nearest-server-escape tests** (see f).~~ done — all covered: suppress, nested-service, nearest-ancestor, no-server and bare-op cases at `mixed-http-emitters.test.ts:399`
@@ -104,7 +104,7 @@
 | ~~20~~ done — coverage gate green at 98.1 percent average | ~~Per-file coverage check for `cross-emitter-validation.ts`; top up if near 75% floor~~ | ~~TODO_LIST~~ | ~~Gate margin~~ |
 | ~~21~~ **Won't implement — no discovery-guard benchmark exists.** | ~~Benchmark discovery pre/post guard on large spec~~ | ~~TODO_LIST~~ | ~~Perf evidence~~ |
 | ~~22~~ done — README line 328 links the mixing guide | ~~README FAQ: "Can I mix this with @typespec/openapi3?"~~ | ~~TODO_LIST~~ | ~~Discovery~~ |
-| ~~23~~ done — live at `website/src/content/docs/guides/mixing-with-openapi.md` | ~~Website docs page: mixing with OpenAPI (competitor gap)~~ | ~~ROADMAP~~ | ~~Market~~ |
+| ~~23~~ done — live at `website/src/content/docs/guides/mixing-with-openapi.mdx` | ~~Website docs page: mixing with OpenAPI (competitor gap)~~ | ~~ROADMAP~~ | ~~Market~~ |
 | ~~24~~ done — `test/property/mixed-ownership-properties.test.ts` locks zero cross-leak | ~~Property test: mixed http+events generator asserting zero cross-leak~~ | ~~ROADMAP~~ | ~~Invariant~~ |
 | 25 **→ TODO_LIST §Mixed-Emitter — crush-config lessons commit row** | Commit session lessons to crush-config `references/lessons.md` | ROADMAP (Lars) | Cross-project |
 | ~~26~~ **Won't implement — no marker shipped; no false-positive reports since.** | ~~Consider an `@asyncapiOnly`-style explicit marker if warning FPs ever surface in the wild~~ | ~~ROADMAP~~ | ~~Future API (post-1.0 caution)~~ |

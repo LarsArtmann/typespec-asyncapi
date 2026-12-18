@@ -316,7 +316,7 @@ These are the honest failures and near-misses from this session.
 - `website/src/content/docs/404.md`
 - `website/src/content/docs/examples.md`
 - `website/src/content/docs/faq.md`
-- `website/src/content/docs/getting-started/migration.md`
+- `website/src/content/docs/getting-started/migration.mdx`
 - `website/src/content/docs/reference/architecture.md`
 - `website/src/pages/llms.txt.ts`
 - `website/src/pages/llms-full.txt.ts`

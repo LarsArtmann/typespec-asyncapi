@@ -130,7 +130,7 @@ finalize-release.yml -f version=1.3.0` (v1.2.0's GitHub release
       ac8dad41 after a probe-driven review and three CodeRabbit passes (every
       finding fixed in a cited commit). `@typespec/openapi3` stays an optional
       peer dependency, needed only when schemas are imported. Reference page:
-      `website/src/content/docs/reference/import-cli.md`.
+      `website/src/content/docs/reference/import-cli.mdx`.
 - [x] ~~**Emitter: honor `@operationId` in metadata lookups** (#312) — when the ID
       differs from the operation's declaration name, summary, tags, traits,
       bindings, security refs and replies are dropped because builders find

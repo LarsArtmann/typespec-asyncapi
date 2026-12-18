@@ -167,7 +167,7 @@ any release.
 ~~4. Cache-cold `BUILDFLOW_NO_RESULT_CACHE=1 buildflow full`~~ done
 ~~5. `nix flake check`~~ done
 ~~6. F64: annotate the plan file with execution deltas (annotate, never rewrite)~~ done — the plan file is annotated (annotate-dont-rewrite)
-~~7. M19: write `website/src/content/docs/guides/mixing-with-openapi.md`~~ done — shipped — the mixing-with-openapi guide is live
+~~7. M19: write `website/src/content/docs/guides/mixing-with-openapi.mdx`~~ done — shipped — the mixing-with-openapi guide is live
 ~~8. M19: add sidebar entry in `astro.config.mjs` (Guides group)~~ done — shipped — the sidebar entry exists
 ~~9. M19: link the page from README's new section~~ done — shipped — README links the page
 ~~10. Add the 3 new diagnostic codes to `website/src/content/docs/reference/diagnostics.md`~~ done — shipped — the diagnostics reference carries the new codes

@@ -237,7 +237,7 @@ The plan called for a final push. I did not push any commits to the remote.
 ~~37. **Add property-based testing** — Generate random valid AsyncAPI specs and verify they compile~~ done — `test/property/emitter-properties.test.ts` and `mixed-ownership-properties.test.ts` exist
 ~~38. **Add snapshot testing for error messages** — Diagnostic messages should be stable across versions~~ **Won't implement — no error-message snapshot tests were ever added.**
 ~~39. **Test with TypeSpec nightly** — Ensure compatibility with upcoming TypeSpec versions~~ **Won't implement — no nightly CI job exists ( `.github/workflows/` ).**
-~~40. **Add migration guide from OpenAPI** — For users coming from `@typespec/openapi3`~~ done — migration guide shipped at `website/src/content/docs/getting-started/migration.md`
+~~40. **Add migration guide from OpenAPI** — For users coming from `@typespec/openapi3`~~ done — migration guide shipped at `website/src/content/docs/getting-started/migration.mdx`
 ~~41. **Add migration guide from milehimikey emitter** — Document decorator API differences~~ **Won't implement — no milehimikey-named guide; API differences documented in `test/realworld/cross-emitter-milehimikey.test.ts`.**
 ~~42. **Test multi-file output with adapted fixtures** — `split-schemas` option with real-world models~~ **NOT-DO — subsumed by `examples/split-schemas` and the e2e split-schemas tests.**
 ~~43. **Test YAML output format** — All tests use JSON; verify YAML output is correct~~ done — YAML flavor covered in compliance and e2e tests ( `test/compliance/protocol-bindings.test.ts` )

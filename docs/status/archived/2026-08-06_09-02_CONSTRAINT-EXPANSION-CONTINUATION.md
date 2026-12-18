@@ -233,7 +233,7 @@ Both `constraint-mapper.ts` and `constraint-decorators.test.ts` have header JSDo
 ~~47. **TypeSpec 1.14.0 upgrade** — auto decorators, `.ts` module imports, memory leak fix (item #44)~~ done — `@typespec/compiler` at `^1.17.0` in package.json
 ~~48. **README example snippets compiled in CI** — verify they actually work (item #45)~~ done — `test/validation/all-examples-validation.test.ts` compiles every examples/ file in CI
 ~~49. **Improve error messages for constraint type mismatches** — emitter could add context (item #47)~~ **Won't implement — never added; constraint mismatches surface as TypeSpec type errors before emission.**
-~~50. **Add migration guide for OpenAPI users** — `@service` syntax differences, `#{}` vs `{}` (item #49)~~ **Won't implement — never written; the closest artifact is `website/src/content/docs/guides/mixing-with-openapi.md`.**
+~~50. **Add migration guide for OpenAPI users** — `@service` syntax differences, `#{}` vs `{}` (item #49)~~ **Won't implement — never written; the closest artifact is `website/src/content/docs/guides/mixing-with-openapi.mdx`.**
 
 ---
 

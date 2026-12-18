@@ -193,7 +193,7 @@ eslint@10.12.0` appeared in `pnpm-workspace.yaml` during the sync — needs
 | ~~23~~ done — `test/golden/mixed-rest-events.test.ts` + `.expected.yaml` exist | ~~Golden-file locks for the mixed example's two outputs~~ | ~~TODO_LIST~~ |
 | ~~24~~ done — counts audited: 36 codes ( `README.md:332` ), examples listed at `README.md:356` | ~~README + examples/README count audit (34 diagnostics, 15 examples)~~ | ~~TODO_LIST~~ |
 | ~~25~~ done — `test/integration/mixed-http-emitters.test.ts` is cited in `AGENTS.md:190` | ~~AGENTS "Key Tests" list: add mixed-http-emitters.test.ts~~ | ~~TODO_LIST~~ |
-| ~~26~~ done — `website/src/content/docs/guides/mixing-with-openapi.md` exists | ~~Website "Mixing with OpenAPI" docs page~~ | ~~ROADMAP~~ |
+| ~~26~~ done — `website/src/content/docs/guides/mixing-with-openapi.mdx` exists | ~~Website "Mixing with OpenAPI" docs page~~ | ~~ROADMAP~~ |
 | ~~27~~ done — warning deduped per ( service, namespace ) per `AGENTS.md:73` | ~~Warning dedupe per (service, namespace)~~ | ~~TODO_LIST~~ |
 | ~~28~~ **Won't implement — benchmarks never regressed; no memoization was needed.** | ~~Memoize `listServices` in discovery loop if benchmarks regress~~ | ~~ROADMAP~~ |
 | ~~29~~ **Won't implement — process note; no artifact.** | ~~lsp_restart at session start when stale-file diagnostics appear (this session's tool noise)~~ | ~~Process note~~ |

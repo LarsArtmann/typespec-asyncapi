@@ -73,7 +73,7 @@ propagated into four docs — including a pre-existing website omission.
     CORRECTION (count) and RESOLVED (website doc) blocks; annotation, not
     rewrite, per docs-health rules.
 ~~11. **M19 DONE — website "Mixing with OpenAPI" page**~~ done — M19 shipped — website guides/mixing-with-openapi is live
-    (`website/src/content/docs/guides/mixing-with-openapi.md`): ownership
+    (`website/src/content/docs/guides/mixing-with-openapi.mdx`): ownership
     rules table (facts from the unit/integration suites), devDependency
     rule, real tspconfig from `examples/mixed-rest-events`, suppression,
     #252 duplicate-operation pitfall, deprecation story. Sidebar entry in
