@@ -21,7 +21,7 @@ removal.
       `@lars-artmann/typespec-asyncapi@1.5.0` (staging id
       `e3bf7552-543a-42f0-932f-0e731798f00f`). Open: the owner's approval
       on npmjs.com, then `gh workflow run finalize-release.yml -f
-      (also from docs/status/archived/2026-12-15_08-05:137 and :170 and :98).
+(also from docs/status/archived/2026-12-15_08-05:137 and :170 and :98).
 version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
       test and the memory sentence that still says the release is staged.
       npm `latest` is 1.4.1 until then
@@ -56,7 +56,7 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
   - [ ] ADR npm-surface decision (`docs/adr/0002`): trademark posture + npm
         package surface — the last open row there; unblocks README and
         release-checklist work (docs/status/2026-11-04_17-42:134).
-      (also from docs/status/archived/2026-12-15_08-05:160).
+        (also from docs/status/archived/2026-12-15_08-05:160).
 - [ ] Verify the npm package page renders the README `<picture>` logo
       after the next publish; add a raster fallback if npm strips it
       (docs/status/2026-11-02_01-20:231).
