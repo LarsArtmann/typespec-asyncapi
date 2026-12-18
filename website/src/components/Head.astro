@@ -1,0 +1,20 @@
+---
+import DefaultHead from "@astrojs/starlight/components/Head.astro";
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+import { siteConfig } from "../data/config";
+import { docPageFacts, docStructuredData } from "../lib/structured-data";
+
+const route: StarlightRouteData = Astro.locals.starlightRoute;
+const structuredData = docStructuredData(docPageFacts(route, siteConfig));
+---
+
+<DefaultHead />
+{
+  structuredData && (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  )
+}

@@ -23,6 +23,23 @@ test("faq page exposes FAQPage JSON-LD", async ({ page }) => {
   expect(parsed["@type"]).toBe("FAQPage");
 });
 
+test("a guide page exposes TechArticle and BreadcrumbList JSON-LD", async ({
+  page,
+}) => {
+  await page.goto("/guides/schemas/");
+  const documents = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) =>
+      scripts.map((script) => JSON.parse(script.textContent ?? "{}")),
+    );
+  const types = documents.flatMap((document: { "@graph"?: object[] }) =>
+    (document["@graph"] ?? [document]).map(
+      (node) => (node as { "@type"?: string })["@type"],
+    ),
+  );
+  expect(types).toStrictEqual(["TechArticle", "BreadcrumbList"]);
+});
+
 test("copy button copies the emitted document", async ({ page }) => {
   await page.addInitScript(() => {
     window.navigator.clipboard.writeText = async () => undefined;

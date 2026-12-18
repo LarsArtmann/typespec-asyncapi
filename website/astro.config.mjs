@@ -98,6 +98,7 @@ export default defineConfig({
       disable404Route: true,
       favicon: "/favicon.svg",
       customCss: ["./src/styles/starlight.css"],
+      components: { Head: "./src/components/Head.astro" },
       lastUpdated: true,
       editLink: {
         baseUrl:

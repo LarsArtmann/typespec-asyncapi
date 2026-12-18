@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Every documentation page of the website carries structured data for search
+  engines: a `TechArticle` and a `BreadcrumbList` from the home page to the
+  page. The FAQ and the quick start keep their own FAQ and how-to data and get
+  the breadcrumb. The website gate reads every built page and fails when one
+  of them is missing.
 - `examples/unknown-payload`: an `unknown` payload as a message and as a
   property, emitted as `{}`, the schema that accepts every value. Its README
   states when to use `unknown` and what a consumer must do with such a
