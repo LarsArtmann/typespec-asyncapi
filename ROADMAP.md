@@ -65,6 +65,7 @@ Raw ideas:
 - Evaluate knip for the frozen public API surface — detect dead exports behind the semver freeze
 - Document which `@parameter`/`@reusableBinding` config fields are unreachable via TypeSpec `#{}` syntax (`enum`, `const`, and other reserved keywords cannot be property keys in value literals)
 - Process ideas from the 2026-11-04 playground report: a fast pre-commit subset for website-only edits, a commit message text for daemon commits that span several logical units, and a watch on Astro's `<script>` bundling behavior that the playground relies on
+- Import CLI: groupable warnings behind a `--quiet` switch, so that a clean import prints nothing and a scripted one can ask for a single warning group (docs/status/2026-12-06_02-01:235)
 
 ### 3. Architecture
 
@@ -73,6 +74,7 @@ Keep the codebase honest as it grows.
 Raw ideas:
 
 - Type safety: tighten `OperationObject.action` to required, add `SecurityScheme.description`
+- Type safety: a `NameMap<T>` type for the name-keyed context maps in `src/builders/types.ts` (`channels`, `operations`, `messages` and the rest); their lookups go through `getOwn` and `setOwn` in `src/domain/name-map.ts` since `1c48a92e`, and the type would turn a plain access into a compile error (docs/status/2026-12-06_02-01:213)
 - Type safety: replace the `ProtocolBindings` record with protocol-specific discriminated unions so binding-key/protocol mismatches fail at compile time
 - Type safety: replace the diagnostic `messageId` as-default cast with conditional types or overloads preserving per-code message IDs
 - Type safety: narrow `ParsedAsyncAPIDocument.asyncapi` from `string` to the supported AsyncAPI 3.1 literal
@@ -145,7 +147,7 @@ Raw ideas:
 
 ### 6. Website expansion (raw ideas from the 2026-10-23 overhaul backlog)
 
-- Generated references: decorator reference from `lib/main.tsp`, diagnostics reference from `src/lib.ts`, emitter-option reference from the options interface
+- Generated references: decorator reference from `lib/main.tsp`, diagnostics reference from `src/lib.ts`, emitter-option reference from the options interface, and the option rows of the import CLI reference page from its `parseArgs` config instead of the lock against the `--help` output in `test/importer/cli-reference.test.ts` (docs/status/2026-12-06_02-01:234)
 - Explainers: AsyncAPI 3.0 vs 3.1, "TypeSpec vs hand-written YAML", protocol series (Kafka/MQTT/WebSocket)
 - Troubleshooting page keyed by diagnostic code; security/supply-chain page; support/maintenance policy page
 - Glossary/domain-language page; printable one-page cheatsheet; docs IA landing; "Start here" persona paths
@@ -158,7 +160,7 @@ Raw ideas:
 
 C37 of the 2026-12-06 plan (`docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`). One message to Lars Artmann, who decides each one; every answer becomes a task or a close. The rows to change are in TODO_LIST.md.
 
-- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips), and where the question of decision 3 (2026-12-11) goes, because GitHub Discussions are switched off on the repository (docs/status/archived/2026-12-12_02-16:151 and :192, 2026-12-10_21-10:147 and :169, docs/status/archived/2026-12-10_01-03:160), and whether the owner accepts the narrowed compiler peer range (`^1.18.0` then, `^1.19.0` since `6f9bb895`; 1.5.0 is tagged and staged with it, still unapproved on npm) in a minor release, the open half of the third question of the 2026-12-10 01-03 report (docs/status/archived/2026-12-10_01-03:166), docs/status/archived/2026-12-15_08-05:159 and :160, docs/status/2026-12-09_02-27:202).
+- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips), and where the question of decision 3 (2026-12-11) goes, because GitHub Discussions are switched off on the repository (docs/status/archived/2026-12-12_02-16:151 and :192, 2026-12-10_21-10:147 and :169, docs/status/archived/2026-12-10_01-03:160), and whether the owner accepts the narrowed compiler peer range (`^1.18.0` then, `^1.19.0` since `6f9bb895`; 1.5.0 is tagged and staged with it, still unapproved on npm) in a minor release, the open half of the third question of the 2026-12-10 01-03 report (docs/status/archived/2026-12-10_01-03:166), docs/status/archived/2026-12-15_08-05:159 and :160, docs/status/2026-12-09_02-27:202), and whether the import path gets a website video (docs/status/2026-12-06_02-01:236).
 
 ## Non-Goals
 

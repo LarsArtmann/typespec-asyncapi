@@ -4,6 +4,7 @@
 **PR:** [#295](https://github.com/LarsArtmann/typespec-asyncapi/pull/295) "feat: add AsyncAPI 3.1 import CLI" (baywet), squash-merged as `ac8dad41`
 **Master head:** `898220ea` `chore(release): bump version to 1.4.0`, tag `v1.4.0`
 **npm:** 1.4.0 STAGED by Release run 47556297850 (verify and stage green); `latest` is still 1.3.0 until the staged version is approved
+**Shipped (note of 2026-12-18; the text below is unchanged):** the staged 1.4.0 went live. Finalize run 47563232977 succeeded and npm showed `latest: 1.4.0` on 2026-12-06 (docs/status/2026-12-06_02-01:17); `latest` was 1.4.1 by 2026-12-09 (docs/status/2026-12-09_02-27:16).
 
 ---
 

@@ -196,6 +196,10 @@ finalize-release.yml -f version=1.3.0` (v1.2.0's GitHub release
       ESM-only, spectral-core is CJS). Added `ignore:
 dependency-name: minimatch` to the root npm updater in
       `.github/dependabot.yml` with the rationale as a comment.
+- [ ] **Close the loop on the import CLI pull request and issues** — comment on
+      PR #295 that the CLI shipped in 1.4.0 (the pull request is by baywet), and give #310 to
+      #329 a milestone and `size/*` labels; read on 2026-12-17: the pull request carried no such
+      comment and the issues had neither (docs/status/2026-12-06_02-01:225 and :226).
 
 ## Dependency & Toolchain Refresh (2026-11-04, harvested from the BuildFlow triage session)
 
