@@ -11,15 +11,20 @@ const DIST = "dist";
  * `script-src` policy does not already permit. It is idempotent: hashes that are
  * already present are not duplicated, and a second run changes nothing.
  *
- * Style directives are NOT touched. `style-src-attr 'unsafe-inline'` covers the
- * inline `style` attributes written by Expressive Code/Shiki, and `style-src`
- * keeps Astro's element hashes so inline `<style>` blocks stay hash-controlled.
+ * The same pass adds the hash of every inline `<style>` block that the page's
+ * `style-src` policy does not list. Astro hashes the styles it inlines itself,
+ * but a component style that Starlight wraps in a cascade layer reaches the
+ * page without one. `style-src-attr 'unsafe-inline'` is left alone: it covers
+ * the inline `style` attributes written by Expressive Code/Shiki, which CSP
+ * cannot hash.
  */
+const HASH_RE = /'sha(?:256|384|512)-[^']+'/g;
 const EMPTY_STRING_HASH =
   "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='";
 
 const INLINE_SCRIPT_RE =
   /<script(?![^>]*\btype\s*=\s*["']module["'])(?![^>]*\bsrc\s*=)([^>]*)>([\s\S]*?)<\/script>/g;
+const INLINE_STYLE_RE = /<style[^>]*>([\s\S]*?)<\/style>/g;
 
 const CSP_META_RE =
   /(<meta[^>]*content-security-policy[^>]*content=")([^"]*)(")/i;
@@ -44,15 +49,17 @@ function sha256Base64(content) {
   );
 }
 
-function addScriptHashes(policy, hashes) {
+/** Adds to `directive` every hash of `hashes` the policy does not list yet. */
+function addHashes(policy, directive, hashes) {
   if (hashes.length === 0) return policy;
-  const known = new Set(policy.match(/'sha(?:256|384|512)-[^']+'/g) ?? []);
+  const known = new Set(policy.match(HASH_RE) ?? []);
   const missing = hashes.filter((hash) => !known.has(hash));
   if (missing.length === 0) return policy;
 
+  const target = new RegExp(`(^|;\\s*)(${directive}(?!-)[^;]*)`);
   return policy.replace(
-    /(^|;\s*)(script-src(?!-)[^;]*)/,
-    (_match, lead, directive) => `${lead}${[directive, ...missing].join(" ")}`,
+    target,
+    (_match, lead, current) => `${lead}${[current, ...missing].join(" ")}`,
   );
 }
 
@@ -71,10 +78,17 @@ async function main() {
       if (trimmed) hashes.add(`'${sha256Base64(trimmed)}'`);
     }
 
-    const policy = addScriptHashes(match[2], [...hashes]).replaceAll(
-      ` ${EMPTY_STRING_HASH}`,
-      "",
-    );
+    const styleHashes = new Set();
+    for (const [, body] of html.matchAll(INLINE_STYLE_RE)) {
+      const trimmed = body.trim();
+      if (trimmed) styleHashes.add(`'${sha256Base64(trimmed)}'`);
+    }
+
+    const policy = addHashes(
+      addHashes(match[2], "script-src", [...hashes]),
+      "style-src",
+      [...styleHashes],
+    ).replaceAll(` ${EMPTY_STRING_HASH}`, "");
 
     if (policy === match[2]) continue;
 

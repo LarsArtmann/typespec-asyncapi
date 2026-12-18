@@ -24,12 +24,25 @@ head:
       content: "https://typespec-asyncapi.lars.software/og/getting-started/migration.png"
 ---
 
+---
+
+import { PackageManagers } from "starlight-package-managers";
+
 Use `typespec-asyncapi-import` to generate a TypeSpec starting point from a local AsyncAPI 3.1 YAML or JSON file:
 
-```shell
-pnpm add -D @typespec/openapi3@^1.19.0
-pnpm exec typespec-asyncapi-import asyncapi.yaml --output-dir imported
-```
+<PackageManagers
+  type="add"
+  pkg="@typespec/openapi3@^1.19.0"
+  dev
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
+
+<PackageManagers
+  type="exec"
+  pkg="typespec-asyncapi-import"
+  args="asyncapi.yaml --output-dir imported"
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
 
 The importer uses `@typespec/openapi3` to convert schemas. You do not need it to emit AsyncAPI from TypeSpec.
 

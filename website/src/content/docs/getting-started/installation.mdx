@@ -24,6 +24,9 @@ head:
       content: "https://typespec-asyncapi.lars.software/og/getting-started/installation.png"
 ---
 
+import { PackageManagers } from "starlight-package-managers";
+import { stats } from "../../../data/stats";
+
 **Who is this for?** Event-driven API architects, platform engineers, and backend teams already using TypeSpec who want a typed, validated AsyncAPI 3.1 source of truth instead of hand-written YAML.
 
 **When not to use it:** if your team does not use TypeSpec, or you only need a one-off AsyncAPI document, hand-written YAML plus the [AsyncAPI Studio](https://studio.asyncapi.com/) is simpler. This emitter pays off when the spec is generated repeatedly and must stay in lockstep with typed source.
@@ -31,20 +34,16 @@ head:
 ## Requirements
 
 - Node.js 20.11 or newer
-- The [TypeSpec compiler](https://typespec.io/docs/) (`tsp` CLI), 1.15 or newer
+- The [TypeSpec compiler](https://typespec.io/docs/) (`tsp` CLI), 1.19 or newer
 - A package manager: pnpm, npm, yarn, or bun
 
 ## Install the emitter
 
-```bash
-pnpm add @lars-artmann/typespec-asyncapi @typespec/compiler
-```
-
-or with npm:
-
-```bash
-npm install @lars-artmann/typespec-asyncapi @typespec/compiler
-```
+<PackageManagers
+  type="add"
+  pkg="@lars-artmann/typespec-asyncapi @typespec/compiler"
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
 
 ## Wire it into tspconfig.yaml
 
@@ -64,14 +63,17 @@ See [Emitter Options](/reference/emitter-options/) for the full option list (out
 
 Create a minimal spec and compile it:
 
-```bash
-npx tsp compile api.tsp
-```
+<PackageManagers
+  type="exec"
+  pkg="tsp"
+  args="compile api.tsp"
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
 
 The output lands in `tsp-output/@lars-artmann/typespec-asyncapi/asyncapi.yaml`.
 
 :::tip
-Every emitted document is validated against the official AsyncAPI 3.1.0 JSON Schema by the project's 300+-test compliance suite. If `tsp compile` succeeds, the output is spec-compliant.
+Every emitted document is validated against the official AsyncAPI 3.1.0 JSON Schema by the project's compliance suite of {stats.complianceTests} tests. If `tsp compile` succeeds, the output is spec-compliant.
 :::
 
 ## Where to go next

@@ -19,7 +19,7 @@ import { importerBin, runBin } from "./cli-test-utils.js";
 const page = readFileSync(
   fileURLToPath(
     new URL(
-      "../../website/src/content/docs/reference/import-cli.md",
+      "../../website/src/content/docs/reference/import-cli.mdx",
       import.meta.url,
     ),
   ),
@@ -131,7 +131,7 @@ describe("import CLI reference page", () => {
     for (const field of documented) {
       expect(
         supported.has(field),
-        `import-cli.md lists ${field} as imported, but no supported field list names it`,
+        `import-cli.mdx lists ${field} as imported, but no supported field list names it`,
       ).toBe(true);
     }
   });

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Every command of the documentation that installs or runs a published package
+  is shown as one tab per package manager: npm, pnpm, yarn and bun. The chosen
+  tab carries over between pages, and the quick start now opens with the
+  install step its how-to data already declared. Commands that work on this
+  repository stay in pnpm.
 - Every documentation page of the website carries structured data for search
   engines: a `TechArticle` and a `BreadcrumbList` from the home page to the
   page. The FAQ and the quick start keep their own FAQ and how-to data and get

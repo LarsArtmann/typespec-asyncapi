@@ -28,9 +28,25 @@ head:
     content: '{"@context": "https://schema.org", "@type": "HowTo", "name": "Generate an AsyncAPI 3.1 document from TypeSpec", "description": "Install the emitter, describe an event channel in TypeSpec, compile, and read the emitted AsyncAPI YAML.", "step": [{"@type": "HowToStep", "position": 1, "name": "Install the emitter", "text": "Add @lars-artmann/typespec-asyncapi to the project and reference it from the TypeSpec file."}, {"@type": "HowToStep", "position": 2, "name": "Create a TypeSpec file", "text": "Import the emitter, define a model for the message payload, and decorate a publish operation with a channel address."}, {"@type": "HowToStep", "position": 3, "name": "Compile", "text": "Run the tsp CLI with the emitter configured in tspconfig.yaml."}, {"@type": "HowToStep", "position": 4, "name": "Read the output", "text": "The emitted AsyncAPI 3.1 YAML document appears under tsp-output with the channel, operation, message, and schema wired through the required $ref chain."}]}'
 ---
 
+import { stats } from "../../../data/stats";
+
+---
+
+import { PackageManagers } from "starlight-package-managers";
+
 This page walks the shortest path from zero to a validated AsyncAPI 3.1 document.
 
-## 1. Create a TypeSpec file
+## 1. Install the emitter
+
+Add the emitter and the compiler to a Node.js project:
+
+<PackageManagers
+  type="add"
+  pkg="@lars-artmann/typespec-asyncapi @typespec/compiler"
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
+
+## 2. Create a TypeSpec file
 
 Create `api.tsp`:
 
@@ -62,13 +78,25 @@ What this declares:
 - With such a parameter, the return type becomes the reply: `op placeOrder(order: Order): OrderConfirmation` lists `Order` under `operations.placeOrder.messages` and `OrderConfirmation` under `operations.placeOrder.reply.messages`. This is a behaviour change: operations with parameters used to list only their return type
 - The second argument of `@reply` says where the reply goes: a runtime expression such as `$message.header#/replyTo` becomes `reply.address`, and any other value is the address of the channel the reply goes to (`reply.channel`)
 
-## 2. Compile
+## 3. Compile
 
-```bash
-npx tsp compile api.tsp
+Register the emitter in `tspconfig.yaml`:
+
+```yaml
+emit:
+  - "@lars-artmann/typespec-asyncapi"
 ```
 
-## 3. Read the output
+Then compile:
+
+<PackageManagers
+  type="exec"
+  pkg="tsp"
+  args="compile api.tsp"
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
+
+## 4. Read the output
 
 `tsp-output/@lars-artmann/typespec-asyncapi/asyncapi.yaml`:
 
@@ -114,7 +142,7 @@ components:
 
 The reference chain is spec-correct: operations point at `#/channels/{id}/messages/{id}`, channels at `#/components/messages/{id}`, and messages at `#/components/schemas/{name}`.
 
-## 4. Add a server and protocol
+## 5. Add a server and protocol
 
 `@server` targets a **namespace**, so it goes above `namespace MyAPI;`. This is the whole file after the change: step 1 with a server, and with `@protocol` on the operation. Remember that `#{}` value literals are comma-separated:
 
@@ -145,7 +173,7 @@ The Kafka binding is auto-versioned (`bindingVersion: 0.5.0`), field-validated, 
 
 ## Where to go next
 
-- [Decorators](/guides/decorators/) — the full 30-decorator reference
+- [Decorators](/guides/decorators/) — the full {stats.decorators}-decorator reference
 - [Schema Generation](/guides/schemas/) — scalars, constraints, unions, generics
 - [Security](/guides/security/) — OAuth2, API keys, SASL schemes
-- [Examples in the repo](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples) — 17 runnable examples, all CI-validated
+- [Examples in the repo](https://github.com/LarsArtmann/typespec-asyncapi/tree/master/examples) — {stats.examples} runnable examples, all CI-validated

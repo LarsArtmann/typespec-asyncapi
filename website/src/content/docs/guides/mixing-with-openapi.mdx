@@ -24,15 +24,22 @@ head:
       content: "https://typespec-asyncapi.lars.software/og/guides/mixing-with-openapi.png"
 ---
 
+---
+
+import { PackageManagers } from "starlight-package-managers";
+
 One TypeSpec program can produce both contracts: `@typespec/http` + `@typespec/openapi3` emit the REST document, and this emitter emits the event document. Ownership of every operation is decided by `@typespec/http`'s resolved route table, so the two emitters never claim the same operation.
 
 ## Prerequisites
 
 `@typespec/http` must be importable when you compile:
 
-```bash
-pnpm add -D @typespec/http
-```
+<PackageManagers
+  type="add"
+  pkg="@typespec/http"
+  dev
+  pkgManagers={["npm", "pnpm", "yarn", "bun"]}
+/>
 
 Keep it a **devDependency**. This emitter only reads http's route table at compile time — moving it to `dependencies` or `peerDependencies` adds a runtime requirement your consumers don't need.
 
