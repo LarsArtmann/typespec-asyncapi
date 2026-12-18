@@ -1,5 +1,5 @@
 # Status Report: Open-PR Review, Merge & Dependency-Security Cycle
-> **Live remainder:** none — every item resolved in the 2026-11-19/20 corpus sweep (verdicts inline; routed work lives in TODO_LIST.md / ROADMAP.md).
+> **Live remainder (corrected 2026-12-18):** item 22 (diff-render of the video) is open in TODO_LIST.md, the "Revisit `website/video` npm overrides on every hyperframes bump" row; item 45 (the two-minute pre-commit hook) is open in TODO_LIST.md, the "Split the pre-commit hook into a fast slice" row. Items 24 and 44 are NOT-DO (moot, evolved differently). Every other item of section f without an inline verdict passes the audit by its words in the living documents (2026-11-19/20 sweep).
 
 **Timestamp:** 2026-11-01 23:58 CET
 **Session scope:** Review all open PRs → verify locally → post reviews → (on "do it all") merge everything, land follow-ups, push, confirm CI.
@@ -94,9 +94,9 @@ Nothing catastrophic — no data loss, no broken push, no reverted work. The hon
 
 **Video/render stack (medium)**
 21. Re-render the website demo video on hyperframes 0.8.225 (PNG color + producer fixes landed since the current render).
-22. Diff-render a short composition on 0.8.134 vs 0.8.225 to see if visuals change (color fixes imply possible pixel differences).
+22. Diff-render a short composition on 0.8.134 vs 0.8.225 to see if visuals change (color fixes imply possible pixel differences). **→ routed to TODO_LIST.md §Hygiene, the "Revisit `website/video` npm overrides on every hyperframes bump" row: no render of the video is recorded for any hyperframes version since 0.9.6, and the lockfile of the video stands at 0.10.45**
 23. Pin/record the hyperframes CLI version used for published renders somewhere (reproducibility of the landing-page centerpiece).
-24. Evaluate the new `hyperframes check` audio-loss catcher against the existing compositions.
+24. ~~Evaluate the new `hyperframes check` audio-loss catcher against the existing compositions.~~ **NOT-DO — moot — the demo composition has no audio: the only mention of audio under `website/video` is the captured page of the demo, so there is nothing for the catcher to check.**
 25. Decide whether `website/video` node_modules should be pruned from any backups/images (77 packages, puppeteer-core present).
 
 **Dependency-stack follow-ups (medium/low)**
@@ -122,8 +122,8 @@ Nothing catastrophic — no data loss, no broken push, no reverted work. The hon
 41. Add a golden/lock test that asserts the website/video lockfile's embedded manifest range equals package.json's range (test-side twin of item 4).
 42. Property-test or script the pnpm `minimumReleaseAge` compliance check before merges (currently discovered via install failure).
 43. Add a tiny smoke render (1-frame PNG snapshot) test for website/video runnable in <30s for CI.
-44. Explore `npm ci --dry-run` diffing in CI to alert on lockfile-only drift between manifest and lock.
-45. Track husky pre-commit runtime (2 min) — consider a fast-hook split (lint-staged-style) so `--no-verify` isn't the de-facto path.
+44. ~~Explore `npm ci --dry-run` diffing in CI to alert on lockfile-only drift between manifest and lock.~~ **NOT-DO — evolved differently — the `video-install` job of CI runs `npm ci` in `website/video` on every push since `225c2bec`, and a frozen pnpm install fails on the same drift in the root workspace; both fail instead of alerting.**
+45. Track husky pre-commit runtime (2 min) — consider a fast-hook split (lint-staged-style) so `--no-verify` isn't the de-facto path. **→ routed to TODO_LIST.md §Tooling / Environment, the "Split the pre-commit hook into a fast slice" row: the hook still runs the full `pnpm run verify` gate, and every commit skips it**
 
 **Strategic / open questions (harvest to ROADMAP)**
 46. Migrate `website/video` to pnpm to unify tooling (one lockfile format, one audit story, one drift class) — cost: re-lock + CI changes.

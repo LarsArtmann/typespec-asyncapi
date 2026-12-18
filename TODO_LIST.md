@@ -394,7 +394,8 @@ What remains is the gated release chain and the tail:
       floor pins can mask or conflict with newer trees
       (docs/status/2026-11-01_23-58:64).
       (also from docs/status/archived/2026-12-15_08-05:159,
-      docs/status/2026-12-09_02-27:204).
+      docs/status/2026-12-09_02-27:204,
+      docs/status/archived/2026-11-01_23-58:97).
 - [x] ~~Refresh CONTRIBUTING.md commands/testing guidance from Bun/bun:test
       to pnpm + Vitest (Bun stays for coverage)~~
       (docs/status/2026-07-22_03-46:267). DONE at `2bed48a7` (2026-12-18):
@@ -752,6 +753,11 @@ What remains is the gated release chain and the tail:
       preflight script that makes them needless exists since `acb4a781`.
       State on 2026-12-18: both directories are still there (read with
       `ls`; nothing was removed; docs/status/2026-12-09_02-27:203).
+- [ ] **Split the pre-commit hook into a fast slice** — `.husky/pre-commit`
+      runs the full `pnpm run verify` gate (two minutes), so every commit
+      skips it with `--no-verify`; a lint-staged-style slice (typecheck of
+      the changed sources, the tests of the changed files) would protect
+      again (docs/status/archived/2026-11-01_23-58:126).
 
 ## Release Hardening (harvested 2026-09-30 from post-1.0 status report)
 
