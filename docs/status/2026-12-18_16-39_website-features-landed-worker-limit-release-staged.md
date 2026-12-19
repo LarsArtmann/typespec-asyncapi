@@ -18,7 +18,7 @@
 
 - npm `latest` (last read at 14:04: 1.4.1) and the staged 1.5.0 (staging id `e3bf7552-543a-42f0-932f-0e731798f00f`); neither was re-read.
 - The docs-gates battery (last run on `98ba472f`: audit-all FAIL with 108 unharvested items, cadence FAIL with 23 unarchived reports, oldest 44 days). This report adds to the unharvested count.
-- The two step D commits in the worker's worktree (`050951bf`, `117afa03`): not reviewed, not landed.
+- The two step D commits in the worker's worktree (`050951bf`, `117afa03`): not reviewed, not landed. (reviewed and landed since, as `acb8e036` and `158b916d`.)
 - Everything that landed before 14:04 is listed from the commit subjects and this session's todo list; their gates were not run again.
 
 ## Summary
@@ -70,7 +70,7 @@
 
 ## b) Partially done
 
-1. **C13, round 2 step D.** The worker has committed verdicts for two reports in her worktree: `050951bf` (the 2026-12-04 17-46 report, fourteen follow-ups) and `117afa03` (the 2026-12-06 02-01 report, thirteen follow-ups); a third report was in progress when Z.ai answered "Usage limit reached for 5 hour. Your limit will reset at 2026-12-19 01:32:25" (about 16:40, after 1 h 20 min, 287 tool calls, $13.50). She was resumed at 16:43 on the owner's order, on the same provider and model. Open: review and cherry-pick her commits, then the rest of the 108 items. Blocker: the provider's usage limit. Effort: M per round of three reports.
+1. **C13, round 2 step D.** The worker has committed verdicts for two reports in her worktree: `050951bf` (the 2026-12-04 17-46 report, fourteen follow-ups) and `117afa03` (the 2026-12-06 02-01 report, thirteen follow-ups); a third report was in progress when Z.ai answered "Usage limit reached for 5 hour. Your limit will reset at 2026-12-19 01:32:25" (about 16:40, after 1 h 20 min, 287 tool calls, $13.50). She was resumed at 16:43 on the owner's order, on the same provider and model. Open: review and cherry-pick her commits, then the rest of the 108 items. Blocker: the provider's usage limit. Effort: M per round of three reports. Update of 19:35: her three commits are on master as `acb8e036`, `158b916d` and `27544a85`, plus the sha fix `0660349d`; the audit lists 73 items.
 2. **C22, website QA B.** Tabs, JSON-LD, page Markdown and the feedback prompt are on master. Open: screenshots of `/` at 1440, 768 and 390; the Safari and Firefox check of the playground overlay editor; visual QA of `guides/mixing-with-openapi`; the social card of that guide. Uncommitted in the worktree `tsa-deps`: `website/playwright.config.ts` with three projects (chromium, firefox, webkit), 24 of 24 tests green locally. Effort: M.
 3. **C23.** Lighthouse budgets are calibrated (2026-12-14). The `llms-full.txt` half is verified today by reading the built file, but the backlog row is still open. Effort: S.
 4. **C29.** Four of five guards are on master. Open: `test/**/tmp-*.test.ts` in `.gitignore`. Effort: S.
@@ -112,16 +112,16 @@
 
 | # | Task | Impact | Effort | Category |
 | --- | --- | --- | --- | --- |
-| 1 | Review and land the worker's step D commits (`050951bf`, `117afa03`, the third report): cherry-pick into `tsa-int`, check every done sha with `git merge-base --is-ancestor`, run the pointer check, `nix fmt`, `docs-gates run`, land with the base check. | High | S | Documentation |
+| ~~1~~ | ~~Review and land the worker's step D commits (`050951bf`, `117afa03`, the third report): cherry-pick into `tsa-int`, check every done sha with `git merge-base --is-ancestor`, run the pointer check, `nix fmt`, `docs-gates run`, land with the base check.~~ done at `acb8e036`, `158b916d`, `27544a85`, `0660349d` (2026-12-18: every done sha the worker cited is an ancestor of master, all 190 pointers land on the first line of their item, and `0660349d` points one verdict at the squash commit that is on master) | ~~High~~ | ~~S~~ | ~~Documentation~~ |
 | 2 | Continue step D in rounds of three reports until `docs-gates freshness --audit-all` lists 0 items. | High | L | Documentation |
 | 3 | Archive the drained reports with the full ritual (live-remainder banner, manifest row, removal from the live table, `git mv`) until the cadence gate passes. | Medium | M | Documentation |
-| 4 | Harvest this report's f) into `TODO_LIST.md` and `ROADMAP.md`. | Medium | S | Documentation |
+| ~~4~~ | ~~Harvest this report's f) into `TODO_LIST.md` and `ROADMAP.md`.~~ done 2026-12-18, in the commit that lands this report (every open item of this table names its living row in `TODO_LIST.md` or `ROADMAP.md`; items 1, 10, 28 and 29 carry their verdict inline) | ~~Medium~~ | ~~S~~ | ~~Documentation~~ |
 | 5 | Browser matrix: three projects in `playwright.config.ts`, three engines in `playwright.yml`, `PLAYWRIGHT_BROWSERS_PATH` in the dev shell, a fail-fast check of the browser builds. | High | M | Quality |
 | 6 | Playground editor tests on three engines: type, debounce, YAML output, scroll sync, no classic scrollbar, error state, reset. Closes "Verify the playground overlay editor in Safari/Firefox". | High | M | Quality |
 | 7 | Screenshot `/` at 1440, 768 and 390 with the local browsers and store the images as review artefacts. | Low | M | Quality |
 | 8 | Visual review with screenshots of the page actions row, the feedback box and `guides/mixing-with-openapi`; fix what looks wrong. | Medium | M | Bug |
 | 9 | Confirm the social card of the mixing guide renders (OG image route, text fits). | Low | S | Quality |
-| 10 | Strike the C23 row with today's reading of `llms-full.txt`. | Low | S | Documentation |
+| ~~10~~ | ~~Strike the C23 row with today's reading of `llms-full.txt`.~~ done 2026-12-18, in the commit that lands this report (the backlog row is struck: the built `llms-full.txt` at `63047b2e` holds the section with its five tables between Emitter options and Examples) | ~~Low~~ | ~~S~~ | ~~Documentation~~ |
 | 11 | Add `test/**/tmp-*.test.ts` to `.gitignore` and strike the row. | Low | S | Cleanup |
 | 12 | Probe a numeric `info.version` and a scalar payload through `$ref`; file an issue or fix it. | Medium | S | Bug |
 | 13 | Correct the browser statements in `AGENTS.md` and `playwright.yml`. | Medium | S | Documentation |
@@ -139,11 +139,11 @@
 | 25 | C37: the owner decisions in one sitting. | High | owner | Decision |
 | 26 | Decide whether an operation with an HTTP decorator still gets `bare-op-assumed-rest`. | Medium | S | Decision |
 | 27 | CI deploy workflow for the website (needs `FIREBASE_SERVICE_ACCOUNT`). | Low | M | Decision |
-| 28 | Re-verify C26 (test-suite A): its four rows are not in the backlog under their original wording. | Low | S | Documentation |
-| 29 | Re-verify the "allow-list the lint group" half of C06. | Low | S | Documentation |
+| ~~28~~ | ~~Re-verify C26 (test-suite A): its four rows are not in the backlog under their original wording.~~ done — the four rows are struck backlog rows: the negative-proof pass for P7 and P8, the order-asserting variant of P8 and the golden locks for unknown and nullable unions are done at `0b189d64`, and the coverage trend row is NOT-DO as a standing task because the gate prints the average on every run (read in the struck block of `TODO_LIST.md`, 2026-12-18) | ~~Low~~ | ~~S~~ | ~~Documentation~~ |
+| 29 | Re-verify the "allow-list the lint group" half of C06. **→ routed to TODO_LIST.md §Hygiene, the "Dependabot: allow-list the `typescript-eslint-eslint` group" row: that row exists and is open, so the half is tracked (2026-12-18)** | Low | S | Documentation |
 | 30 | Replace the typed test counts in `FEATURES.md` and `ROADMAP.md` (stale at 1275) with a derived stat (open backlog row). | Low | M | Documentation |
-| 31 | Close out the source items of the two landed website rows in the archived reports of 2026-10-23 and 2026-12-15. | Low | S | Documentation |
-| 32 | Watch CI for the daemon commit that carries this report (format check). | Low | S | Release |
+| 31 | Close out the source items of the two landed website rows in the archived reports of 2026-10-23 and 2026-12-15. **→ routed to TODO_LIST.md §Hygiene, the "Drain the status-report corpus (#322)" row: the two archived source items (`2026-10-23_12-00` lines 266 and 267) still pass the audit through the titles of the struck rows, so their verdict waits for that drain** | Low | S | Documentation |
+| 32 | Run the docs battery in CI (`docs-gates run`, non-blocking while audit-all and cadence are red) so that a red gate is seen without a hand run. | Medium | S | CI |
 
 ## g) Open for the owner
 

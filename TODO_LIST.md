@@ -21,9 +21,10 @@ removal.
       `@lars-artmann/typespec-asyncapi@1.5.0` (staging id
       `e3bf7552-543a-42f0-932f-0e731798f00f`). Open: the owner's approval
       on npmjs.com, then `gh workflow run finalize-release.yml -f
-(also from docs/status/archived/2026-12-15_08-05:137 and :170 and :98).
 version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
-      test and the memory sentence that still says the release is staged.
+      test and the memory sentence that still says the release is staged
+      (docs/status/archived/2026-12-15_08-05:137 and :170 and :98; also
+      from docs/status/2026-12-18_16-39:130 and :131).
       npm `latest` is 1.4.1 until then
       (docs/status/archived/2026-12-12_02-16:162 and :163; also from
       docs/status/archived/2026-12-10_21-10:146 and :148 and
@@ -32,7 +33,7 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
 - [ ] **Cut 1.5.1 once 1.5.0 is live** — it carries the #359 fix
       (`b86b94b1`) and whatever lands before the cut: bump, changelog,
       preflight, tag, staged publish
-      (docs/status/2026-12-16_05-23 §f item 16).
+      (docs/status/2026-12-16_05-23 §f item 16); also from docs/status/2026-12-18_16-39:132).
 - [x] **Correct the stale #318 sentence in the changelog** — NOT-DO
       2026-12-18: the sentence is true. Run against the importer at
       `ed4d709e`: two channel messages over one `integer` schema are
@@ -292,7 +293,8 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-10_21-10:165,
       docs/status/archived/2026-12-10_01-03:156,
       docs/status/archived/2026-12-15_08-05:161,
-      docs/status/2026-12-09_02-27:198).
+      docs/status/2026-12-09_02-27:198;
+      docs/status/2026-12-18_16-39:134).
 - [ ] **⏳ crush-config lessons commit** — worktree placement for relative
       replaces; result-cache masking; lossy-grep failures.
 - [ ] **Decide whether an operation with an HTTP decorator still gets
@@ -303,7 +305,7 @@ What remains is the gated release chain and the tail:
       warning-free (2026-12-18). Option: stay silent when the operation
       carries a `TypeSpec.Http` decorator and keep the warning for an
       operation that http routes by inference. That edits the locked test
-      "signals every excluded bare operation via bare-op-assumed-rest".
+      "signals every excluded bare operation via bare-op-assumed-rest". (docs/status/2026-12-18_16-39:140).
 
 ## Hygiene (harvested 2026-10-03 from the 11-20 report §f)
 
@@ -335,13 +337,15 @@ What remains is the gated release chain and the tail:
       archived reports a verdict and correct their banners, which claim
       every item is resolved; clear the annotate findings; archive down to
       the cadence limit (docs/status/2026-12-16_05-23 §f items 4 and 17).
-      (also from docs/status/2026-12-09_02-27:168 and :175).
+      (also from docs/status/2026-12-09_02-27:168 and :175;
+      docs/status/2026-12-18_16-39:116 and docs/status/2026-12-18_16-39:117).
 - [ ] Evaluate knip adoption for the frozen public API surface.
       (also from docs/status/archived/2026-12-12_02-16:183,
       docs/status/archived/2026-12-10_21-10:164,
       docs/status/archived/2026-12-10_01-03:155,
       docs/status/archived/2026-12-15_08-05:162,
-      docs/status/2026-12-09_02-27:197).
+      docs/status/2026-12-09_02-27:197;
+      docs/status/2026-12-18_16-39:129).
 - [ ] Review nix-checker's 2 remaining info suggestions (cleaner diffs /
       nvfetcher).
       (also from docs/status/archived/2026-12-12_02-16:183,
@@ -397,6 +401,12 @@ What remains is the gated release chain and the tail:
       (docs/status/archived/2026-11-01_23-58:75).
 - [ ] Scheduled `pnpm outdated` report workflow so bumps arrive in batches
       (docs/status/archived/2026-11-01_23-58:76).
+- [ ] **Run the docs battery in CI** — `docs-gates run` (freshness,
+      audit-all, annotate, routing, cadence, stub, citations, stamps,
+      vocabulary, agents) runs by hand only, so a red gate is seen only
+      when someone runs it; audit-all and cadence have been red since
+      2026-12-13. A per-push or scheduled job, non-blocking until the
+      corpus drains (docs/status/2026-12-18_16-39:146).
 - [ ] Branch protection review — direct master pushes are possible; decide
       if that stays (docs/status/archived/2026-11-01_23-58:77).
       (also from docs/status/archived/2026-12-15_08-05:159).
@@ -427,7 +437,7 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-07-22_07-29:160).
 - [ ] github-voice skill: add the `test -s body` non-empty guard step to
       the posting procedure (repo: crush-config)
-      (docs/status/archived/2026-10-03_16-48:135).
+      (docs/status/archived/2026-10-03_16-48:135); also from docs/status/2026-12-18_16-39:136).
 - [ ] Decide `global.out.css` policy (11-20 report g)3).
       (also from docs/status/archived/2026-12-15_08-05:160).
 - [x] ~~Harmonize AGENTS pin wording (`^6.0.3` prose vs exact `6.0.3` manifest).~~
@@ -460,37 +470,41 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-10_21-10:152,
       docs/status/archived/2026-12-10_01-03:142,
       docs/status/archived/2026-12-15_08-05:157,
-      docs/status/2026-12-09_02-27:183).
+      docs/status/2026-12-09_02-27:183;
+      docs/status/2026-12-18_16-39:133).
 - [x] CI tripwire: fail when `minimumReleaseAgeExclude` gains entries
       (docs/status/archived/2026-11-02_12-09:159). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
       ignores `test/**/tmp-*.test.ts` scratch files.
 - [ ] Add `tmp-*.test.ts` to `.gitignore` so that a scratch test cannot be
       committed by the daemon (the open half of
-      docs/status/archived/2026-11-02_12-09:182).
+      docs/status/archived/2026-11-02_12-09:182); also from docs/status/2026-12-18_16-39:125).
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
       (docs/status/archived/2026-11-02_12-09:169).
       (also from docs/status/archived/2026-12-12_02-16:182,
       docs/status/archived/2026-12-15_08-05:146,
-      docs/status/2026-12-09_02-27:196).
+      docs/status/2026-12-09_02-27:196;
+      docs/status/2026-12-18_16-39:144).
 - [ ] Refresh `website/video` storyboard `270+` copy and the
       `04-receipt.html` counter (docs/status/archived/2026-11-02_12-09:163).
 - [ ] Clean the dead `~/.npmrc` auth token line on the local machine
       (expired NPM_TOKEN remnant; the npmjs.com secret was deleted
       2026-11-19) (docs/status/2026-11-19_20-38:266).
-      (also from docs/status/archived/2026-12-15_08-05:169).
+      (also from docs/status/archived/2026-12-15_08-05:169;
+      docs/status/2026-12-18_16-39:135).
 - [ ] (repo: SKILLS) docs-health: add a writer-claims protocol to the
       sweep PROTOCOL template so parallel annotators never double-annotate
-      (docs/status/2026-11-20_22-19:101).
+      (docs/status/2026-11-20_22-19:101); also from docs/status/2026-12-18_16-39:136).
 - [ ] (repo: SKILLS) docs-gates: when annotate.go gains a dense-line mode,
       review the three dense-prose hand-rejoins in the archived corpus
-      (docs/status/2026-11-20_22-19:119).
+      (docs/status/2026-11-20_22-19:119); also from docs/status/2026-12-18_16-39:136).
 
 ## Website QA & Brand Follow-ups (harvested 2026-11-19 from kept status reports)
 
 - [ ] Screenshot `/` at 1440 / 768 / 390 and store as review artefacts
       (docs/status/archived/2026-11-02_12-09:121).
-      (also from docs/status/archived/2026-12-15_08-05:154).
+      (also from docs/status/archived/2026-12-15_08-05:154;
+      docs/status/2026-12-18_16-39:121).
 - [x] Test the copy-button path with a mocked clipboard
       (docs/status/archived/2026-11-02_12-09:132). DONE 2026-11-23 at `f26950d0`:
       `website/tests/e2e/smoke.spec.ts` holds the test "copy button copies
@@ -498,7 +512,8 @@ What remains is the gated release chain and the tail:
 - [ ] Verify the playground overlay editor in Safari/Firefox
       (scrollbar-width support, scroll sync)
       (docs/status/archived/2026-11-04_00-04:119).
-      (also from docs/status/archived/2026-12-15_08-05:154).
+      (also from docs/status/archived/2026-12-15_08-05:154;
+      docs/status/2026-12-18_16-39:120).
 - [x] Document the `faq.mdx` MDX exception where the docs conventions live
       (docs/status/archived/2026-11-02_12-09:172). DONE 2026-12-12 at `19a5cec9`:
       the Content conventions section of `website/README.md` states it.
@@ -522,9 +537,27 @@ What remains is the gated release chain and the tail:
       resource-size budgets are errors now; the performance score, LCP,
       CLS and TBT stay warnings because a CI runner is noisy; the 404 page
       is not judged on SEO. The Lighthouse run on `b110324e` passed.
-- [ ] Verify the Playwright smoke suite green on its first CI run (specs
-      landing + JSON-LD + copy written; local NixOS shells cannot launch the
-      bundled Chromium) (docs/status/archived/2026-10-23_12-00:249).
+- [x] **Verify the Playwright smoke suite green on its first CI run** — DONE
+      2026-12-18: the first run (at `898220ea`, 2026-12-05) failed and the 39
+      runs since passed; the last 40 runs on master are 39 success and 1
+      failure. The row's second claim is false since 2026-12-18: a local
+      NixOS shell launches all three engines with the packaged browsers
+      (docs/status/archived/2026-10-23_12-00:249).
+- [ ] **Browser matrix in CI and in the dev shell** —
+      `website/playwright.config.ts` runs chromium, firefox and webkit
+      (three projects; 24 of 24 tests passed locally on 2026-12-18 with
+      `PLAYWRIGHT_BROWSERS_PATH` on the packaged browsers of nixpkgs), but
+      `playwright.yml` installs chromium only, the dev shell sets no
+      `PLAYWRIGHT_BROWSERS_PATH`, and nothing fails fast when a browser
+      build is missing. With it, correct two statements that are false
+      since 2026-12-18: `AGENTS.md` says local NixOS shells cannot launch
+      the bundled Chromium, and so does the header of
+      `.github/workflows/playwright.yml` (docs/status/2026-12-18_16-39:119 and :127).
+- [ ] **Content check of every documentation page that does not depend on
+      section headings** — `website/scripts/write-page-markdown.mjs` fails
+      the build only when a page shows none of its Markdown section's
+      level-two headings; a page whose section has none is uncovered. Fail
+      when a page's `.sl-markdown-content` is empty (docs/status/2026-12-18_16-39:128).
 - [x] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
       (FAQPage and HowTo shipped 2026-11-23)
       (docs/status/archived/2026-10-23_12-00:258-253). DONE 2026-12-18 at `c583bf77`:
@@ -566,21 +599,25 @@ What remains is the gated release chain and the tail:
       `f65a3c22` (2026-12-15): `customSelectors: { all: [".sl-anchor-link"] }`
       in `astro.config.mjs`, and the website gate fails when an anchor
       reaches an LLM file (`check:llms`).
-- [ ] **Check the import reference page in `llms-full.txt`** — confirm that
-      the import reference page renders in the LLM files at the position
-      the navigation gives it and that its tables survive (C23 of the
-      2026-12-06 plan; the Lighthouse budgets half of C23 is done at
-      `3b2f66f7` and `b110324e`; docs/status/2026-12-09_02-27:190).
+- [x] **Check the import reference page in `llms-full.txt`** — DONE 2026-12-18:
+      the built file at `63047b2e` holds the section where the navigation
+      puts it (after Emitter options, before Examples), 308 lines with 5
+      tables and 48 table rows (C23 of the 2026-12-06 plan; the Lighthouse
+      budgets half of C23 is done at `3b2f66f7` and `b110324e`;
+      docs/status/2026-12-09_02-27:190).
 - [ ] Visual QA of `guides/mixing-with-openapi` in a real browser; fix
       rendering/analytics gaps (docs/status/archived/2026-10-03_13-58:262).
-      (also from docs/status/archived/2026-12-15_08-05:165).
+      (also from docs/status/archived/2026-12-15_08-05:165;
+      docs/status/2026-12-18_16-39:122).
 - [ ] og:image / social card refresh for the new guide (fleet review
       follow-up) (docs/status/archived/2026-10-03_13-58:269).
-      (also from docs/status/archived/2026-12-15_08-05:165).
+      (also from docs/status/archived/2026-12-15_08-05:165;
+      docs/status/2026-12-18_16-39:123).
 - [ ] CI deploy workflow for the website (Phase 7 build+deploy,
       FIREBASE_SERVICE_ACCOUNT secret) — needs a Lars decision
       (docs/status/archived/2026-10-04_03-00:97).
-      (also from docs/status/archived/2026-12-15_08-05:160).
+      (also from docs/status/archived/2026-12-15_08-05:160;
+      docs/status/2026-12-18_16-39:141).
 - [ ] /guides index still 404s — add an overview page or redirect
       (design call open) (docs/status/archived/2026-10-04_03-00:68).
       (also from docs/status/archived/2026-12-15_08-05:156).
@@ -723,7 +760,8 @@ What remains is the gated release chain and the tail:
       docs/status/archived/2026-12-12_02-16:179,
       docs/status/archived/2026-12-10_21-10:161,
       docs/status/archived/2026-12-10_01-03:152,
-      docs/status/2026-12-09_02-27:195).
+      docs/status/2026-12-09_02-27:195;
+      docs/status/2026-12-18_16-39:126).
 - [ ] **Probe the two fallback branches of the schema emitter** — (1)
       whether any test reaches the final `return {}` of `typeToSchema` in
       `src/schema-emitter.ts`; (2) whether the `{ type: "string" }` item of
@@ -824,7 +862,8 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       docs/status/archived/2026-12-10_21-10:167,
       docs/status/archived/2026-12-10_01-03:158,
       docs/status/archived/2026-12-15_08-05:157,
-      docs/status/2026-12-09_02-27:200).
+      docs/status/2026-12-09_02-27:200;
+      docs/status/2026-12-18_16-39:137).
 - [ ] **14-day response watch → D1 verdict** — day-7 follow-up if silent,
       day-14 decision routes P4 (yes) or fallback (no) (T04).
       (also from docs/status/archived/2026-12-12_02-16:187,
@@ -841,13 +880,15 @@ P4/P5 migration tasks stay in the plan (gated on a YES) until D1 resolves.
       corrected from it (`b4732e3a`, `4753aa61`, `2d10148e`, `10eb4a75`).
 - [ ] **Killer demo spec + annotated output** — kafka + polymorphism +
       versioning + split-schemas; Studio render (T06, video T07 optional).
-      (also from docs/status/archived/2026-12-12_02-16:187).
+      (also from docs/status/archived/2026-12-12_02-16:187;
+      docs/status/2026-12-18_16-39:138).
 - [ ] **Pre-alignment dry-run (scratch branch, merge nothing)** —
       `gen-extern-signature` over 30 decorators, `library-linter`,
       `api-extractor`; produce remediation memo (T12, coverage memo T13).
 - [ ] **typespec.io third-party listing** — the "no" fallback; PR/issue to
       their docs (T10, README section T11).
-      (also from docs/status/archived/2026-12-12_02-16:187).
+      (also from docs/status/archived/2026-12-12_02-16:187;
+      docs/status/2026-12-18_16-39:138).
 - [ ] **Release/upstream interplay** — flipped 2026-09-30: ship v1.0.0
       FIRST, then post the proposal ("adopt a proven 1.0" beats "beta seeking
       verdict"). Do not block the tag on D1.
