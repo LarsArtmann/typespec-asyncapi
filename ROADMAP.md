@@ -148,6 +148,8 @@ Raw ideas:
 ### 6. Website expansion (raw ideas from the 2026-10-23 overhaul backlog)
 
 - Generated references: decorator reference from `lib/main.tsp`, diagnostics reference from `src/lib.ts`, emitter-option reference from the options interface, and the option rows of the import CLI reference page from its `parseArgs` config instead of the lock against the `--help` output in `test/importer/cli-reference.test.ts` (docs/status/2026-12-06_02-01:234)
+- Favicon for dark tab bars: a variant through an SVG `prefers-color-scheme` media query inside `website/public/favicon.svg` (docs/status/2026-11-04_17-42:151)
+- Brand rasterization without `sharp`: evaluate the resvg CLI so brand PNGs require no native `sharp` build (docs/status/2026-11-04_17-42:155)
 - Explainers: AsyncAPI 3.0 vs 3.1, "TypeSpec vs hand-written YAML", protocol series (Kafka/MQTT/WebSocket)
 - Troubleshooting page keyed by diagnostic code; security/supply-chain page; support/maintenance policy page
 - Glossary/domain-language page; printable one-page cheatsheet; docs IA landing; "Start here" persona paths

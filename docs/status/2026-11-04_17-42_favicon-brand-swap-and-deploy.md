@@ -120,11 +120,11 @@ None of these existed as intentions before this session's discoveries; all are n
 | --- | --- | --- |
 | 1 | Apple-touch-icon 180×180 PNG generated via the sharp pipeline + `<link rel="apple-touch-icon">` | The single biggest unticked icon surface (iOS bookmarks/home screen); ADR explicitly lists it as unblocked now |
 | 2 **→ TODO_LIST §Website QA & Brand Follow-ups** | Multi-size `.ico` fallback (16/32/48) | Safari/legacy-tool coverage; trivial to generate next to `brand-mark.png` |
-| 3 | Raster maskable PNGs (192/512) in `manifest.json` | Android install prompts currently rely on SVG `"sizes":"any"`; PNGs are the safe path |
+| 3 | Raster maskable PNGs (192/512) in `manifest.json` **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Raster maskable PNGs (192/512) for `manifest.json`" row: the manifest lists two SVG icons and no PNG; whether Android install prompts are a target is the owner's third question of this report** | Android install prompts currently rely on SVG `"sizes":"any"`; PNGs are the safe path |
 | 4 | Safari pinned-tab `mask-icon` (+ color) | Last major browser surface with no representation |
 | 5 | Extend `test/unit/brand-assets.test.ts`: favicons byte-match generator; manifest icon entries point at existing files | Gates the wiring; the generator gate only gates bytes |
 | 6 | Link `manifest.json` from the Starlight docs layout (site-wide) | Manifest is currently landing-only — half-wired capability |
-| 7 | Favicon cache-busting (`?v=<content-hash>` in layout links) | Browser favicon caches are pathological; without busting the next favicon fix won't reach anyone |
+| 7 | Favicon cache-busting (`?v=<content-hash>` in layout links) **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Favicon cache-busting" row: the landing layout links `/favicon.svg` without a version, so a fixed favicon would not reach a browser that cached the old one** | Browser favicon caches are pathological; without busting the next favicon fix won't reach anyone |
 | 8 | Post-deploy live check: fetch `/favicon.svg` + homepage in `deploy-website` app (node fetch, not curl) | Today's verification was manual; make the deploy self-verifying |
 | 9 | Browser QA matrix pass: Chrome/FF/Safari, dark+light tab bars, bookmarks, iOS home screen | Close the "renderer ≠ browser" gap from the scope line |
 | 10 | `manifest.json` `theme_color`: teal → brand ink/plum | Same legacy remnant family as the favicon was; PWA title bar still tells the old brand |
@@ -134,32 +134,32 @@ None of these existed as intentions before this session's discoveries; all are n
 | 14 **→ TODO_LIST §Release (ADR npm-surface row)** | ADR npm-surface decision | Last open row; unblocks README/release-checklist work |
 | 15 | ADR 0002 Status → Accepted (after 13) + add raster-QA evidence reference to Decision 6 | Status currently says "Proposed" while decisions 1–6 are shipped reality |
 | 16 | `scripts/render-favicon-qa.mjs`: committed script rendering 16/32/192 QA PNGs | Makes visual QA repeatable instead of a one-off `node -e` |
-| 17 | Audit + trash `website/public/og.png` (305 KB, Sep 19) if unreferenced; trash empty `screenshots/` | Public-dir hygiene; both suspected legacy ghosts (verify first) |
+| ~~17~~ | ~~Audit + trash `website/public/og.png` (305 KB, Sep 19) if unreferenced; trash empty `screenshots/`~~ done at `19a5cec9` (2026-12-19: the audit went the other way: `website/public/og.png` is the social image that `website/src/layouts/LandingLayout.astro` references, and that commit shrank it from 305190 to 35168 bytes and locked the size with `test/unit/social-image-size.test.ts`; no `screenshots/` directory exists under `website/public/`) | ~~Public-dir hygiene; both suspected legacy ghosts (verify first)~~ |
 | 18 | Verify `public/js/{animations,copy-code,header,theme-init}.js` are all still referenced after the playground.js deletion era | Dead JS shipping to production is silent weight |
 | 19 | Fix website flake devShell (`md-go-validator` go ≥ 1.27.1 vs nixpkgs 1.26.8) | `nix develop` inside `website/` is broken; pin go or patch the input |
 | 20 | Verify Starlight docs pages actually render the favicon link (astro.config `favicon:`) in built HTML head | Confirms docs-page icon coverage, not just landing |
 | 21 | 16px inset variant: 2-unit horizontal padding vs edge-to-edge (design A/B) | 16px render reads as a wide strip; padding might read more icon-like — taste call |
 | 22 | `check-links.mjs`: assert favicon + manifest icons resolve | Extends the existing gate cheaply |
-| 23 | `opensearch.xml` freshness check (dated Oct 23) | Small, verifiable, forgotten-corner hygiene |
-| 24 | `humans.txt` freshness check | Same class |
+| ~~23~~ | ~~`opensearch.xml` freshness check (dated Oct 23)~~ done 2026-12-19 (this commit): the check ran and found nothing to update; the file is linked from the Starlight head and the landing layout, and its search template matches `/search/`, which reads `q` in `website/src/pages/search.astro` | ~~Small, verifiable, forgotten-corner hygiene~~ |
+| ~~24~~ | ~~`humans.txt` freshness check~~ done 2026-12-19 (this commit): the check ran and found nothing to update; maintainer, contact, GitHub, the site URL and the stack (Astro, Starlight, Tailwind CSS) still match `website/package.json` | ~~Same class~~ |
 | 25 | Record sharp-runtime gotcha in AGENTS.md (bun dlopen fails; root devShell node works) | Prevents the next 10-minute sharp detour |
-| 26 | Record website-flake breakage in AGENTS.md until #19 lands | Same |
+| ~~26~~ | ~~Record website-flake breakage in AGENTS.md until #19 lands~~ **NOT-DO — moot — the breakage ended before anyone recorded it: `nix flake update md-go-validator` landed in `6747bdcb` on 2026-11-19 and `nix flake check` in `website/` passed then (2026-11-19 20-31 report), so there was nothing left to record in `AGENTS.md`** | ~~Same~~ |
 | 27 | Harvest this report's (f) into `TODO_LIST.md`/`ROADMAP.md` (docs-health HARVEST mode) | The skill mandates (f) not be entombed in a timestamped file |
 | 28 | CHANGELOG note if any favicon/apple-touch work ships in a release window | Site-only today; becomes release-relevant when raster icons ship |
 | 29 | Committed `render-brand-png`-style path for any new PNG icons (no ad-hoc npx) | The 2026-11-01 precedent: uncommitted scripts produced the old PNG |
 | 30 | `Logo.astro` id-collision spot-check on pages rendering the mark twice (header + footer) | id-suffix mechanism exists; one grep-level audit confirms no page breaks it |
-| 31 | Dark-tab-bar-only favicon variant (SVG `prefers-color-scheme` media query inside favicon.svg) | Brainstorm: brighter plum on dark tab bars |
+| 31 | Dark-tab-bar-only favicon variant (SVG `prefers-color-scheme` media query inside favicon.svg) **→ routed to ROADMAP.md §6 Website expansion, the "Favicon for dark tab bars" row: `website/public/favicon.svg` has no `prefers-color-scheme` query; the idea is a raw one** | Brainstorm: brighter plum on dark tab bars |
 | 32 | OG-card art refresh to the full pipeline lockup (currently compact mark PNG) | Brainstorm: richer social preview |
 | 33 **→ TODO_LIST §Website QA & Brand Follow-ups** | Favicon manifest `id`/`scope` review for PWA installability score | Brainstorm: Lighthouse pass |
 | 34 | Add the favicon "composition" row to `assets/brand/README.md` Compositions table (currently only in Files) | Doc completeness |
-| 35 | Consider `sharp`-free rasterization (resvg CLI) to dodge the libstdc++ dance | Brainstorm: simpler QA tooling |
-| 36 | Sweep for other legacy teal hexes site-wide (`#14b8a6`, `#2dd4bf`, `#0f766e` family) | Same split-brain family as #11, enumeration only |
+| 35 | Consider `sharp`-free rasterization (resvg CLI) to dodge the libstdc++ dance **→ routed to ROADMAP.md §6 Website expansion, the "Brand rasterization without `sharp`" row: `sharp` 0.35.6 is still the rasterizer behind `website/scripts/render-brand-png.mjs`; the alternative is a raw idea** | Brainstorm: simpler QA tooling |
+| 36 | Sweep for other legacy teal hexes site-wide (`#14b8a6`, `#2dd4bf`, `#0f766e` family) **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Legacy teal accent" row: the sweep ran on 2026-12-19; the three hexes live on as the accent variables of `website/src/styles/global.css` and `website/src/styles/starlight.css`** | Same split-brain family as #11, enumeration only |
 | 37 | `docs/logo-concepts.html` card 57 snapshot: note it must be re-copied if the stacked lockup ever changes | Process guard, zero-work today |
-| 38 | Annotate ADR Decision 6 with the three raster renders (16/32/192) as evidence artifacts | Turns this report's QA into permanent provenance |
+| 38 | Annotate ADR Decision 6 with the three raster renders (16/32/192) as evidence artifacts **→ routed to TODO_LIST.md §Website QA & Brand Follow-ups, the "Annotate ADR 0002 Decision 6" row: Decision 6 of `docs/adr/0002-brand-identity-and-asset-pipeline.md` carries no evidence reference, and the renders are not committed** | Turns this report's QA into permanent provenance |
 | 39 | Generate `favicon.svg` from a shared square-composition helper if a third square slot ever appears | YAGNI guard: only if a third appears |
 | 40 | Consider `theme-color` meta tag per layout (not just manifest) matching #10 | Browser UI tint on every page, not just installed PWA |
 
-(Forty real items; per the skill, #21+ are brainstorm/ROADMAP fuel, not commitments.)
+(Forty real items; per the skill, #21+ are brainstorm/ROADMAP fuel, not commitments.) Harvested on 2026-12-19: the ten rows the audit still listed (3, 7, 17, 23, 24, 26, 31, 35, 36 and 38) carry a verdict inline; every other row passes the audit by its words in the living documents.
 
 ---
 

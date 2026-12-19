@@ -699,6 +699,10 @@ What remains is the gated release chain and the tail:
       it from the built engine the way `website/src/data/stats.ts` derives
       its numbers (docs/status/2026-11-04_00-04 section f, item 18).
       (also from docs/status/archived/2026-12-15_08-05:167).
+- [ ] **Raster maskable PNGs (192/512) for `manifest.json`** — the manifest lists two SVG icons only (`favicon.svg` and `favicon-maskable.svg`, both `sizes: any`) and `website/public/` holds no PNG beside `brand-mark.png`; Android install prompts are the surface at stake, and the `.ico` was declined on 2026-12-14 under the evergreen-only policy, so the owner has to say if install prompts on Android are a target (docs/status/2026-11-04_17-42:123).
+- [ ] **Favicon cache-busting** — the start page links `/favicon.svg` with no version (in the head of `website/src/layouts/`), and browser favicon caches outlive a deploy; add a content hash to the link (docs/status/2026-11-04_17-42:127).
+- [ ] **Legacy teal accent: owner question, then sweep** — the sweep ran on 2026-12-19: `#14b8a6`, `#2dd4bf` and `#0f766e` live on as the accent variables in `website/src/styles/global.css` and `website/src/styles/starlight.css`, and `website/public/manifest.json` keeps `theme_color` `#14b8a6`; the owner's second question of the favicon report is if teal remains (docs/status/2026-11-04_17-42:156).
+- [ ] **Annotate ADR 0002 Decision 6** — add the raster QA renders (16, 32 and 192 pixels) as evidence to Decision 6 of `docs/adr/0002-brand-identity-and-asset-pipeline.md`; the decision names no evidence today and no QA render is committed, and the status of the ADR waits for the trademark decision tracked in the Release section (docs/status/2026-11-04_17-42:158).
 
 ## Test-Suite Integrity (residual)
 
