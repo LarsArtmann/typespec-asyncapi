@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { OGImageRoute } from "astro-og-canvas";
+import { cardDescription } from "../../lib/social-card-text";
 
 const docs = await getCollection("docs");
 const docPages = Object.fromEntries(docs.map(({ data, id }) => [id, { data }]));
@@ -21,7 +22,7 @@ export const { getStaticPaths, GET } = await OGImageRoute({
   pages,
   getImageOptions: (_path, page) => ({
     title: page.data.title,
-    description: page.data.description,
+    description: cardDescription(page.data.title, page.data.description),
     logo: { path: "./public/brand-mark.png", size: [220, 110] },
     bgGradient: [[10, 9, 8]],
     border: { color: [20, 184, 166], width: 4 },

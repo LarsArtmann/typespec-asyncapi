@@ -48,7 +48,10 @@ updates:
       # provides the builds of nixpkgs' playwright 1.65.2, which 1.65.x uses.
       # The lockfile keeps 1.65.1; revisit when nixpkgs has 1.66 (TODO_LIST.md,
       # "Take @playwright/test past 1.65.1 once nixpkgs packages 1.66").
+      # playwright-core is the runner behind that pin (a direct dependency of
+      # the website, used by the brand PNG renderer): #365 moved it alone.
       - dependency-name: "@playwright/test"
+      - dependency-name: "playwright-core"
   - package-ecosystem: npm
     directory: /website/video
     schedule:

@@ -23,14 +23,16 @@ pnpm run preview      # serve the production build
 pnpm run images:optimize  # re-encode og.png and list the weight of every public file
 pnpm run check:headers  # response headers of the deployed site, against firebase.json
 pnpm run test:e2e      # browser tests (chromium, firefox, webkit) against the preview of the built site
+pnpm run review:shots  # screenshots of the built site at three widths, for a visual review (needs the preview)
 ```
 
-`pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source. It ends with `scripts/fix-csp.mjs` and `scripts/write-page-markdown.mjs`: the latter splits `dist/llms-full.txt` at each level-one heading and writes `dist/_page-markdown/<slug>.txt` for every documentation page, the text behind the "View as Markdown" link and the "Copy as Markdown" button next to each page title. It fails the build when a page has no section, and when a page shows none of the level-two headings of the section it was matched to, which is how an override that rendered no page content was caught.
+`pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source. `npmVersion` is the version the npm registry serves as `latest` while the build runs (`null` when the registry does not answer): the hero badge, the footer and the landing page's `softwareVersion` read it, so the site never names a version npm does not have. The social card of a page (`/og/<slug>.png`) is drawn from the title and the description of its frontmatter; a long description is cut at a word boundary (`cardDescription` in `src/lib/social-card-text.ts`) so that it fits the card. It ends with `scripts/fix-csp.mjs` and `scripts/write-page-markdown.mjs`: the latter splits `dist/llms-full.txt` at each level-one heading and writes `dist/_page-markdown/<slug>.txt` for every documentation page, the text behind the "View as Markdown" link and the "Copy as Markdown" button next to each page title. It fails the build when a page has no section, and when a page shows none of the level-two headings of the section it was matched to, which is how an override that rendered no page content was caught.
 
 ## What is checked
 
 - `pnpm run typecheck` — Astro and TypeScript diagnostics, zero errors.
 - `pnpm run check:html` — `html-validate` over every built page.
+- `pnpm run check:content` — every page that carries rendered Markdown (`div.sl-markdown-content`) shows text or media. A page whose section rendered nothing fails the check, whatever its headings say.
 - `pnpm run check:links` — every internal `href`/`src` resolves to a built file, and required artifacts (`llms.txt`, `sitemap-index.xml`, `404.html`, `security.txt`) exist.
 - `pnpm run check:llms`: `llms.txt`, `llms-full.txt` and `llms-small.txt` exist and none contains `Section titled`, the screen-reader label of Starlight's heading anchors.
 - `pnpm run check:ld` — every documentation page carries one `BreadcrumbList` and one article type: a `TechArticle`, or the `FAQPage` and `HowTo` that the FAQ and the quick start declare in their frontmatter. The landing page and the search declare the site, and the 404 page declares nothing.

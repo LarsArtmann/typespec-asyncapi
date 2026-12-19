@@ -16,7 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Every documentation page of the website ends with a feedback prompt ("Was this
   page helpful?") whose link opens a new GitHub issue prefilled with the page
   address. The website build now also fails when a documentation page renders
-  none of its content.
+  none of its content, and the website gate fails when the rendered Markdown of
+  a page is empty, whether or not that page has section headings.
+- `pnpm run review:shots` in `website/`: screenshots of the built site at three
+  widths for a visual review, one per section of the landing page plus the page
+  actions, the feedback prompt and two social cards.
 - Every documentation page of the website offers its Markdown: a "View as
   Markdown" link and a "Copy as Markdown" button next to the title. The text
   is the page's section of `llms-full.txt`, written per page at build time.
@@ -37,6 +41,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The website named the version of `package.json` as the version on npm (it read
+  `v1.5.0 on npm` while npm served 1.4.1). The badge, the footer and the
+  structured data now name the version the npm registry serves as `latest` when
+  the site is built, and show none when the registry does not answer.
+- The social card of a page with a two-line title and a long description cut off
+  its last line. The description is now shortened to fit the card.
+- On tablets and phones the code panes of the landing page cut long lines at the
+  right edge. Lines now wrap, and the two panes stack below 1024 pixels.
 - The default and the examples of a boolean that `@encode` writes as a string
   are strings too: `@encode(string) active: boolean = true` emits
   `default: "true"`. The compiler serializes the boolean as it is, while the

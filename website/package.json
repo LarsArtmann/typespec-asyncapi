@@ -39,11 +39,13 @@
     "check:ld": "node scripts/check-structured-data.mjs",
     "check:headers": "node scripts/check-live-headers.mjs",
     "check:csp": "node scripts/check-csp.mjs",
-    "check": "pnpm run typecheck && pnpm run build && pnpm run check:html && pnpm run check:links && pnpm run check:llms && pnpm run check:ld && pnpm run check:csp",
+    "check:content": "node scripts/check-page-content.mjs",
+    "check": "pnpm run typecheck && pnpm run build && pnpm run check:html && pnpm run check:content && pnpm run check:links && pnpm run check:llms && pnpm run check:ld && pnpm run check:csp",
     "clean": "rm -rf dist .astro node_modules/.cache",
     "astro": "astro",
     "playground": "node scripts/build-playground.mjs",
     "audit:a11y": "node scripts/axe-audit.mjs",
+    "review:shots": "node scripts/review-screenshots.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
