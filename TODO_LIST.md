@@ -518,8 +518,13 @@ What remains is the gated release chain and the tail:
 
 ## Website QA & Brand Follow-ups (harvested 2026-11-19 from kept status reports)
 
-- [ ] Screenshot `/` at 1440 / 768 / 390 and store as review artefacts
-      (docs/status/archived/2026-11-02_12-09:121).
+- [x] Screenshot `/` at 1440 / 768 / 390 and store as review artefacts — DONE
+      2026-12-19: the browsers came to the dev shell at `cf0b8287`, and
+      `5f4dd82a` adds `pnpm run review:shots`
+      (`website/scripts/review-screenshots.mjs`: 41 images at three widths,
+      WebP copies under the ignored `website/test-results/review/`) and the
+      first record, `docs/analysis/2026-12-19_website-review-in-a-real-browser/README.md`,
+      with eleven images (docs/status/archived/2026-11-02_12-09:121).
       (also from docs/status/archived/2026-12-15_08-05:154;
       docs/status/2026-12-18_16-39:121).
 - [x] Test the copy-button path with a mocked clipboard
@@ -574,11 +579,14 @@ What remains is the gated release chain and the tail:
       `playwright.yml`). `@playwright/test` stays at 1.65.1 for it (the
       hold row in §Post-Merge Follow-ups). 33 tests pass in the dev shell
       (docs/status/2026-12-18_16-39:119 and :127).
-- [ ] **Content check of every documentation page that does not depend on
-      section headings** — `website/scripts/write-page-markdown.mjs` fails
-      the build only when a page shows none of its Markdown section's
-      level-two headings; a page whose section has none is uncovered. Fail
-      when a page's `.sl-markdown-content` is empty (docs/status/2026-12-18_16-39:128).
+- [x] **Content check of every documentation page that does not depend on
+      section headings** — DONE 2026-12-19 at `5f4dd82a`: `check:content`
+      (`website/scripts/check-page-content.mjs`) reads the inside of
+      `div.sl-markdown-content` of every built page (`markdownContent` and
+      `hasRenderedContent` in `website/src/lib/page-content.ts`) and fails
+      when it carries neither text nor media; proven negative on a page
+      emptied by hand; 22 pages, a step of the website `check`
+      (docs/status/2026-12-18_16-39:128).
 - [x] JSON-LD remaining scope: TechArticle + BreadcrumbList on docs pages
       (FAQPage and HowTo shipped 2026-11-23)
       (docs/status/archived/2026-10-23_12-00:258-253). DONE 2026-12-18 at `c583bf77`:
@@ -630,8 +638,14 @@ What remains is the gated release chain and the tail:
       rendering/analytics gaps (docs/status/archived/2026-10-03_13-58:262).
       (also from docs/status/archived/2026-12-15_08-05:165;
       docs/status/2026-12-18_16-39:122).
-- [ ] og:image / social card refresh for the new guide (fleet review
-      follow-up) (docs/status/archived/2026-10-03_13-58:269).
+- [x] og:image / social card refresh for the new guide (fleet review
+      follow-up) — DONE 2026-12-19 at `5f4dd82a`: every documentation page
+      has its own social card (`website/src/pages/og/[...slug].ts`, one
+      image per page under `dist/og/`), and the review of that day fixed
+      the card of the mixing guide, which cut its last description line
+      (`cardDescription` in `website/src/lib/social-card-text.ts`); the
+      card is in the review record
+      (docs/status/archived/2026-10-03_13-58:269).
       (also from docs/status/archived/2026-12-15_08-05:165;
       docs/status/2026-12-18_16-39:123).
 - [ ] CI deploy workflow for the website (Phase 7 build+deploy,
