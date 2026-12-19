@@ -488,9 +488,12 @@ What remains is the gated release chain and the tail:
       (docs/status/archived/2026-11-02_12-09:159). DONE 2026-12-14 at `afa08d28`:
       `test/unit/toolchain-guards.test.ts` fails on an entry, and vitest
       ignores `test/**/tmp-*.test.ts` scratch files.
-- [ ] Add `tmp-*.test.ts` to `.gitignore` so that a scratch test cannot be
-      committed by the daemon (the open half of
-      docs/status/archived/2026-11-02_12-09:182); also from docs/status/2026-12-18_16-39:125).
+- [x] **Add `tmp-*.test.ts` to `.gitignore` so that a scratch test cannot be
+      committed by the daemon** — DONE 2026-12-19 at `cf0b8287`:
+      `.gitignore` holds `test/**/tmp-*.test.ts` beside the output of the
+      browser tests (the open half of
+      docs/status/archived/2026-11-02_12-09:182; also from
+      docs/status/2026-12-18_16-39:125).
 - [ ] Replace the typed test counts in `FEATURES.md`/`ROADMAP.md` (stale at 1275) with a derived stat like `stats.ts`
       (docs/status/archived/2026-11-02_12-09:169).
       (also from docs/status/archived/2026-12-12_02-16:182,
@@ -521,9 +524,13 @@ What remains is the gated release chain and the tail:
       (docs/status/archived/2026-11-02_12-09:132). DONE 2026-11-23 at `f26950d0`:
       `website/tests/e2e/smoke.spec.ts` holds the test "copy button copies
       the emitted document" with a mocked clipboard.
-- [ ] Verify the playground overlay editor in Safari/Firefox
-      (scrollbar-width support, scroll sync)
-      (docs/status/archived/2026-11-04_00-04:119).
+- [x] **Verify the playground overlay editor in Safari/Firefox** — DONE
+      2026-12-19 at `cf0b8287`: `website/tests/e2e/playground.spec.ts`
+      drives the editor in webkit and firefox: typed input recompiles after
+      the debounce, the backdrop follows the editor's scroll and height,
+      the scrollbars are hidden (computed style), and errors, reset and
+      the example chips work; negative proofs on the built chunk turn the
+      test red (docs/status/archived/2026-11-04_00-04:119).
       (also from docs/status/archived/2026-12-15_08-05:154;
       docs/status/2026-12-18_16-39:120).
 - [x] Document the `faq.mdx` MDX exception where the docs conventions live
@@ -555,16 +562,16 @@ What remains is the gated release chain and the tail:
       failure. The row's second claim is false since 2026-12-18: a local
       NixOS shell launches all three engines with the packaged browsers
       (docs/status/archived/2026-10-23_12-00:249).
-- [ ] **Browser matrix in CI and in the dev shell** —
-      `website/playwright.config.ts` runs chromium, firefox and webkit
-      (three projects; 24 of 24 tests passed locally on 2026-12-18 with
-      `PLAYWRIGHT_BROWSERS_PATH` on the packaged browsers of nixpkgs), but
-      `playwright.yml` installs chromium only, the dev shell sets no
-      `PLAYWRIGHT_BROWSERS_PATH`, and nothing fails fast when a browser
-      build is missing. With it, correct two statements that are false
-      since 2026-12-18: `AGENTS.md` says local NixOS shells cannot launch
-      the bundled Chromium, and so does the header of
-      `.github/workflows/playwright.yml` (docs/status/2026-12-18_16-39:119 and :127).
+- [x] **Browser matrix in CI and in the dev shell** — DONE 2026-12-19 at `cf0b8287`:
+      `website/playwright.config.ts` runs three projects (chromium, firefox,
+      webkit), `playwright.yml` installs the three engines, the dev shell
+      sets `PLAYWRIGHT_BROWSERS_PATH` to the browser builds of the flake
+      input `nixpkgs-playwright`, and the configuration stops a run before
+      the first test when a build is missing (proven with a wrong path).
+      The two false statements are corrected (`AGENTS.md`, the header of
+      `playwright.yml`). `@playwright/test` stays at 1.65.1 for it (the
+      hold row in §Post-Merge Follow-ups). 33 tests pass in the dev shell
+      (docs/status/2026-12-18_16-39:119 and :127).
 - [ ] **Content check of every documentation page that does not depend on
       section headings** — `website/scripts/write-page-markdown.mjs` fails
       the build only when a page shows none of its Markdown section's
