@@ -29,7 +29,9 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
       (docs/status/archived/2026-12-12_02-16:162 and :163; also from
       docs/status/archived/2026-12-10_21-10:146 and :148 and
       docs/status/archived/2026-12-10_01-03:75 and :138 and :143,
-      docs/status/2026-12-09_02-27:185).
+      docs/status/2026-12-09_02-27:185). While on npmjs.com, re-verify
+      that the trusted-publisher card still reads "Validated" and record
+      the answer in `AGENTS.md` (docs/status/2026-11-21_07-33:121).
 - [ ] **Cut 1.5.1 once 1.5.0 is live** — it carries the #359 fix
       (`b86b94b1`) and whatever lands before the cut: bump, changelog,
       preflight, tag, staged publish
@@ -869,7 +871,7 @@ What remains is the gated release chain and the tail:
 - [ ] **Provenance verification instructions in README** — how consumers
       verify the npm attestation.
 - [ ] **`release/1.2.0` branch and the release-branch convention** — the branch still exists on origin at `fe0078bf`: the exact v1.2.0 tree plus the staged workflow, because the workflow embedded in tag `v1.2.0` still reads the deleted `NPM_TOKEN`, a graft that only a tag from before trusted publishing requires; no keep-or-delete decision is written down, no rule says when to cut a release branch, and the agent memory does not mention the branch (docs/status/2026-11-21_07-33:109, :141, :152 and :153).
-- [ ] **Smoke-test a published release and wire it as `verify-release`** — nothing proves a published version after it is live: `scripts/release-preflight.ts` runs before the tag and `.github/workflows/` has no verify-release workflow; write the script that installs a published version into a throwaway project, compiles a fixture and runs the AsyncAPI parser on the output (item 6 of the report section), dispatch it per version, and add it to the Releasing list of `CONTRIBUTING.md` as a mandatory step (docs/status/2026-11-21_07-33:112 and :137).
+- [ ] **Smoke-test a published release and wire it as `verify-release`** — nothing proves a published version after it is live: `scripts/release-preflight.ts` runs before the tag and `.github/workflows/` has no verify-release workflow; write the script that installs a published version into a throwaway project, compiles a fixture and runs the AsyncAPI parser on the output (item 6 of the report section), dispatch it per version, and add it to the Releasing list of `CONTRIBUTING.md` as a mandatory step (docs/status/2026-11-21_07-33:111 and :112 and :137).
 - [ ] **Attestation URL in the release notes** — `.github/workflows/finalize-release.yml` builds the notes from the CHANGELOG section only, and the notes of v1.3.0 and v1.4.1 carry no attestation URL (read on 2026-12-19); decide if consumers get the provenance attestation link there (docs/status/2026-11-21_07-33:147).
 
 ## Upstream Adoption (from 2026-09-13 plan)
