@@ -11,6 +11,11 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The browser builds for the website's browser tests. A pin of its own, so
+    # that it follows the `@playwright/test` version of package.json instead
+    # of the toolchain's nixpkgs. `website/playwright.config.ts` fails fast
+    # and names the missing build when the two drift apart.
+    nixpkgs-playwright.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
   };
 
   outputs =
@@ -36,6 +41,7 @@
         {
           config,
           pkgs,
+          system,
           ...
         }:
         {
@@ -156,6 +162,11 @@
                 pkgs.lychee
                 pkgs.vulnix
               ];
+
+              # The browser tests of the website (three engines) find their
+              # builds here; pnpm installs no browsers of its own.
+              PLAYWRIGHT_BROWSERS_PATH = "${inputs.nixpkgs-playwright.legacyPackages.${system}.playwright.browsers
+              }";
             };
 
             ci = pkgs.mkShellNoCC {

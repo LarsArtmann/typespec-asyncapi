@@ -43,6 +43,12 @@ updates:
       # not a function). The lockfile keeps 31.0.1; revisit when Bun or jsdom
       # changes (TODO_LIST.md, "Take jsdom past 31.0.1 once Bun runs it").
       - dependency-name: "jsdom"
+      # @playwright/test 1.66.0 needs browser builds (chromium 1259, firefox
+      # 1586, webkit 2405) that nixpkgs does not package yet; the dev shell
+      # provides the builds of nixpkgs' playwright 1.65.2, which 1.65.x uses.
+      # The lockfile keeps 1.65.1; revisit when nixpkgs has 1.66 (TODO_LIST.md,
+      # "Take @playwright/test past 1.65.1 once nixpkgs packages 1.66").
+      - dependency-name: "@playwright/test"
   - package-ecosystem: npm
     directory: /website/video
     schedule:

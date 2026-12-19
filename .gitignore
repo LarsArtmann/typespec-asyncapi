@@ -57,6 +57,11 @@ coverage
 # Test outputs
 test-output/
 
+# Scratch tests (vitest ignores them) and the output of the browser tests
+test/**/tmp-*.test.ts
+website/test-results/
+website/playwright-report/
+
 # Effect reports
 /effect-reports/*.txt
 

@@ -1,6 +1,7 @@
-# Playwright smoke tests for the built website (Chromium on the runner).
-# Local NixOS shells cannot launch the bundled Chromium (no nix-ld), so the
-# runner is the verification surface by design.
+# Browser tests for the built website: chromium, firefox and webkit.
+# Locally the repository's dev shell provides the three browser builds
+# (PLAYWRIGHT_BROWSERS_PATH); outside it, install the same engines with
+# `pnpm --filter typespec-asyncapi-website exec playwright install`.
 
 name: Playwright
 
@@ -46,5 +47,5 @@ jobs:
       - name: Build website
         run: pnpm --filter typespec-asyncapi-website run build
 
-      - name: Run Playwright smoke tests
-        run: pnpm --filter typespec-asyncapi-website exec playwright install chromium --with-deps && pnpm --filter typespec-asyncapi-website run test:e2e
+      - name: Run browser tests (chromium, firefox, webkit)
+        run: pnpm --filter typespec-asyncapi-website exec playwright install --with-deps chromium firefox webkit && pnpm --filter typespec-asyncapi-website run test:e2e

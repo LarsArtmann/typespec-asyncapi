@@ -254,6 +254,18 @@ dependency-name: minimatch` to the root npm updater in
       ignores `jsdom` since then. Re-attempt with the next Bun of the dev
       shell (`pnpm -r update jsdom`, restore the manifests, lockfile-only
       install, full gate), and remove the ignore once the coverage run passes.
+- [ ] **Take @playwright/test past 1.65.1 once nixpkgs packages 1.66** —
+      1.66.0 needs browser builds (chromium 1259, firefox 1586, webkit 2405)
+      that no nixpkgs revision shipped on 2026-12-19; the dev shell provides
+      the builds of nixpkgs' playwright 1.65.2 (1255, 1572 and 2388), which
+      1.65.x uses, and `website/playwright.config.ts` stops a run whose
+      builds are missing. Found on 2026-12-19 while wiring the browser
+      matrix; `.github/dependabot.yml` ignores the package since then.
+      Re-attempt when `nix eval --raw
+github:NixOS/nixpkgs/nixos-unstable#playwright-driver.version` names a
+      1.66 (`nix flake update nixpkgs-playwright`, `pnpm -r update
+@playwright/test`, restore the manifests, lockfile-only install, full
+      gate, browser tests in the dev shell), then remove the ignore.
 
 ## Mixed-Emitter Ownership Track (harvested 2026-10-03 from the SUPERB plan + 11-20 report §f)
 
@@ -658,12 +670,14 @@ What remains is the gated release chain and the tail:
       day), and the Lighthouse job failed three runs on 2026-11-23. Vendor
       the fonts or make the OG image render fail soft, with the website gate
       still passing.
-- [ ] **Executable coverage for the playground client script** (M): nothing
-      runs the bundled editor script (chips, the 350 ms debounce, the
-      stale-sequence guard, diagnostics rendering, the copy fallback, the
-      engine-load failure message), and the playground wiring suite still
-      finds the root with a literal line break of `PlaygroundSection.astro`.
-      Add jsdom specs and a lock over the built `dist/index.html`, and
+- [ ] **Executable coverage for the playground client script** (M): the
+      browser tests of `website/tests/e2e/playground.spec.ts` (2026-12-19,
+      chromium, firefox and webkit) run the example chips, the 350 ms
+      debounce, the diagnostics rendering, the scroll sync and the lazy
+      engine load; still unrun are the stale-sequence guard, the copy
+      fallback and the engine-load failure message, and the playground
+      wiring suite still finds the root with a literal line break of
+      `PlaygroundSection.astro`. Add specs for the three, and
       record the outcome in the agent memory
       (docs/status/2026-11-04_00-04 section f, items 2, 3, 22, 41 and 43).
       (also from docs/status/archived/2026-12-15_08-05:167).

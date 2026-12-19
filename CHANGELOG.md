@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Browser tests for the playground editor on chromium, firefox and webkit: the
+  compiler is requested only once the section is in view, typed input
+  recompiles after the 350 ms debounce, the highlight follows the editor's
+  scroll, an invalid spec shows the compiler's diagnostics, and the reset
+  button and the example chips work.
 - Every documentation page of the website ends with a feedback prompt ("Was this
   page helpful?") whose link opens a new GitHub issue prefilled with the page
   address. The website build now also fails when a documentation page renders
@@ -54,13 +59,20 @@ channel a real address.`, and a control character in the address or in the
 
 ### Changed
 
+- The website's browser tests run on three engines in CI (chromium, firefox and
+  webkit, chromium only before). The dev shell provides the three browser
+  builds through the flake input `nixpkgs-playwright`, and a missing browser
+  build stops a test run before the first test with the missing paths and the
+  fix.
 - The website builds with Starlight 0.43.3 and sharp 0.35.6. Starlight 0.43.0
   changes how component styles are scoped; the site keeps the previous
   strategy, so its appearance is unchanged.
 - The test and website build dependencies moved inside their ranges (lockfile
-  only): astro 7.5.2, vitest 5.1.2, fast-check 4.11.1, Playwright 1.66.0,
-  html-validate 11.29.0, `@types/node` 26.6.12, `@astrojs/sitemap` 3.7.8.
-  jsdom stays at 31.0.1 because 31.3.0 fails under the coverage run.
+  only): astro 7.5.2, vitest 5.1.2, fast-check 4.11.1, html-validate 11.29.0,
+  `@types/node` 26.6.12, `@astrojs/sitemap` 3.7.8. Two stay back on purpose:
+  jsdom at 31.0.1 because 31.3.0 fails under the coverage run, and
+  `@playwright/test` at 1.65.1 because nixpkgs does not package the browser
+  builds of 1.66.0 yet and the dev shell provides the nixpkgs builds.
 - The package is built and tested with `@typespec/compiler` 1.19.0, and its
   peer ranges moved with it: `@typespec/compiler` and `@typespec/openapi3`
   `^1.19.0`, `@typespec/versioning` `^0.89.0` (`@typespec/asset-emitter` stays

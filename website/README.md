@@ -22,6 +22,7 @@ pnpm run check        # typecheck + build + HTML validation + link check + CSP c
 pnpm run preview      # serve the production build
 pnpm run images:optimize  # re-encode og.png and list the weight of every public file
 pnpm run check:headers  # response headers of the deployed site, against firebase.json
+pnpm run test:e2e      # browser tests (chromium, firefox, webkit) against the preview of the built site
 ```
 
 `pnpm run build` runs `scripts/sync-stats.mjs` first. It reads the repository root (`package.json`, `lib/main.tsp`, `src/lib.ts`, `src/constants/`) and rewrites `src/data/stats.ts`, so version, decorator, protocol, binding, diagnostic, and example counts cannot drift from the source. It ends with `scripts/fix-csp.mjs` and `scripts/write-page-markdown.mjs`: the latter splits `dist/llms-full.txt` at each level-one heading and writes `dist/_page-markdown/<slug>.txt` for every documentation page, the text behind the "View as Markdown" link and the "Copy as Markdown" button next to each page title. It fails the build when a page has no section, and when a page shows none of the level-two headings of the section it was matched to, which is how an override that rendered no page content was caught.
@@ -37,7 +38,8 @@ pnpm run check:headers  # response headers of the deployed site, against firebas
 - The build itself, for the page Markdown: `scripts/write-page-markdown.mjs` fails when a documentation page has no section in `llms-full.txt` or shows none of the headings of that section, and `check:links` resolves every "View as Markdown" link against the written files.
 - `pnpm run audit:a11y` — every built page against axe-core (WCAG 2.1 A and AA): 0 violations.
 - `pnpm run check:headers [origin]` — eight URLs of the deployed site (default `https://typespec-asyncapi.lars.software`) return status 200 with exactly the headers `firebase.json` configures: the security headers and `max-age=0` on pages, one hour on text files, a year and `immutable` on the hashed `_astro/` script of the landing page. It reads the rules from `firebase.json`, so the two cannot drift. The deploy app runs it as its last step.
-- CI runs the same `pnpm --filter typespec-asyncapi-website run check` step after the emitter gate.
+- `pnpm run test:e2e` (after a build): `tests/e2e` runs against the preview of `dist/` on chromium, firefox and webkit. The dev shell provides the three browser builds through `PLAYWRIGHT_BROWSERS_PATH`; outside it, install them with `pnpm exec playwright install chromium firefox webkit`. A missing browser build stops the run before the first test and names the path.
+- CI runs the same `pnpm --filter typespec-asyncapi-website run check` step after the emitter gate, then the browser tests on the three engines.
 
 ## Content conventions
 
