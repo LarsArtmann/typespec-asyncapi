@@ -206,7 +206,7 @@ dependency-name: minimatch` to the root npm updater in
       from `allOf` is rejected with the message that a named schema requires a
       supported, explicit non-null type; decide how composition maps to
       TypeSpec, `extends` for one reference or an intersection for several
-      (docs/status/2026-12-02_10-08:83).
+      (docs/status/2026-12-02_10-08:83); `oneOf` and `anyOf` are not read either, so no union comes out of the input (docs/status/2026-12-02_06-19:185).
 
 ## Dependency & Toolchain Refresh (2026-11-04, harvested from the BuildFlow triage session)
 

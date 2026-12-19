@@ -138,11 +138,13 @@
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
+Harvested on 2026-12-19: the nine rows the audit still listed (2, 3, 13, 25, 34, 36, 38, 41 and 43) carry a verdict inline; every other row of this section passes the audit by its words in the living documents.
+
 | # | Task | Why |
 | --- | --- | --- |
 | 1 | Read `81ebb77b` and baywet's latest review on PR #295; strike every finding below that he already addressed | the PR moved after my last look |
-| 2 | Check why `build-and-test` has no conclusion on `81ebb77b`; re-run if it only timed out | merge state is UNSTABLE |
-| 3 | Harvest the 2026-11-28 report and this one into TODO_LIST.md and ROADMAP.md with a minimal row set; one pre-flight, stop if UNSAFE | row 96 still says "deferred" |
+| ~~2~~ | ~~Check why `build-and-test` has no conclusion on `81ebb77b`; re-run if it only timed out~~ **NOT-DO — moot — nothing to re-run: this report was written at 05:19 UTC, one minute after CI run 46816186140 started on that head (05:18:49Z); it concluded success on its first attempt at 05:22:47Z (read on GitHub on 2026-12-19)** | ~~merge state is UNSTABLE~~ |
+| ~~3~~ | ~~Harvest the 2026-11-28 report and this one into TODO_LIST.md and ROADMAP.md with a minimal row set; one pre-flight, stop if UNSAFE~~ done 2026-12-19 (this commit) for this report: its nine listed rows carry a verdict and the open ones name their row; the 2026-11-28 report is still on the audit list with five items and is harvested in a later round | ~~row 96 still says "deferred"~~ |
 | 4 | Append the correction appendix to the 2026-11-28 report — done in this run; keep it if the daemon formats | its handoff claim was false |
 | 5 | Decide the importer CLI name — `tsp-asyncapi` is the competing npm emitter's name (marvin-hsu v0.8.0); then rename in manifest, README, migration guide, error text, tests | public surface; owner decision (§g.2) |
 | 6 | Decide who applies the follow-ups (agent pushing to the fork, request to baywet, or merge as-is plus follow-up PRs) and whether the assessment is posted in Lars's voice | owner call (§g.1) |
@@ -152,7 +154,7 @@
 | 10 | Importer: use `@externalDocs` for `info.externalDocs`, operation and message `externalDocs` | master shipped it 2026-11-23 |
 | 11 | Importer: carry nested schema annotations — array `items`, `additionalProperties`, nested object properties (`src/importer/schema-adapter.ts:246, 322`) | re-emitted payloads validate weaker |
 | 12 | Importer: treat typeless object schemas as objects; fix the "Object keyword on a non-object schema" warning (`schema-adapter.ts:300`) | common shape, silent loss |
-| 13 | Importer: accept nullable component schemas `type: [X, "null"]` like inline ones (`schema-adapter.ts:141`) | inconsistent |
+| ~~13~~ | ~~Importer: accept nullable component schemas `type: [X, "null"]` like inline ones (`schema-adapter.ts:141`)~~ done at `ac8dad41` (2026-12-19: the adapter that came with the merge reads a type list for a named entry the same way as for an inline one (`isNullable` and `declaredType` in `src/importer/schema-adapter.ts`); the test for a named nullable scalar is in `test/importer/importer.test.ts` since `0cf63d57`) | ~~inconsistent~~ |
 | 14 | Importer: handle array/scalar payloads and payload-less messages — import or skip with a warning (`schema-adapter.ts:121`) | one channel aborts a real import |
 | 15 | Importer: accept YAML anchors and aliases or emit a located error (`src/importer/input.ts:72`, "Alias resolution is disabled") | opaque pointerless error |
 | 16 | Reproduce and fix `scalarToSchema` for `@encode` (`src/intrinsic-mapping.ts:14` on the PR), regression test | CodeRabbit finding I missed |
@@ -164,7 +166,7 @@
 | 22 | PR hygiene: `nix fmt` the six PR files; restore two explanatory lines deleted from `schema-emitter.ts` | fork branch not formatter-clean |
 | 23 | Derive the `@typespec/openapi3` install hint from the peer range instead of three `^1.17.0` literals | rots at the next family bump |
 | 24 | Importer nits: fail loudly on an unmatched annotation (`schema-source.ts:56`); "Reusable X is inlined." → `normalized-value`; collapse underscore sequences in derived service identifiers ("My API (v2)" → `My_API__v2_`); clearer error for payload-less messages | polish |
-| 25 | Importer CLI: publish `main.tsp` via Node's exclusive file-creation flag rather than a hard link (`cli.ts:50`); mention the peer requirement in `--help`; `process.execPath` in `cli.test.ts` | portability, fail fast |
+| ~~25~~ | ~~Importer CLI: publish `main.tsp` via Node's exclusive file-creation flag rather than a hard link (`cli.ts:50`); mention the peer requirement in `--help`; `process.execPath` in `cli.test.ts`~~ done at `ac8dad41` (2026-12-19: the staged file is written with the exclusive `wx` flag and published by a hard link that falls back to an exclusive copy on file systems without links, so portability is covered without giving up the link; the peer requirement is not in `--help` but in the error that names the missing converter in `src/importer/schema-adapter.ts`; the tests run the CLI through `process.execPath` since `c6ab41a1`, in `test/importer/cli-test-utils.ts`) | ~~portability, fail fast~~ |
 | 26 | Merge and release the importer — squash-merge #295 once follow-ups land, release 1.4.0 via the staged flow | a new bin is a minor |
 | 27 | `nix fmt` master's `src/state-writers.ts` (unformatted since #291) | format gate red on master |
 | 28 | Wire the format check into `pnpm run verify` or CI | existing row TODO_LIST.md:432 |
@@ -173,16 +175,16 @@
 | 31 | Fix the freshness judge: row-level matching, no genericizing of ordinary words (repo: docs-gates) | it both under- and over-reports |
 | 32 | Keep the docs-gates line in AGENTS.md honest; flip it back only after a green `docs-gates run .` | it said green for five days while red |
 | 33 | Correct ROADMAP.md:63 — `default`, `export`, `function` ARE valid bare keys; backticks always work | probe-verified 2026-11-28, row still wrong |
-| 34 | Recreate the lost importer probes as `test/importer/` regression tests once fixes land | evidence died with `/tmp` |
+| ~~34~~ | ~~Recreate the lost importer probes as `test/importer/` regression tests once fixes land~~ done at `ac8dad41` (2026-12-19: the merge carried `test/importer/` with 38 tests and `test/compliance/indexed-models.test.ts` for the crash probes; each later fix added its own, and `test/importer/` holds 94 tests today) | ~~evidence died with `/tmp`~~ |
 | 35 | Lychee: three README npm links answer 403, one ADR link redirects | existing row TODO_LIST.md:212 |
-| 36 | Owner decision: strict or best-effort importer (`--skip-unsupported`) before merge | §g.3; ROADMAP |
+| 36 | Owner decision: strict or best-effort importer (`--skip-unsupported`) before merge **→ routed to ROADMAP.md §Themes, the "Owner decisions in one sitting" row: the Import CLI shipped strict on 2026-12-04 and has no `--skip-unsupported` flag; no decision is recorded** | §g.3; ROADMAP |
 | 37 | Generate `tspconfig.yaml` next to `main.tsp` so `id`, `description`, contact, license, terms of service survive | ROADMAP |
-| 38 | `--stdout` / `--output-file` options to inspect produced TypeSpec before writing | ROADMAP |
+| 38 | `--stdout` / `--output-file` options to inspect produced TypeSpec before writing **→ routed to ROADMAP.md §2 Developer Experience, the "Import CLI: `--stdout` and `--output-file`" row: the CLI has four options only (`--output-dir`, `--namespace`, `--version`, `--help`); the idea is a raw one** | ROADMAP |
 | 39 | Import channel `parameters`, channel docs, traits, security schemes, tagging | ROADMAP |
 | 40 | Lower schema validation to idiomatic TypeSpec decorators instead of `@jsonSchemaExtension` | ROADMAP |
-| 41 | Import `allOf` as `extends`, `oneOf`/`anyOf` as unions | ROADMAP; emitter gap first |
+| 41 | Import `allOf` as `extends`, `oneOf`/`anyOf` as unions **→ routed to TODO_LIST.md §Post-Merge Follow-ups, the "Import CLI: read `allOf` composition" row: the importer reads neither `allOf` nor `oneOf` and `anyOf`, so no composition and no union comes out of the input** | ROADMAP; emitter gap first |
 | 42 | Accept AsyncAPI 3.0 input or print an upgrade hint | ROADMAP |
-| 43 | Upstream a schema-only conversion entry point to `@typespec/openapi3` (ADR 0003, alternative 2) | ROADMAP |
+| 43 | Upstream a schema-only conversion entry point to `@typespec/openapi3` (ADR 0003, alternative 2) **→ routed to ROADMAP.md §4 Ecosystem Integration, the "Upstream schema-to-TypeSpec entry point" row: nothing was proposed upstream (the owner's issues and pull requests in microsoft/typespec were searched on 2026-12-19 and hold only #12105); the idea is alternative 2 of `docs/adr/0003-asyncapi-importer-architecture.md`** | ROADMAP |
 | 44 | Refresh the verified comparison against `tsp-asyncapi` once the importer ships | existing TODO row T05 |
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF

@@ -66,6 +66,7 @@ Raw ideas:
 - Document which `@parameter`/`@reusableBinding` config fields are unreachable via TypeSpec `#{}` syntax (`enum`, `const`, and other reserved keywords cannot be property keys in value literals)
 - Process ideas from the 2026-11-04 playground report: a fast pre-commit subset for website-only edits, a commit message text for daemon commits that span several logical units, and a watch on Astro's `<script>` bundling behavior that the playground relies on
 - Import CLI: groupable warnings behind a `--quiet` switch, so that a clean import prints nothing and a scripted one can ask for a single warning group (docs/status/2026-12-06_02-01:235, docs/status/2026-12-04_17-46:107)
+- Import CLI: `--stdout` and `--output-file` options, to look at the generated TypeSpec before it is written (docs/status/2026-12-02_06-19:182)
 
 ### 3. Architecture
 
@@ -131,6 +132,7 @@ Raw ideas:
 - OpenAPI 3.x cross-emitter type sharing — `src/shared/` module is complete and tested; no external consumer exists yet. Building a separate OpenAPI emitter would be a multi-day project.
 - `@asyncapi/generator` actual CLI testing — structural tests exist but the real generator has never been run against emitter output (Bun incompatibility with `@asyncapi/parser`'s Spectral ruleset)
 - `--version` projection support — emitter currently always emits the latest version, ignoring TypeSpec's version projection flag
+- Upstream schema-to-TypeSpec entry point: propose a supported conversion entry point in `@typespec/openapi3` that both importers share (alternative 2 of ADR 0003) (docs/status/2026-12-02_06-19:187)
 
 ### 5. Demo video (epic seed, storyboarded 2026-09-19)
 
@@ -162,7 +164,7 @@ Raw ideas:
 
 C37 of the 2026-12-06 plan (`docs/planning/2026-12-06_05-37_SUPERB-post-1.4.0-correctness-first-and-backlog-drain.md`). One message to Lars Artmann, who decides each one; every answer becomes a task or a close. The rows to change are in TODO_LIST.md. (also from docs/status/2026-12-18_16-39:139).
 
-- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips), and where the question of decision 3 (2026-12-11) goes, because GitHub Discussions are switched off on the repository (docs/status/archived/2026-12-12_02-16:151 and :192, 2026-12-10_21-10:147 and :169, docs/status/archived/2026-12-10_01-03:160), and whether the owner accepts the narrowed compiler peer range (`^1.18.0` then, `^1.19.0` since `6f9bb895`; 1.5.0 is tagged and staged with it, still unapproved on npm) in a minor release, the open half of the third question of the 2026-12-10 01-03 report (docs/status/archived/2026-12-10_01-03:166), docs/status/archived/2026-12-15_08-05:159 and :160, docs/status/2026-12-09_02-27:202), and whether the import path gets a website video (docs/status/2026-12-06_02-01:236).
+- **Owner decisions in one sitting**: the npm-surface part of ADR 0002, protection of master against direct pushes, the Dependabot automerge policy, the CI deploy workflow and its `FIREBASE_SERVICE_ACCOUNT` secret, the `/guides` index, the `docs/_archive/` policy, `global.out.css`, `scripts/ns-test/`, the 1.0.0 announcement, the Spectral comparison copy, and the three questions of the 2026-12-06 02-01 report, the playground editor scrollbar (hidden, or a synced visible one), and whether the playground grows into an emitter-options surface (JSON and split-schemas chips), and where the question of decision 3 (2026-12-11) goes, because GitHub Discussions are switched off on the repository (docs/status/archived/2026-12-12_02-16:151 and :192, 2026-12-10_21-10:147 and :169, docs/status/archived/2026-12-10_01-03:160), and whether the owner accepts the narrowed compiler peer range (`^1.18.0` then, `^1.19.0` since `6f9bb895`; 1.5.0 is tagged and staged with it, still unapproved on npm) in a minor release, the open half of the third question of the 2026-12-10 01-03 report (docs/status/archived/2026-12-10_01-03:166), docs/status/archived/2026-12-15_08-05:159 and :160, docs/status/2026-12-09_02-27:202), and whether the import path gets a website video (docs/status/2026-12-06_02-01:236), and if the Import CLI remains strict or grows a skip mode for unsupported input (`--skip-unsupported`; it shipped strict on 2026-12-04) (docs/status/2026-12-02_06-19:180).
 
 ## Non-Goals
 
