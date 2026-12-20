@@ -33,9 +33,10 @@ version=1.5.0`, `nix run .#deploy-website`, a fresh-install smoke
       that the trusted-publisher card still reads "Validated" and record
       the answer in `AGENTS.md` (docs/status/2026-11-21_07-33:121).
 - [ ] **Cut 1.5.1 once 1.5.0 is live** — it carries the #359 fix
-      (`b86b94b1`) and whatever lands before the cut: bump, changelog,
-      preflight, tag, staged publish
-      (docs/status/2026-12-16_05-23 §f item 16); also from docs/status/2026-12-18_16-39:132).
+      (`b86b94b1`), the fix for #366 once that has landed, and whatever
+      lands before the cut: bump, changelog, preflight, tag, staged publish
+      (docs/status/2026-12-16_05-23 §f item 16); also from docs/status/2026-12-18_16-39:132
+      and docs/status/2026-12-20_02-52:117).
 - [x] **Correct the stale #318 sentence in the changelog** — NOT-DO
       2026-12-18: the sentence is true. Run against the importer at
       `ed4d709e`: two channel messages over one `integer` schema are
@@ -352,7 +353,8 @@ What remains is the gated release chain and the tail:
       every item is resolved; clear the annotate findings; archive down to
       the cadence limit (docs/status/2026-12-16_05-23 §f items 4 and 17).
       (also from docs/status/2026-12-09_02-27:168 and :175;
-      docs/status/2026-12-18_16-39:116 and docs/status/2026-12-18_16-39:117).
+      docs/status/2026-12-18_16-39:116 and docs/status/2026-12-18_16-39:117;
+      docs/status/2026-12-20_02-52:107, :108, :109, :110, :111 and :118).
 - [ ] Evaluate knip adoption for the frozen public API surface.
       (also from docs/status/archived/2026-12-12_02-16:183,
       docs/status/archived/2026-12-10_21-10:164,
