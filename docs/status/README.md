@@ -6,6 +6,7 @@ A report leaves it for [`archived/`](archived/) once every open item carries a v
 <!-- check-rows:ledger -->
 | Report | Title |
 | ------ | ----- |
+| [2026-12-20_02-52_website-truth-landed-union-fix-pending-knip-evaluated-worker-limited.md](2026-12-20_02-52_website-truth-landed-union-fix-pending-knip-evaluated-worker-limited.md) | Status 2026-12-20 02:52: website truth batch landed, a named-union payload fix waits at the gate, knip evaluated, the worker is limited until 09:14 |
 | [2026-12-18_16-39_website-features-landed-worker-limit-release-staged.md](2026-12-18_16-39_website-features-landed-worker-limit-release-staged.md) | Status 2026-12-18 16:39: two website features landed, the harvest worker hit its usage limit, release 1.5.0 still staged |
 | [2026-12-16_05-23_release-staged-three-fixes-landed-harvest-in-progress.md](2026-12-16_05-23_release-staged-three-fixes-landed-harvest-in-progress.md) | Status 2026-12-16 05:23: release 1.5.0 staged, three more fixes landed, harvest in progress |
 | [2026-12-09_02-27_master-red-1.4.1-live-c06-halfway-c08-unfinished.md](2026-12-09_02-27_master-red-1.4.1-live-c06-halfway-c08-unfinished.md) | Status Report: master is red on origin, 1.4.1 is live on npm, C06 is half done, C08 is unfinished |
