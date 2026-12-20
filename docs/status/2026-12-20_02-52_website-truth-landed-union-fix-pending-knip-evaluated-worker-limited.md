@@ -114,7 +114,7 @@
 | 18 | Run the docs battery in CI, non-blocking while audit-all and cadence are red. | Medium | M | CI |
 | 19 | After 09:14: one worker round on one report, its shas verified against `origin/master` before the cherry-pick. | Low | M | Documentation |
 | 20 | After the approval of 1.5.0: finalize the release, deploy the website, smoke-test the published package, update the note in `AGENTS.md`. | High | M | Release |
-| 21 | Cut the next release from master once #366 has landed and the staged version is settled. | High | M | Release |
+| 21 | Cut the next release from master once #366 has landed and the staged version is settled. **→ routed to TODO_LIST.md §Release, the "Cut 1.5.1 once 1.5.0 is live" row: that row now names the fix for #366 (2026-12-20)** | High | M | Release |
 | 22 | Resolve #322 (the red battery and the unarchived reports) once rows 15 to 17 are done. | Medium | M | Documentation |
 | ~~23~~ | ~~Check CI after every landing of the next session.~~ NOT-DO 2026-12-20: not a task, a practice of every session; it stands in e) 9. | ~~Low~~ | ~~S~~ | ~~CI~~ |
 
@@ -133,4 +133,6 @@ Open items of this report, by section:
 - d) 1 (worker limited), 2 (duplication finding), 3 (font fetch failed once), 4 (two false notes), 5 (uncommitted work), 6 (the pause).
 - e) 1 to 9.
 
-All of them are listed in f) and not yet harvested into `TODO_LIST.md` or `ROADMAP.md`. Rows 19 to 21 need the owner's answer to g).
+The §f rows are harvested into `TODO_LIST.md` in the same pass (rows 11 to 15 and 22 are backlog rows of their own under §Hygiene, row 21 is routed to the 1.5.1 row of §Release, row 23 is struck); the items of b), d) and e) are listed in f) and wait for the drain. Rows 19 to 21 need the owner's answer to g).
+
+Audit after that harvest (03:25 CET): 123 reports replayed, 39 unharvested open items. Three old rows got their verdict in the same pass: `2026-11-04_02-06` row 24 (done at `225c2bec`, the `video-install` job of 2026-12-08), `2026-12-02_09-22` row 2 (done at `ac8dad41`, the merge of PR #295) and `2026-11-04_02-06` row 18 (routed to the drain row of the backlog).
