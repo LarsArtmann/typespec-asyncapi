@@ -354,7 +354,21 @@ What remains is the gated release chain and the tail:
       the cadence limit (docs/status/2026-12-16_05-23 §f items 4 and 17).
       (also from docs/status/2026-12-09_02-27:168 and :175;
       docs/status/2026-12-18_16-39:116 and docs/status/2026-12-18_16-39:117;
-      docs/status/2026-12-20_02-52:107, :108, :109, :110, :111 and :118).
+      docs/status/2026-12-20_02-52:107, docs/status/2026-12-20_02-52:108,
+      docs/status/2026-12-20_02-52:109, docs/status/2026-12-20_02-52:110,
+      docs/status/2026-12-20_02-52:111 and docs/status/2026-12-20_02-52:118).
+- [ ] Harvest `2026-11-28_20-27` (5 items): one commit, verdicts on evidence — High, Documentation
+      (docs/status/2026-12-20_02-52:107).
+- [ ] Harvest `2026-12-02_09-22` (7 items) — High, Documentation
+      (docs/status/2026-12-20_02-52:108).
+- [ ] Harvest `2026-11-20_22-19` (8 items) — High, Documentation
+      (docs/status/2026-12-20_02-52:109).
+- [ ] Harvest `2026-11-19_21-17` (5) and `2026-11-23_20-17` (4) — High, Documentation
+      (docs/status/2026-12-20_02-52:110).
+- [ ] Harvest `2026-11-21_03-35` (4) and the five reports with one or two items — High, Documentation
+      (docs/status/2026-12-20_02-52:111).
+- [ ] Resolve #322 (the red battery and the unarchived reports) once the harvest rows above are done — Medium, Documentation
+      (docs/status/2026-12-20_02-52:118).
 - [ ] Evaluate knip adoption for the frozen public API surface.
       (also from docs/status/archived/2026-12-12_02-16:183,
       docs/status/archived/2026-12-10_21-10:164,
