@@ -136,7 +136,7 @@
 |---|---|---|---|---|
 | 16 | Full docs-health VERIFY pass over FEATURES.md claims (test count 1275→1317 drift is the known instance) | High | L | Documentation |
 | 17 | Derive test/coverage/counts in FEATURES.md from the suite (sync-stats pattern) instead of hand-typing | Medium | M | Feature |
-| 18 | HARVEST this report's section (f) into TODO_LIST.md / ROADMAP.md with routing rigor | High | S | Documentation |
+| 18 | HARVEST this report's section (f) into TODO_LIST.md / ROADMAP.md with routing rigor. **→ routed to TODO_LIST.md §Hygiene, the "Drain the status-report corpus (#322)" row: this report is the next in line for the harvest (2026-12-20)** | High | S | Documentation |
 | 19 | AGENTS.md: watch the 219/220 line budget — the concurrent session adds lines; re-trim on next addition | Low | S | Cleanup |
 | 20 | Pin the lychee.toml discovery assumption in AGENTS.md (already noted in treefmt bullet — verify against a future BuildFlow upgrade) | Low | S | Documentation |
 | 21 | Consider excluding `docs/_archive/**`, `docs/status/**`, `docs/planning/**`, `docs/analysis/**` from lychee scanning (point-in-time records with rotting links are currently in the 243-file scope and will resurface as findings) | Medium | S | Quality |
@@ -147,7 +147,7 @@
 | # | Task | Impact | Effort | Category |
 |---|---|---|---|---|
 | 23 | Push this state and watch `build-and-test` CI green (frozen-lockfile + check-examples + website gate on runners) | High | S | Verification |
-| 24 | Add a CI leg that runs `npm ci` in `website/video` (nothing exercises it — the Oct 23–Nov 1 silent breakage) | High | S | Bug |
+| ~~24~~ | ~~Add a CI leg that runs `npm ci` in `website/video` (nothing exercises it — the Oct 23–Nov 1 silent breakage)~~ done 2026-12-08 at `225c2bec`: the `video-install` job of `ci.yml` runs `npm ci --ignore-scripts` there, so a lockfile out of step fails the build | ~~High~~ | ~~S~~ | ~~Bug~~ |
 | 25 | Guard against automated manifest writes in `website/video` without lockfile regen ( Dependabot/daemon pattern) | Medium | M | Bug |
 | 26 | Test `release.yml`'s GitHub Release step on the next real tag (untested since the 2026-11-01 fix) | Medium | S | Verification |
 | 27 | Run `pnpm run check-examples` locally once (CI-only this session; one example README changed) | Medium | S | Verification |

@@ -102,7 +102,7 @@ NOT verified here:
 | # | Task | Impact | Effort | Category |
 | --- | --- | --- | --- | --- |
 | 1 | Read PR CI result on `32bf79ea` once `build-and-test` completes | High | S | Cleanup |
-| 2 | Check PR CI + CodeRabbit on `32bf79ea`; answer the `@encode` thread with the commit | High | S | Documentation |
+| ~~2~~ | ~~Check PR CI + CodeRabbit on `32bf79ea`; answer the `@encode` thread with the commit~~ done: PR #295 was merged on 2026-12-05 at `ac8dad41` after a probe-driven review and three CodeRabbit passes, the `@encode` fixes among them | ~~High~~ | ~~S~~ | ~~Documentation~~ |
 | 3 | Re-run `buildflow --fix --build-mode=full` in `/tmp/pr-295` (deps installed) and capture the summary | Medium | S | Quality |
 | 4 | Owner: bin name decision (`tsp-asyncapi` collision) | High | S | Feature |
 | 5 | Owner: post the review verdict on GitHub in Lars's voice | Medium | M | Documentation |
